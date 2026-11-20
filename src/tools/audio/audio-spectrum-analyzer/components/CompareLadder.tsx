@@ -49,7 +49,7 @@ export function CompareLadder({ result }: CompareLadderProps) {
               </div>
               {/* On mobile only, show frequency right next to label if not showing bar */}
               <span className="sm:hidden text-[11px] shrink-0 font-bold ml-2">
-                {item.active ? `👉 ~${(cutoffFreq / 1000).toFixed(1)}k` : item.freq}
+                {item.active ? `~${(cutoffFreq / 1000).toFixed(1)}k` : item.freq}
               </span>
             </div>
 

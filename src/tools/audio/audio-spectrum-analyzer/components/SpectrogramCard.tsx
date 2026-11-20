@@ -232,7 +232,7 @@ export function SpectrogramCard({ result, palette, onDelete }: SpectrogramCardPr
         {/* 5. Collapsible Advanced Technical & Diagnostic Sections */}
         <div className="space-y-3 pt-2">
           <p className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground font-bold px-1">
-            🔍 Advanced Diagnostic & Forensics Inspection (Click to Expand):
+            Advanced Diagnostic & Forensics Inspection (Click to Expand):
           </p>
 
           {/* Collapsible Metadata Grid */}

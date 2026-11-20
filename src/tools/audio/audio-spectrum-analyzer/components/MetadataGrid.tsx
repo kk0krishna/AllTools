@@ -20,7 +20,7 @@ export function MetadataGrid({ result }: MetadataGridProps) {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1 min-w-0">
         {/* Title */}
         <div className="rounded-lg bg-background p-3.5 border min-w-0 shadow-xs space-y-1">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground block font-bold">🎵 Title</span>
+          <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground block font-bold">Title</span>
           <span className="text-sm font-bold text-foreground block break-words leading-snug">
             {result.metadata?.title || result.fileName}
           </span>
@@ -28,7 +28,7 @@ export function MetadataGrid({ result }: MetadataGridProps) {
 
         {/* Artist */}
         <div className="rounded-lg bg-background p-3.5 border min-w-0 shadow-xs space-y-1">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground block font-bold">👤 Artist</span>
+          <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground block font-bold">Artist</span>
           <span className="text-sm font-bold text-foreground block break-words leading-snug">
             {result.metadata?.artist || "Not Tagged"}
           </span>
@@ -36,7 +36,7 @@ export function MetadataGrid({ result }: MetadataGridProps) {
 
         {/* Album */}
         <div className="rounded-lg bg-background p-3.5 border min-w-0 shadow-xs space-y-1">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground block font-bold">💿 Album</span>
+          <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground block font-bold">Album</span>
           <span className="text-sm font-bold text-foreground block break-words leading-snug">
             {result.metadata?.album || "Not Tagged"}
           </span>
@@ -44,7 +44,7 @@ export function MetadataGrid({ result }: MetadataGridProps) {
 
         {/* Genre / Year */}
         <div className="rounded-lg bg-background p-3.5 border min-w-0 shadow-xs space-y-1">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground block font-bold">🎼 Genre / Year</span>
+          <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground block font-bold">Genre / Year</span>
           <span className="text-sm font-bold text-foreground block break-words leading-snug">
             {result.metadata?.year ? `${result.metadata.year} • ` : ""}
             {result.metadata?.genre || "General"}
@@ -53,7 +53,7 @@ export function MetadataGrid({ result }: MetadataGridProps) {
 
         {/* Featured Encoder / Rip Software Signature Box */}
         <div className="rounded-lg bg-primary/5 p-4 border border-primary/25 min-w-0 shadow-xs col-span-1 sm:col-span-2 lg:col-span-4 space-y-1">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-primary font-bold block">⚙️ Encoder / Rip Software Signature</span>
+          <span className="text-[11px] font-mono uppercase tracking-wider text-primary font-bold block">Encoder / Rip Software Signature</span>
           <span className="text-sm font-bold text-primary block break-words leading-relaxed font-mono">
             {result.metadata?.encoder || "Standard / Untagged (No specific rip signature detected)"}
           </span>

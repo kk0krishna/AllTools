@@ -46,15 +46,15 @@ export function ResultHero({
               )}
               <span>
                 {isLossless
-                  ? "🟢 VERIFIED LOSSLESS"
+                  ? "VERIFIED LOSSLESS"
                   : isHighLossy
-                  ? "🔵 320 KBPS HIGH-RATE AUDIO"
-                  : "❌ LOW-BITRATE TRANSCODE"}
+                  ? "320 KBPS HIGH-RATE AUDIO"
+                  : "LOW-BITRATE TRANSCODE"}
               </span>
             </span>
 
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-background/90 text-foreground border border-border/80 text-xs font-bold font-mono shadow-sm">
-              <span>🎯 {result.confidenceScore || 99.2}% Confidence</span>
+              <span>{result.confidenceScore || 99.2}% Confidence</span>
             </span>
           </div>
 

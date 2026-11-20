@@ -67,15 +67,15 @@ export const audioSpectrumAnalyzerEntry: ToolEntry = {
             </p>
             <div className="grid gap-4 md:grid-cols-3 pt-2">
               <div className="rounded-lg bg-muted/30 p-3.5 border">
-                <strong className="text-foreground block mb-1">🎯 Spot Fake 320s</strong>
+                <strong className="text-foreground block mb-1">Spot Fake 320s</strong>
                 A true 320 kbps MP3 keeps energy up to roughly 20.5 kHz. If the spectrum dies at 16 kHz, the file was upconverted from a low-bitrate source.
               </div>
               <div className="rounded-lg bg-muted/30 p-3.5 border">
-                <strong className="text-foreground block mb-1">💎 Verify Lossless Files</strong>
+                <strong className="text-foreground block mb-1">Verify Lossless Files</strong>
                 Real lossless audio extends continuously to the edge of the spectrum. A hard horizontal cutoff around 19–20 kHz in a FLAC or WAV usually proves a lossy transcode.
               </div>
               <div className="rounded-lg bg-muted/30 p-3.5 border">
-                <strong className="text-foreground block mb-1">🔒 No Uploads, No Queue</strong>
+                <strong className="text-foreground block mb-1">No Uploads, No Queue</strong>
                 Decoding, Fast Fourier Transform (FFT) mathematics, and canvas rendering execute 100% locally in your browser with zero server data transfer.
               </div>
             </div>
@@ -115,20 +115,20 @@ export const audioSpectrumAnalyzerEntry: ToolEntry = {
             </p>
             <div className="grid gap-4 md:grid-cols-2">
               <div className="rounded-lg bg-muted/25 p-4 border space-y-1.5">
-                <strong className="text-foreground text-sm block mb-1">📐 Understanding the 3 Axes</strong>
+                <strong className="text-foreground text-sm block mb-1">Understanding the 3 Axes</strong>
                 <p><strong className="text-foreground">Horizontal (X-Axis):</strong> Time from track start (0:00) to finish.</p>
                 <p><strong className="text-foreground">Vertical (Y-Axis):</strong> Frequency (pitch) from 0 Hz (sub-bass) at the bottom up to 22 kHz or 48 kHz (ultrasonic treble) at the top.</p>
                 <p><strong className="text-foreground">Color Intensity (dB):</strong> Represents energy loudness. Bright colors (yellow, white, red) indicate loud frequencies, while dark colors represent silence or low noise floor.</p>
               </div>
               <div className="rounded-lg bg-muted/25 p-4 border space-y-1.5">
-                <strong className="text-foreground text-sm block mb-1">📶 Visual Signatures of Bitrates</strong>
+                <strong className="text-foreground text-sm block mb-1">Visual Signatures of Bitrates</strong>
                 <p><strong className="text-foreground">True CD Lossless (FLAC/WAV):</strong> Frequencies extend continuously up to 20 kHz – 22.05 kHz with natural acoustic dither fading smoothly at the top edge.</p>
                 <p><strong className="text-foreground">True 320 kbps MP3:</strong> Shows a sharp horizontal &ldquo;brickwall&rdquo; cutoff line around 20.0 kHz to 20.5 kHz.</p>
                 <p><strong className="text-foreground">128 kbps MP3 / Low Bitrate:</strong> Shows a hard horizontal cutoff ceiling around 15.5 kHz to 16.0 kHz.</p>
               </div>
             </div>
             <div className="rounded-lg bg-primary/5 p-4 border border-primary/20 space-y-2">
-              <strong className="text-foreground font-semibold block">💡 Quick Rule of Thumb for Verdicts:</strong>
+              <strong className="text-foreground font-semibold block">Quick Rule of Thumb for Verdicts:</strong>
               <ul className="list-disc list-inside space-y-1 text-xs text-muted-foreground pl-1">
                 <li><strong className="text-foreground">FLAC file with ~20+ kHz cutoff:</strong> Genuine lossless studio master.</li>
                 <li><strong className="text-foreground">FLAC file with ~16 kHz cutoff:</strong> Fake transcode (a &ldquo;lossy rip&rdquo; where an MP3 was saved as FLAC).</li>

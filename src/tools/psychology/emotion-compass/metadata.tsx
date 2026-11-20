@@ -113,7 +113,7 @@ export const emotionCompassEntry: ToolEntry = {
             <div>
               <h4 className="text-primary mt-0">Step 6: Move Forward</h4>
               <p className="text-sm">
-                With clarity and a plan in place, channel your energy into positive action. Take the next right step and let your emotions propel you forward! 🚀
+                With clarity and a plan in place, channel your energy into positive action. Take the next right step and let your emotions propel you forward! 
               </p>
             </div>
           </div>

@@ -198,7 +198,7 @@ export function EducationalSection({
       <summary className="bg-muted/30 hover:bg-muted/50 px-5 py-3 flex items-center justify-between cursor-pointer font-bold text-xs sm:text-sm text-foreground select-none outline-none">
         <div className="flex items-center gap-2">
           <BookOpen className="w-4 h-4 text-primary shrink-0" />
-          <span>📚 Clinical Rationale, Formulas & Guidelines (Tap to Expand)</span>
+          <span>Clinical Rationale, Formulas & Guidelines (Tap to Expand)</span>
         </div>
       </summary>
 

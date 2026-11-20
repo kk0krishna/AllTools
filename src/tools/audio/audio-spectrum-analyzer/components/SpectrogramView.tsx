@@ -177,7 +177,7 @@ export function SpectrogramView({
               top: hoverInfo.top,
             }}
           >
-            <span className="font-bold text-white">⏱️ {hoverInfo.time}</span>
+            <span className="font-bold text-white">{hoverInfo.time}</span>
             <span className="text-white font-bold">{hoverInfo.freq}</span>
             <span className="text-white/80 font-bold">{hoverInfo.db}</span>
           </div>

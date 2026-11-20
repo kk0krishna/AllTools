@@ -76,7 +76,7 @@ export const textToSpeechEntry: ToolEntry = {
               <strong>Neural and Natural Voices</strong> (such as Microsoft&apos;s Jenny, Guy, and Aria, or Google&apos;s Neural TTS) use deep neural networks trained on hundreds of hours of high-definition human studio recordings. They accurately simulate human breath cadences, micro-inflections, emotional tone, and contextual rhythm.
             </p>
             <p className="text-xs bg-muted/40 p-3 rounded-lg border border-border/40">
-              💡 <strong>Pro Tip:</strong> On Windows 10/11 and Microsoft Edge, you gain automatic access to over 400+ Microsoft Online Natural voices for free, offering voice actor quality without any monthly subscription.
+              <strong>Pro Tip:</strong> On Windows 10/11 and Microsoft Edge, you gain automatic access to over 400+ Microsoft Online Natural voices for free, offering voice actor quality without any monthly subscription.
             </p>
           </div>
         </details>

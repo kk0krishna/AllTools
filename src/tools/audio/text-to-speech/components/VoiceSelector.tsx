@@ -200,7 +200,7 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
                   </span>
                   {selectedVoice.isNatural && (
                     <Badge className="bg-muted text-foreground border border-border text-[10px] px-1.5 py-0 font-medium">
-                      ⭐ Natural Neural
+                      Natural Neural
                     </Badge>
                   )}
                   <Badge variant="outline" className="text-[10px] px-1.5 py-0 capitalize">

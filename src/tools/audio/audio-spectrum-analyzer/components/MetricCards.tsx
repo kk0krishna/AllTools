@@ -66,7 +66,7 @@ export function MetricCards({ result }: MetricCardsProps) {
         </div>
         <div>
           <div className={`text-2xl sm:text-3xl font-black font-heading tracking-tight ${result.isClipped ? "text-alarm" : "text-ok"}`}>
-            {result.isClipped ? "⚠️ CLIPPED" : "CLEAN ✓"}
+            {result.isClipped ? "CLIPPED" : "CLEAN ✓"}
           </div>
           <p className="text-[11px] font-mono text-muted-foreground mt-1">
             Peak: {(result.peakDbFS || 0).toFixed(1)} dBFS

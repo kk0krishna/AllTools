@@ -41,15 +41,15 @@ export function UploadSection({
       <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-xs font-mono font-bold text-muted-foreground">
         <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted/60 border border-border/40 text-foreground shadow-2xs">
           <Lock className="size-3.5 text-muted-foreground shrink-0" />
-          <span>🔒 Local Processing</span>
+          <span>Local Processing</span>
         </span>
         <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted/60 border border-border/40 text-foreground shadow-2xs">
           <Zap className="size-3.5 text-muted-foreground shrink-0" />
-          <span>⚡ Instant Analysis</span>
+          <span>Instant Analysis</span>
         </span>
         <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted/60 border border-border/40 text-foreground shadow-2xs">
           <ShieldCheck className="size-3.5 text-muted-foreground shrink-0" />
-          <span>🎵 No Upload</span>
+          <span>No Upload</span>
         </span>
       </div>
 
@@ -185,7 +185,7 @@ export function UploadSection({
                     {loadingStep > item.step
                       ? "✓"
                       : loadingStep === item.step
-                      ? "⏳"
+                      ? "…"
                       : "○"}
                   </span>
                   <span>{item.label}</span>

@@ -183,7 +183,7 @@ export function BmiCalculator({ metadata }: ToolComponentProps) {
                   gender === "male" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                Male ♂
+                Male
               </button>
               <button
                 onClick={() => setGender("female")}
@@ -191,7 +191,7 @@ export function BmiCalculator({ metadata }: ToolComponentProps) {
                   gender === "female" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                Female ♀
+                Female
               </button>
             </div>
           </div>
