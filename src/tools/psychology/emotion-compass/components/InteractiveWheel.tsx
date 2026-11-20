@@ -34,6 +34,8 @@ export function InteractiveWheel({ size = 700, selectedEmotions, language = "en"
   const rotationRef = useRef(0);
   const wheelGroupRef = useRef<SVGGElement>(null);
   const isDragging = useRef(false);
+  // Render-side mirror of isDragging (the ref stays the source of truth for handlers).
+  const [dragging, setDragging] = useState(false);
   const pointerIsDown = useRef(false);
   const lastAngle = useRef(0);
   const lastTime = useRef(0);
@@ -117,6 +119,7 @@ export function InteractiveWheel({ size = 700, selectedEmotions, language = "en"
     
     pointerIsDown.current = true;
     isDragging.current = false; // Reset drag state on touch/click start
+    setDragging(false);
     lastAngle.current = getAngle(e.clientX, e.clientY);
     lastTime.current = performance.now();
     velocity.current = 0;
@@ -139,8 +142,9 @@ export function InteractiveWheel({ size = 700, selectedEmotions, language = "en"
     if (delta < -180) delta += 360;
     
     // Set dragging true only if moved significantly (avoid blocking simple taps)
-    if (Math.abs(delta) > 0.5) {
+    if (Math.abs(delta) > 0.5 && !isDragging.current) {
       isDragging.current = true;
+      setDragging(true);
     }
     
     if (!isDragging.current) return;
@@ -232,7 +236,7 @@ export function InteractiveWheel({ size = 700, selectedEmotions, language = "en"
           >
             {root.descendants().filter(d => d.depth > 0).map((node, i) => {
               const isSelected = selectedEmotions.includes(node.data.name);
-              const isHovered = hoveredNode === node.data.name && !isDragging.current;
+              const isHovered = hoveredNode === node.data.name && !dragging;
               const pathData = arcGenerator(node);
               if (!pathData) return null;
 
@@ -262,7 +266,7 @@ export function InteractiveWheel({ size = 700, selectedEmotions, language = "en"
               textRotate = Number(textRotate.toFixed(4));
 
               const baseColor = getColor(node);
-              const fill = isSelected ? "#6366f1" : baseColor;
+              const fill = baseColor;
               const { name: translatedName, description } = getTranslation(node.data.name);
 
               const fontSize = node.depth === 1 ? 16 : node.depth === 2 ? 11 : 9;
@@ -290,10 +294,12 @@ export function InteractiveWheel({ size = 700, selectedEmotions, language = "en"
                     stroke="white"
                     strokeWidth={isHovered || isSelected ? 2.5 : 1}
                     style={{
-                      transition: isDragging.current ? "none" : "fill 0.25s ease, stroke-width 0.2s ease, opacity 0.2s ease, transform 0.15s ease",
+                      // Selected sectors flood with ink, like an index row
+                      fill: isSelected ? "var(--ink)" : undefined,
+                      transition: dragging ? "none" : "fill 0.25s ease, stroke-width 0.2s ease, opacity 0.2s ease, transform 0.15s ease",
                       opacity: isSelected ? 1 : isHovered ? 1 : 0.92,
                       filter: isSelected
-                        ? "brightness(1.05) drop-shadow(0 2px 6px rgba(99, 102, 241, 0.5))"
+                        ? "none"
                         : isHovered
                           ? "brightness(1.08)"
                           : "none",
@@ -309,10 +315,11 @@ export function InteractiveWheel({ size = 700, selectedEmotions, language = "en"
                     textAnchor="middle"
                     fontSize={fontSize}
                     fontWeight={fontWeight}
-                    fill={isSelected ? "#fff" : "#1e293b"}
+                    fill="#1e293b"
                     className="pointer-events-none select-none"
                     style={{
-                      textShadow: isSelected ? "0 1px 3px rgba(0,0,0,0.3)" : "none",
+                      fill: isSelected ? "var(--paper)" : undefined,
+                      textShadow: "none",
                       transition: "fill 0.2s ease",
                     }}
                   >

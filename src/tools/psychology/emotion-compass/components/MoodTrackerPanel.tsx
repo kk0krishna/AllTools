@@ -26,22 +26,59 @@ interface MoodLog {
   createdAt: Date;
 }
 
+/** Reads a visitor's mood history, newest first. */
+async function loadMoodLogs(uid: string): Promise<MoodLog[]> {
+  const db = getDb();
+  if (!db) return [];
+  const q = query(collection(db, "users", uid, "mood_logs"), orderBy("createdAt", "desc"));
+  const snapshot = await getDocs(q);
+  return snapshot.docs.map(doc => {
+    const data = doc.data();
+    return {
+      id: doc.id,
+      emotions: data.emotions || [],
+      note: data.note || "",
+      createdAt: data.createdAt?.toDate() || new Date(),
+    };
+  });
+}
+
+// Reminder settings live in localStorage. The settings tab is never on screen at
+// hydration, so reading them in the initial state cannot cause a mismatch.
+const readStored = (key: string, fallback: string) =>
+  typeof window === "undefined" ? fallback : localStorage.getItem(key) ?? fallback;
+
 export function MoodTrackerPanel({ selectedEmotions, onClear }: MoodTrackerPanelProps) {
   const { user, signInWithGoogle, loading: authLoading } = useAuth();
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
-  const [logs, setLogs] = useState<MoodLog[]>([]);
-  const [fetchingLogs, setFetchingLogs] = useState(false);
   const [activeTab, setActiveTab] = useState<"save" | "history" | "settings">("save");
-  const [reminderEnabled, setReminderEnabled] = useState(false);
-  const [reminderTime, setReminderTime] = useState("20:00");
+  const [reminderEnabled, setReminderEnabled] = useState(() => readStored("mood_reminder_enabled", "false") === "true");
+  const [reminderTime, setReminderTime] = useState(() => readStored("mood_reminder_time", "20:00"));
+
+  // History loads while its tab is open; saving bumps the revision to reload it.
+  const [historyRevision, setHistoryRevision] = useState(0);
+  const [history, setHistory] = useState<{ key: string; logs: MoodLog[] }>({ key: "", logs: [] });
+  const historyKey = user && activeTab === "history" ? `${user.uid}:${historyRevision}` : "";
+  const logs = history.logs;
+  const fetchingLogs = historyKey !== "" && history.key !== historyKey;
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      setReminderEnabled(localStorage.getItem("mood_reminder_enabled") === "true");
-      setReminderTime(localStorage.getItem("mood_reminder_time") || "20:00");
-    }
-  }, []);
+    if (!user || activeTab !== "history") return;
+    const key = `${user.uid}:${historyRevision}`;
+    let cancelled = false;
+    loadMoodLogs(user.uid)
+      .then((fetched) => {
+        if (!cancelled) setHistory({ key, logs: fetched });
+      })
+      .catch((error) => {
+        log.error("Failed to fetch mood logs", { error });
+        if (!cancelled) setHistory((prev) => ({ key, logs: prev.logs }));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user, activeTab, historyRevision]);
 
   const handleReminderToggle = async (enabled: boolean) => {
     if (enabled && "Notification" in window) {
@@ -55,39 +92,6 @@ export function MoodTrackerPanel({ selectedEmotions, onClear }: MoodTrackerPanel
   const handleTimeChange = (time: string) => {
     setReminderTime(time);
     localStorage.setItem("mood_reminder_time", time);
-  };
-
-  useEffect(() => {
-    if (user && activeTab === "history") {
-      fetchLogs();
-    }
-  }, [user, activeTab]);
-
-  const fetchLogs = async () => {
-    const db = getDb();
-    if (!user || !db) return;
-    setFetchingLogs(true);
-    try {
-      const q = query(
-        collection(db, "users", user.uid, "mood_logs"),
-        orderBy("createdAt", "desc")
-      );
-      const snapshot = await getDocs(q);
-      const fetchedLogs = snapshot.docs.map(doc => {
-        const data = doc.data();
-        return {
-          id: doc.id,
-          emotions: data.emotions || [],
-          note: data.note || "",
-          createdAt: data.createdAt?.toDate() || new Date(),
-        };
-      });
-      setLogs(fetchedLogs);
-    } catch (error) {
-      log.error("Failed to fetch mood logs", { error });
-    } finally {
-      setFetchingLogs(false);
-    }
   };
 
   const handleSave = async () => {
@@ -114,7 +118,7 @@ export function MoodTrackerPanel({ selectedEmotions, onClear }: MoodTrackerPanel
       
       setNote("");
       onClear();
-      if (activeTab === "history") fetchLogs();
+      setHistoryRevision((n) => n + 1);
     } catch (error) {
       log.error("Failed to save mood log", { error });
     } finally {
