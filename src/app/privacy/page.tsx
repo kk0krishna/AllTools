@@ -1,4 +1,5 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import { ProsePage } from "@/components/layout/ProsePage";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -7,11 +8,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="container max-w-4xl py-12 px-4 md:py-24 md:px-8 mx-auto">
-      <div className="prose prose-neutral dark:prose-invert max-w-none">
-        <h1 className="text-4xl font-bold tracking-tight mb-8">Privacy Policy</h1>
-        <p className="text-muted-foreground mb-8">Last updated: September 2026</p>
-        
+    <ProsePage title="Privacy policy" meta="Last updated: September 2026">
         <h2>1. Introduction</h2>
         <p>At Clinikkit, we respect your privacy and are committed to protecting it. This Privacy Policy explains our practices regarding the collection, use, and disclosure of information that you may provide via our website.</p>
 
@@ -29,7 +26,6 @@ export default function PrivacyPage() {
 
         <h2>5. Your Acceptance of These Terms</h2>
         <p>By using this Site, you signify your acceptance of this policy. If you do not agree to this policy, please do not use our Site.</p>
-      </div>
-    </div>
+    </ProsePage>
   );
 }

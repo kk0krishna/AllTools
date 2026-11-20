@@ -1,63 +1,94 @@
 import Link from "next/link";
-import { Logo } from "@/components/ui/logo";
-import { siteConfig } from "@/config/site";
+import { legalNav, primaryNav, siteConfig } from "@/config/site";
+import { getCategoriesWithCounts } from "@/tools/catalog";
+import { PulseMark } from "@/components/brand/Wordmark";
+
+const linkClass =
+  "text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline";
 
 export function Footer() {
+  const categories = getCategoriesWithCounts();
+  const year = new Date().getFullYear();
+
   return (
-    <footer className="relative border-t bg-background/80 backdrop-blur-md">
-      <div className="container mx-auto px-4 py-6 flex flex-col md:flex-row justify-between items-center gap-4">
-        
-        {/* Minimalist Logo & Copyright */}
-        <div className="flex items-center space-x-3">
-          <Link href="/" className="flex items-center space-x-2 group outline-none">
-            <Logo className="w-5 h-5 grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition-all" />
-            <span className="font-bold text-sm tracking-tight text-foreground flex items-center">
-              <span>
-                {siteConfig.nameShort.slice(0, -1)}
-                <span className="underline decoration-primary decoration-2 underline-offset-2">{siteConfig.nameShort.slice(-1)}</span>
-              </span>
-              <span className="text-primary font-mono ml-[1px]">
-                <span className="underline decoration-primary decoration-2 underline-offset-2">{siteConfig.nameHighlight.slice(0, 1)}</span>
-                {siteConfig.nameHighlight.slice(1)}
-              </span>
-            </span>
-          </Link>
-          <span className="text-muted-foreground/30">|</span>
-          <span className="text-xs text-muted-foreground font-medium">© {new Date().getFullYear()}</span>
+    <footer className="mt-auto border-t border-border">
+      <div className="page-frame grid gap-12 py-16 md:grid-cols-12">
+        <div className="md:col-span-4">
+          <p className="max-w-[30ch] font-heading text-2xl leading-tight font-semibold tracking-tight">
+            {siteConfig.tagline}
+          </p>
+          <p className="mt-4 max-w-[38ch] text-sm text-muted-foreground">
+            For reference and education. Check every result against your local protocol and clinical judgement.
+          </p>
         </div>
-        
-        {/* Crisp Links & Internal Category Linking */}
-        <div className="flex flex-col md:flex-row justify-center items-center gap-x-6 gap-y-4">
-          
-          {/* SEO Internal Links */}
-          <div className="flex flex-wrap justify-center items-center gap-x-4 gap-y-2 text-xs font-medium text-muted-foreground">
-            <span className="font-semibold text-foreground mr-1 hidden sm:inline">Tools:</span>
-            <Link href="/categories/calculators" className="hover:text-primary transition-colors">Calculators</Link>
-            <Link href="/categories/developer" className="hover:text-primary transition-colors">Developer</Link>
-            <Link href="/categories/everyday" className="hover:text-primary transition-colors">Everyday</Link>
-            <Link href="/categories/obstetrics" className="hover:text-primary transition-colors">Obstetrics</Link>
-          </div>
 
-          <span className="hidden md:inline text-muted-foreground/30">|</span>
+        <nav aria-label="Specialties" className="md:col-span-5">
+          <h2 className="meta mb-4">Specialties</h2>
+          <ul className="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3">
+            {categories.map((category) => (
+              <li key={category.id}>
+                <Link href={`/categories/${category.id}`} className={linkClass}>
+                  {category.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-          {/* Legal & Info */}
-          <div className="flex flex-wrap justify-center items-center gap-x-4 gap-y-2 text-xs font-medium text-muted-foreground">
-            <Link href="/about" className="hover:text-primary transition-colors">About</Link>
-            <Link href="/contact" className="hover:text-primary transition-colors">Suggest Tool</Link>
-            <Link href="/terms" className="hover:text-primary transition-colors">Terms</Link>
-            <Link href="/privacy" className="hover:text-primary transition-colors">Privacy</Link>
-            
-            <div className="flex items-center space-x-1.5 ml-2 border-l pl-4 border-primary/10">
-              <span>Crafted with</span>
-              <span className="text-rose-500 animate-pulse">❤️</span>
-              <span>by</span>
-              <a href={siteConfig.author.github} target="_blank" rel="noopener noreferrer" className="font-bold text-foreground hover:text-primary transition-colors font-mono">
-                {siteConfig.author.name}
-              </a>
-            </div>
+        <nav aria-label="Site" className="grid grid-cols-2 gap-6 md:col-span-3">
+          <div>
+            <h2 className="meta mb-4">Site</h2>
+            <ul className="space-y-2">
+              {primaryNav
+                .filter((item) => !item.href.startsWith("/#"))
+                .map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href} className={linkClass}>
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              <li>
+                <a href={siteConfig.links.github} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                  GitHub
+                </a>
+              </li>
+            </ul>
           </div>
+          <div>
+            <h2 className="meta mb-4">Legal</h2>
+            <ul className="space-y-2">
+              {legalNav.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className={linkClass}>
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </nav>
+      </div>
+
+      <div className="page-frame overflow-hidden" aria-hidden>
+        <p className="display translate-y-[0.14em] text-[clamp(4.5rem,21vw,22rem)] text-foreground select-none">
+          Clinikkit
+        </p>
+      </div>
+
+      <div className="border-t border-border">
+        <div className="page-frame flex flex-col gap-2 py-5 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <span className="inline-flex items-center gap-2">
+            <PulseMark className="size-4" />
+            &copy; {year} {siteConfig.name}
+          </span>
+          <span>
+            Made by{" "}
+            <a href={siteConfig.author.github} target="_blank" rel="noopener noreferrer" className="font-medium text-foreground underline underline-offset-4">
+              {siteConfig.author.name}
+            </a>
+          </span>
         </div>
-        
       </div>
     </footer>
   );

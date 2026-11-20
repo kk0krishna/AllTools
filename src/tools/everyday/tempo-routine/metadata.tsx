@@ -20,7 +20,7 @@ export const tempoRoutineEntry: ToolEntry = {
       <h3>Features:</h3>
       <ul>
         <li><strong>One rule, automatic reminders:</strong> Set a task, interval, start and end times, and let Tempo handle the rest.</li>
-        <li><strong>Smart Dashboard:</strong> Instantly see what's next and your progress for the day.</li>
+        <li><strong>Smart Dashboard:</strong> Instantly see what&apos;s next and your progress for the day.</li>
         <li><strong>Actionable Alerts:</strong> Mark routines as done, snooze them, or skip directly.</li>
         <li><strong>Local & Private:</strong> All your routines are stored locally in your browser.</li>
       </ul>

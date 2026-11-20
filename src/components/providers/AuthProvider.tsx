@@ -1,106 +1,100 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
-import { User, onAuthStateChanged, signInAnonymously, signOut as firebaseSignOut, getRedirectResult, signInWithRedirect, setPersistence, browserLocalPersistence } from "firebase/auth";
-import { auth, googleProvider } from "@/lib/firebase";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  browserLocalPersistence,
+  getRedirectResult,
+  onAuthStateChanged,
+  setPersistence,
+  signInWithRedirect,
+  signOut as firebaseSignOut,
+  type User,
+} from "firebase/auth";
+import { getFirebaseAuth, getGoogleProvider } from "@/lib/firebase";
+import { AppError, getUserMessage, toAppError } from "@/lib/errors";
+import { createLogger } from "@/lib/logger";
 
-interface AuthContextType {
+const log = createLogger("auth");
+
+export interface AuthContextValue {
   user: User | null;
+  /** True until Firebase reports the initial auth state. */
   loading: boolean;
+  /** Visitor-safe message for the last failed auth action. */
   authError: string | null;
+  /** False when Firebase isn't configured on this deployment. */
+  isAvailable: boolean;
   signInWithGoogle: () => Promise<void>;
-  signInAsGuest: () => Promise<void>;
   signOut: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextType>({
-  user: null,
-  loading: true,
-  authError: null,
-  signInWithGoogle: async () => {},
-  signInAsGuest: async () => {},
-  signOut: async () => {},
-});
+const AuthContext = createContext<AuthContextValue | null>(null);
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const auth = getFirebaseAuth();
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(auth !== null);
   const [authError, setAuthError] = useState<string | null>(null);
 
   useEffect(() => {
-    let mounted = true;
-    let redirectPromise: Promise<void> | null = null;
+    if (!auth) return;
+    let active = true;
 
-    const initializeAuth = async () => {
-      try {
-        await setPersistence(auth, browserLocalPersistence);
-        const result = await getRedirectResult(auth);
-        
-        if (result?.user && mounted) {
-          setUser(result.user);
-        }
-      } catch (error: any) {
-        console.error("[Auth] Initialization/Redirect failed:", error);
-        if (mounted) {
-          setAuthError(error.message || "Failed to sign in.");
-        }
-      }
-    };
-
-    redirectPromise = initializeAuth();
+    // Finish a pending Google redirect before trusting a null user.
+    const redirectSettled = setPersistence(auth, browserLocalPersistence)
+      .then(() => getRedirectResult(auth))
+      .catch((error: unknown) => {
+        log.error("Redirect sign-in failed", { error });
+        if (active) setAuthError(getUserMessage(toAppError(error, "auth")));
+      });
 
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      if (!mounted) return;
-      
-      // If we don't have a user, make absolutely sure the redirect isn't just taking a moment to process
-      if (!currentUser && redirectPromise) {
-        await redirectPromise;
-      }
-      
-      if (!mounted) return;
+      if (!currentUser) await redirectSettled;
+      if (!active) return;
       setUser(currentUser);
       setLoading(false);
     });
 
     return () => {
-      mounted = false;
+      active = false;
       unsubscribe();
     };
-  }, []);
+  }, [auth]);
 
-  const signInWithGoogle = async () => {
-    try {
-      setAuthError(null);
-      await signInWithRedirect(auth, googleProvider);
-    } catch (error: any) {
-      console.error("[Auth] Google sign-in failed:", error);
-      setAuthError(error.message || "Failed to initialize sign-in.");
+  const signInWithGoogle = useCallback(async () => {
+    setAuthError(null);
+    if (!auth) {
+      setAuthError(new AppError("not_configured").userMessage);
+      return;
     }
-  };
-
-  const signInAsGuest = async () => {
     try {
-      setAuthError(null);
-      await signInAnonymously(auth);
-    } catch (error: any) {
-      console.error("Error signing in anonymously:", error);
-      setAuthError(error.message || "Failed to sign in as guest.");
+      await signInWithRedirect(auth, getGoogleProvider());
+    } catch (error) {
+      log.error("Google sign-in failed", { error });
+      setAuthError(getUserMessage(toAppError(error, "auth")));
     }
-  };
+  }, [auth]);
 
-  const signOut = async () => {
+  const signOut = useCallback(async () => {
+    if (!auth) return;
     try {
       await firebaseSignOut(auth);
-    } catch (error: any) {
-      console.error("Error signing out:", error);
+    } catch (error) {
+      log.error("Sign-out failed", { error });
+      setAuthError(getUserMessage(toAppError(error, "auth")));
     }
-  };
+  }, [auth]);
 
-  return (
-    <AuthContext.Provider value={{ user, loading, authError, signInWithGoogle, signInAsGuest, signOut }}>
-      {children}
-    </AuthContext.Provider>
+  const value = useMemo<AuthContextValue>(
+    () => ({ user, loading, authError, isAvailable: auth !== null, signInWithGoogle, signOut }),
+    [user, loading, authError, auth, signInWithGoogle, signOut],
   );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-export const useAuth = () => useContext(AuthContext);
+export function useAuth(): AuthContextValue {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error("useAuth must be used inside <AuthProvider>");
+  return context;
+}

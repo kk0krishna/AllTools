@@ -1,0 +1,62 @@
+{
+  "$description": "Clinikkit design tokens. Source of truth is src/app/globals.css; keep this file in sync. See DESIGN.md for rationale.",
+  "color": {
+    "light": {
+      "paper": "#f3f4f1",
+      "ink": "#111614",
+      "muted": "#59625d",
+      "line": "#d9dcd6",
+      "signal": "#d21f2b",
+      "signalForeground": "#ffffff",
+      "card": "#ffffff",
+      "surface": "#e8eae5",
+      "input": "#cfd3cc",
+      "destructive": "#c4161c",
+      "gridMinor": "rgb(210 31 43 / 0.07)",
+      "gridMajor": "rgb(210 31 43 / 0.15)"
+    },
+    "dark": {
+      "paper": "#0b0e0d",
+      "ink": "#e5e9e6",
+      "muted": "#9aa39e",
+      "line": "#232a27",
+      "signal": "#ff4a54",
+      "signalForeground": "#0b0e0d",
+      "card": "#121715",
+      "surface": "#1a201d",
+      "input": "#2c3431",
+      "destructive": "#ff5a5f",
+      "gridMinor": "rgb(255 74 84 / 0.06)",
+      "gridMajor": "rgb(255 74 84 / 0.12)"
+    },
+    "chart": {
+      "light": ["#d21f2b", "#111614", "#2f7d6d", "#c27c0e", "#5a63b8"],
+      "dark": ["#ff4a54", "#e5e9e6", "#4fb39d", "#e3a33b", "#8e96ea"]
+    }
+  },
+  "font": {
+    "display": { "family": "Bricolage Grotesque", "source": "Google Fonts", "axes": ["opsz", "wght"] },
+    "text": { "family": "Instrument Sans", "source": "Google Fonts" },
+    "data": { "family": "JetBrains Mono", "source": "Google Fonts" }
+  },
+  "typeScale": {
+    "mega": "clamp(3.25rem, 1.1rem + 9.2vw, 10.5rem)",
+    "xl": "clamp(2.25rem, 1.3rem + 4.2vw, 5.25rem)",
+    "l": "clamp(1.5rem, 1.15rem + 1.6vw, 2.5rem)",
+    "m": "clamp(1.125rem, 1.04rem + 0.4vw, 1.375rem)",
+    "body": "clamp(1rem, 0.97rem + 0.15vw, 1.0625rem)",
+    "meta": "0.75rem"
+  },
+  "tracking": { "mega": "-0.045em", "xl": "-0.035em", "l": "-0.03em", "m": "-0.02em" },
+  "leading": { "display": 0.9, "heading": 1.1, "body": 1.55 },
+  "space": { "gutter": "clamp(1rem, 0.6rem + 1.8vw, 2.25rem)", "pageMax": "88rem", "headerHeight": "4rem" },
+  "radius": { "base": "0.5rem", "pill": "999px" },
+  "motion": {
+    "easeBeat": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "durationShort": "180ms",
+    "durationMedium": "320ms",
+    "durationLong": "640ms",
+    "stagger": "70ms",
+    "rhythmStrip": { "bpm": 64, "pxPerSecond": 200, "paperSpeed": "25 mm/s" }
+  }
+}

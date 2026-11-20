@@ -1,23 +1,14 @@
-import { ComponentType } from "react";
+/**
+ * Tool registry: the ordered list of every tool on the site.
+ *
+ * To add a tool, create `src/tools/<category>/<slug>/{index.tsx,metadata.tsx}`
+ * and append its entry below. Routing, search, category pages, the sitemap
+ * and PWA manifests all derive from this array. Query helpers live in
+ * `./catalog.ts`; keep this file a plain list.
+ */
+import type { ToolEntry } from "./types";
 
-export interface ToolMetadata {
-  name: string;
-  description: string;
-  category: string;
-  slug: string;
-  keywords: string[];
-  hideHeader?: boolean;
-}
-
-export interface ToolComponentProps {
-  metadata: ToolMetadata;
-}
-
-export interface ToolEntry {
-  metadata: ToolMetadata;
-  component: ComponentType<ToolComponentProps>;
-  content?: ComponentType<Record<string, unknown>>;
-}
+export type { ToolComponentProps, ToolEntry, ToolMetadata } from "./types";
 
 import { ageCalculatorEntry } from "./calculators/age-calculator/metadata";
 import { bmiCalculatorEntry } from "./calculators/bmi-calculator/metadata";
@@ -69,6 +60,9 @@ import { ishiharaTestEntry } from "./ophthalmology/ishihara-test/metadata";
 // Entertainment
 import { movieverseEntry } from "./entertainment/movieverse/metadata";
 
+// Freelancing
+import { projectRealityMatrixEntry } from "./freelancing/project-reality-matrix/metadata";
+
 export const toolsRegistry: ToolEntry[] = [
   ageCalculatorEntry,
   bmiCalculatorEntry,
@@ -103,6 +97,7 @@ export const toolsRegistry: ToolEntry[] = [
   immunizationScheduleEntry,
   ishiharaTestEntry,
   movieverseEntry,
+  projectRealityMatrixEntry,
 ];
 
 export function getToolBySlug(category: string, slug: string): ToolEntry | undefined {

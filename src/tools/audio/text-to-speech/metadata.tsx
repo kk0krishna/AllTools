@@ -73,7 +73,7 @@ export const textToSpeechEntry: ToolEntry = {
               Traditional speech synthesizers (formant synthesis) combine mathematical sine waves and noise bands to simulate vocal cords and mouth resonances. While lightweight, they often sound robotic or metallic.
             </p>
             <p>
-              <strong>Neural and Natural Voices</strong> (such as Microsoft's Jenny, Guy, and Aria, or Google's Neural TTS) use deep neural networks trained on hundreds of hours of high-definition human studio recordings. They accurately simulate human breath cadences, micro-inflections, emotional tone, and contextual rhythm.
+              <strong>Neural and Natural Voices</strong> (such as Microsoft&apos;s Jenny, Guy, and Aria, or Google&apos;s Neural TTS) use deep neural networks trained on hundreds of hours of high-definition human studio recordings. They accurately simulate human breath cadences, micro-inflections, emotional tone, and contextual rhythm.
             </p>
             <p className="text-xs bg-muted/40 p-3 rounded-xl border border-border/40">
               💡 <strong>Pro Tip:</strong> On Windows 10/11 and Microsoft Edge, you gain automatic access to over 400+ Microsoft Online Natural voices for free, offering voice actor quality without any monthly subscription.
@@ -96,7 +96,7 @@ export const textToSpeechEntry: ToolEntry = {
             </p>
             <ul className="list-disc list-inside space-y-2 pl-2">
               <li>
-                <strong>Studio Voice Recording (WebM / Opus at 48 kHz):</strong> By capturing your browser tab's audio output directly through modern HTML5 MediaRecorder APIs, you record the actual neural voice actor with zero compression artifacts. The resulting audio file can be dropped straight into Premiere Pro, DaVinci Resolve, Audacity, or Final Cut.
+                <strong>Studio Voice Recording (WebM / Opus at 48 kHz):</strong> By capturing your browser tab&apos;s audio output directly through modern HTML5 MediaRecorder APIs, you record the actual neural voice actor with zero compression artifacts. The resulting audio file can be dropped straight into Premiere Pro, DaVinci Resolve, Audacity, or Final Cut.
               </li>
               <li>
                 <strong>Instant Offline Synthesizer (16-bit 44.1 kHz PCM WAV):</strong> Uses the client-side Web Audio API to directly assemble a standard RIFF WAV file in memory. Because it requires zero screen-capture permissions, you can download audio files with a single click even on restricted devices.

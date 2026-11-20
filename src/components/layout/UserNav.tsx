@@ -16,7 +16,9 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { LogOut, User as UserIcon } from "lucide-react";
 
 export function UserNav() {
-  const { user, loading, signInWithGoogle, signOut } = useAuth();
+  const { user, loading, isAvailable, signInWithGoogle, signOut } = useAuth();
+
+  if (!isAvailable) return null;
 
   if (loading) {
     return <div className="w-8 h-8 rounded-full bg-muted animate-pulse" />;

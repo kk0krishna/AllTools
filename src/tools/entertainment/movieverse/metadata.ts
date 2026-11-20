@@ -8,6 +8,7 @@ export const movieverseEntry = {
     slug: "movieverse",
     keywords: ["movie recommendations", "movie finder", "TV show recommendations", "what to watch", "personalized movie suggestions", "free movie recommender", "series finder"],
     hideHeader: true,
+    externalUrl: "https://filmiyaar.web.app",
   },
   component: MovieVerseRedirect,
 };

@@ -18,7 +18,7 @@ export const youtubeTranscriptToolEntry: ToolEntry = {
         <h2 className="text-2xl font-bold mb-4">How to Get a YouTube Transcript</h2>
         <p className="text-muted-foreground leading-relaxed">
           The YouTube Transcript Downloader allows you to instantly extract the full text transcript of any accessible YouTube video. 
-          Simply paste the URL into the input field and click "Get Transcript". The tool will automatically fetch the available captions 
+          Simply paste the URL into the input field and click &quot;Get Transcript&quot;. The tool will automatically fetch the available captions 
           and present them in a clean, readable format.
         </p>
       </div>
@@ -37,7 +37,7 @@ export const youtubeTranscriptToolEntry: ToolEntry = {
       <div className="bg-muted/50 p-4 rounded-lg border border-border/50">
         <h4 className="font-semibold mb-2">Note on Captions</h4>
         <p className="text-sm text-muted-foreground">
-          This tool relies on the captions provided by the video creator or YouTube's auto-generated captions. 
+          This tool relies on the captions provided by the video creator or YouTube&apos;s auto-generated captions. 
           If a video does not have any captions enabled, or if it is age-restricted or private, the transcript cannot be retrieved.
         </p>
       </div>

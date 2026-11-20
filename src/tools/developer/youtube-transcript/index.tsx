@@ -140,9 +140,9 @@ export function YoutubeTranscriptTool({ metadata }: ToolComponentProps) {
         <div className="mx-auto w-16 h-16 bg-red-500/10 text-red-500 rounded-2xl flex items-center justify-center mb-6 shadow-sm border border-red-500/20">
           <Video className="w-8 h-8" />
         </div>
-        <h1 className="text-4xl md:text-5xl font-bold font-heading tracking-tight">
+        <h2 className="text-4xl md:text-5xl font-bold font-heading tracking-tight">
           YouTube Transcript
-        </h1>
+        </h2>
         <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
           Get a clean, copyable transcript from any accessible YouTube video.
         </p>

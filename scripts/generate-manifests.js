@@ -266,6 +266,14 @@ const toolsData = [
     short_name: "Audio Analyzer",
     description: "Inspect audio frequencies, verify true FLAC/WAV lossless fidelity vs transcoded MP3s with live FFT spectrograms.",
     theme_color: "#8B5CF6"
+  },
+  {
+    slug: "project-reality-matrix",
+    category: "freelancing",
+    name: "Project Reality Matrix (Free · Fast · Cheap · Quality)",
+    short_name: "Reality Matrix",
+    description: "Interactive 4-circle freelancing Venn diagram exploring Free, Fast, Cheap, and Quality trade-offs with shareable PNG/SVG cards and articles.",
+    theme_color: "#10B981"
   }
 ];
 

@@ -1,33 +1,50 @@
+/**
+ * Site identity and copy that appears in more than one place.
+ * Environment-specific values (URL, verification tokens) come from `env.ts`.
+ */
+import { env } from "./env";
+
 export const siteConfig = {
   name: "Clinikkit",
-  nameShort: "Clinik",
-  nameHighlight: "kit",
+  url: env.siteUrl,
+  tagline: "Clinical tools that open instantly.",
   description:
-    "Clinikkit (formerly ToolVerse) is a lightning-fast, privacy-first platform offering clinical medical calculators, advanced developer utilities, and everyday tools. Crafted by Krishna KK.",
-  url: "https://clinikkit.web.app",
+    "Free clinical calculators, contraceptive eligibility wheels, scoring systems and everyday utilities that run in your browser. No install, no account, no ads.",
   ogImage: "/images/opengraph-image.png",
+  locale: "en_US",
   author: {
     name: "Krishna KK",
     github: "https://github.com/kk0krishna",
   },
   links: {
-    twitter: "https://twitter.com/kk0krishna",
     github: "https://github.com/kk0krishna",
+    twitter: "https://twitter.com/kk0krishna",
   },
-  hero: {
-    titlePrefix: "Clinik",
-    titleHighlight: "kit",
-    subtitle: "Every Tool. One Place.",
+  verification: {
+    google: env.googleSiteVerification,
   },
   about: {
-    title: "Crafted by Krishna KK",
-    description: "Clinikkit was developed by Krishna KK with a passion for delivering fast, high-performance applications. Designed as a reliable alternative to online tools that often feature intrusive ads, paywalls, or slow server-side processing, this platform reflects a commitment to clean engineering and clinical precision. I hope you find these tools both practical and a pleasure to use."
+    title: "Made by Krishna KK",
+    description:
+      "Clinikkit is built by Krishna KK as an alternative to online tools that hide behind ads, paywalls or slow servers. Every tool loads fast, works offline once installed, and keeps what you type on your own device.",
   },
   assets: {
     logo: "/logo.svg",
-    favicon: "/icon.svg",
-    heroBg: "/bghomered.webp",
-  }
-};
+  },
+} as const;
+
+/** Primary navigation, in display order. */
+export const primaryNav = [
+  { href: "/#index", label: "Index" },
+  { href: "/#specialties", label: "Specialties" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Suggest a tool" },
+] as const;
+
+export const legalNav = [
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
+  { href: "/disclaimer", label: "Medical disclaimer" },
+] as const;
 
 export type SiteConfig = typeof siteConfig;

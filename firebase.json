@@ -39,6 +39,14 @@
       {
         "source": "/text-to-speech",
         "destination": "/tools/audio/text-to-speech/index.html"
+      },
+      {
+        "source": "/project-reality-matrix",
+        "destination": "/tools/freelancing/project-reality-matrix/index.html"
+      },
+      {
+        "source": "/freelancing",
+        "destination": "/categories/freelancing/index.html"
       }
     ]
   }

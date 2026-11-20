@@ -1,13 +1,11 @@
-import { MetadataRoute } from 'next'
- 
-export const dynamic = 'force-static';
+import type { MetadataRoute } from "next";
+import { siteConfig } from "@/config/site";
+
+export const dynamic = "force-static";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: {
-      userAgent: '*',
-      allow: '/',
-    },
-    sitemap: 'https://clinikkit.web.app/sitemap.xml',
-  }
+    rules: { userAgent: "*", allow: "/", disallow: ["/thank-you"] },
+    sitemap: new URL("/sitemap.xml", siteConfig.url).toString(),
+  };
 }

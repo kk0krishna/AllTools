@@ -16,9 +16,9 @@ export function UploadZone({ files, selectedFileId, onFileChange, onSelectFile, 
       {/* Hero & Dropzone */}
       <div className="text-center space-y-4 sm:space-y-6 pt-4 sm:pt-8">
         <div className="space-y-1 sm:space-y-2">
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight flex justify-center items-center gap-2 sm:gap-3">
+          <h2 className="text-3xl sm:text-5xl font-black tracking-tight flex justify-center items-center gap-2 sm:gap-3">
             <ShieldCheck className="w-8 h-8 sm:w-10 sm:h-10 text-primary" /> UPLOADREADY
-          </h1>
+          </h2>
           <p className="text-base sm:text-xl text-muted-foreground font-medium px-4">Make any file fit the requirement.</p>
         </div>
 

@@ -82,9 +82,9 @@ export function PDFCompressorTool() {
       
       <div className="text-center space-y-6 pt-8">
         <div className="space-y-2">
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight flex justify-center items-center gap-3">
+          <h2 className="text-3xl sm:text-5xl font-black tracking-tight flex justify-center items-center gap-3">
             <FileText className="w-10 h-10 text-primary" /> PDF Compressor
-          </h1>
+          </h2>
           <p className="text-xl text-muted-foreground font-medium px-4">Compress and rasterize PDFs to specific KB limits.</p>
         </div>
 

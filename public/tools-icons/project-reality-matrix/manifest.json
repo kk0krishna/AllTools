@@ -1,0 +1,38 @@
+{
+  "name": "Project Reality Matrix (Free · Fast · Cheap · Quality)",
+  "short_name": "Reality Matrix",
+  "description": "Interactive 4-circle freelancing Venn diagram exploring Free, Fast, Cheap, and Quality trade-offs with shareable PNG/SVG cards and articles.",
+  "start_url": "/tools/freelancing/project-reality-matrix/",
+  "scope": "/tools/freelancing/project-reality-matrix/",
+  "id": "/tools/freelancing/project-reality-matrix/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#10B981",
+  "icons": [
+    {
+      "src": "/tools-icons/project-reality-matrix/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/project-reality-matrix/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/tools-icons/project-reality-matrix/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/project-reality-matrix/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

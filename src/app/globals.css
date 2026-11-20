@@ -1,46 +1,55 @@
+/* ==========================================================================
+   Clinikkit design system
+   Tokens are documented in DESIGN.md and mirrored in design-tokens.json.
+   The shadcn variable names (--background, --primary, ...) are kept so every
+   tool component inherits the system without edits.
+   ========================================================================== */
+
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-
-
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
+  --font-sans: var(--font-text), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-display), var(--font-text), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-data), ui-monospace, "SFMono-Regular", monospace;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-signal: var(--signal);
+  --color-signal-foreground: var(--signal-foreground);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -48,206 +57,654 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+
+  --ease-beat: var(--ease-beat);
 }
 
+/* -------------------------------------------------------------------------
+   Palette: chart paper and monitor trace.
+   ground (paper) · ink · muted · line · signal (the trace red, used rarely)
+   ------------------------------------------------------------------------- */
 :root {
-  --background: #FAFBFC;
-  --foreground: #0F172A;
-  --card: #FFFFFF;
-  --card-foreground: #0F172A;
-  --popover: #FFFFFF;
-  --popover-foreground: #0F172A;
-  --primary: #0284C7;
-  --primary-foreground: #FFFFFF;
-  --secondary: #F1F5F9;
-  --secondary-foreground: #0F172A;
-  --muted: #F1F5F9;
-  --muted-foreground: #64748B;
-  --accent: #0369A1;
-  --accent-foreground: #FFFFFF;
-  --destructive: #DC2626;
-  --destructive-foreground: #FFFFFF;
-  --border: #E2E8F0;
-  --input: #E2E8F0;
-  --ring: #0284C7;
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: #FFFFFF;
-  --sidebar-foreground: #0F172A;
-  --sidebar-primary: #0284C7;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #F1F5F9;
-  --sidebar-accent-foreground: #0F172A;
-  --sidebar-border: #E2E8F0;
-  --sidebar-ring: #0284C7;
-}
+  color-scheme: light;
 
-@media (prefers-color-scheme: dark) {
-  :root:not(.light) {
-    --background: #090D16;
-    --foreground: #F8FAFC;
-    --card: #0F172A;
-    --card-foreground: #F8FAFC;
-    --popover: #090D16;
-    --popover-foreground: #F8FAFC;
-    --primary: #38BDF8;
-    --primary-foreground: #090D16;
-    --secondary: #1E293B;
-    --secondary-foreground: #F8FAFC;
-    --muted: #131C2E;
-    --muted-foreground: #94A3B8;
-    --accent: #0EA5E9;
-    --accent-foreground: #090D16;
-    --destructive: #EF4444;
-    --destructive-foreground: #FFFFFF;
-    --border: #1E293B;
-    --input: #1E293B;
-    --ring: #38BDF8;
-    --sidebar: #090D16;
-    --sidebar-foreground: #F8FAFC;
-    --sidebar-primary: #38BDF8;
-    --sidebar-primary-foreground: #090D16;
-    --sidebar-accent: #131C2E;
-    --sidebar-accent-foreground: #F8FAFC;
-    --sidebar-border: #1E293B;
-    --sidebar-ring: #38BDF8;
-  }
+  --paper: #f3f4f1;
+  --ink: #111614;
+  --muted-ink: #59625d;
+  --line: #d9dcd6;
+  --signal: #d21f2b;
+  --signal-foreground: #ffffff;
+  --grid-minor: rgb(210 31 43 / 0.07);
+  --grid-major: rgb(210 31 43 / 0.15);
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: #ffffff;
+  --card-foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --secondary: #e8eae5;
+  --secondary-foreground: var(--ink);
+  --muted: #e8eae5;
+  --muted-foreground: var(--muted-ink);
+  --accent: #e8eae5;
+  --accent-foreground: var(--ink);
+  --destructive: #c4161c;
+  --destructive-foreground: #ffffff;
+  --border: var(--line);
+  --input: #cfd3cc;
+  --ring: var(--signal);
+
+  --chart-1: #d21f2b;
+  --chart-2: #111614;
+  --chart-3: #2f7d6d;
+  --chart-4: #c27c0e;
+  --chart-5: #5a63b8;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--ink);
+  --sidebar-primary-foreground: var(--paper);
+  --sidebar-accent: #e8eae5;
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--signal);
+
+  --radius: 0.5rem;
+
+  /* Type scale: big jumps between display and text */
+  --t-mega: clamp(3.25rem, 1.1rem + 9.2vw, 10.5rem);
+  --t-xl: clamp(2.25rem, 1.3rem + 4.2vw, 5.25rem);
+  --t-l: clamp(1.5rem, 1.15rem + 1.6vw, 2.5rem);
+  --t-m: clamp(1.125rem, 1.04rem + 0.4vw, 1.375rem);
+  --t-body: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+
+  /* Layout */
+  --gutter: clamp(1rem, 0.6rem + 1.8vw, 2.25rem);
+  --page-max: 88rem;
+  --header-h: 4rem;
+
+  /* Motion: everything beats, then settles */
+  --ease-beat: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-s: 180ms;
+  --dur-m: 320ms;
+  --dur-l: 640ms;
 }
 
 .dark {
-  --background: #090D16;
-  --foreground: #F8FAFC;
-  --card: #0F172A;
-  --card-foreground: #F8FAFC;
-  --popover: #090D16;
-  --popover-foreground: #F8FAFC;
-  --primary: #38BDF8;
-  --primary-foreground: #090D16;
-  --secondary: #1E293B;
-  --secondary-foreground: #F8FAFC;
-  --muted: #131C2E;
-  --muted-foreground: #94A3B8;
-  --accent: #0EA5E9;
-  --accent-foreground: #090D16;
-  --destructive: #EF4444;
-  --destructive-foreground: #FFFFFF;
-  --border: #1E293B;
-  --input: #1E293B;
-  --ring: #38BDF8;
-  --sidebar: #090D16;
-  --sidebar-foreground: #F8FAFC;
-  --sidebar-primary: #38BDF8;
-  --sidebar-primary-foreground: #090D16;
-  --sidebar-accent: #131C2E;
-  --sidebar-accent-foreground: #F8FAFC;
-  --sidebar-border: #1E293B;
-  --sidebar-ring: #38BDF8;
+  color-scheme: dark;
+
+  --paper: #0b0e0d;
+  --ink: #e5e9e6;
+  --muted-ink: #9aa39e;
+  --line: #232a27;
+  --signal: #ff4a54;
+  --signal-foreground: #0b0e0d;
+  --grid-minor: rgb(255 74 84 / 0.06);
+  --grid-major: rgb(255 74 84 / 0.12);
+
+  --card: #121715;
+  --popover: #121715;
+  --secondary: #1a201d;
+  --muted: #1a201d;
+  --accent: #1a201d;
+  --destructive: #ff5a5f;
+  --input: #2c3431;
+
+  --chart-2: #e5e9e6;
+  --chart-3: #4fb39d;
+  --chart-4: #e3a33b;
+  --chart-5: #8e96ea;
+
+  --sidebar: #121715;
+  --sidebar-accent: #1a201d;
 }
 
+/* -------------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------------- */
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
+
   html {
     @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-size: var(--t-body);
+    line-height: 1.55;
+    font-feature-settings: "kern", "liga", "calt";
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--signal);
+    color: var(--signal-foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  @media (pointer: fine) {
+    html {
+      scrollbar-color: color-mix(in srgb, var(--ink) 28%, transparent) transparent;
+      scrollbar-width: thin;
+    }
   }
 }
 
-@layer utilities {
-  .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-accent to-primary;
-    background-size: 200% auto;
-    animation: textShine 4s linear infinite;
-  }
-  
-  .glass-card {
-    @apply bg-card/60 backdrop-blur-md border border-border shadow-sm;
+/* -------------------------------------------------------------------------
+   Components: shell, index, motion treatments.
+   One treatment per role (see DESIGN.md, "Motion language").
+   ------------------------------------------------------------------------- */
+@layer components {
+  .page-frame {
+    width: 100%;
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
   }
 
-  /* Beautiful Notes (Prose Override) */
-  .prose-premium h1, .prose-premium h2, .prose-premium h3, .prose-premium h4, .prose-premium h5, .prose-premium h6 {
+  .skip-link {
+    position: fixed;
+    left: var(--gutter);
+    top: 0.75rem;
+    z-index: 100;
+    padding: 0.5rem 0.875rem;
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.875rem;
+    font-weight: 600;
+    translate: 0 -200%;
+    transition: translate var(--dur-m) var(--ease-beat);
+  }
+  .skip-link:focus-visible {
+    translate: 0 0;
+  }
+
+  /* Display type */
+  .display {
     font-family: var(--font-heading);
     font-weight: 700;
-    letter-spacing: -0.025em;
+    font-variation-settings: "opsz" 96;
+    line-height: 0.9;
+    letter-spacing: -0.045em;
+    margin-left: -0.05em;
+    overflow-wrap: break-word;
   }
-  .prose-premium a {
-    color: var(--color-primary);
-    text-decoration: none;
+  .display-xl {
+    font-family: var(--font-heading);
+    font-weight: 650;
+    font-variation-settings: "opsz" 72;
+    font-size: var(--t-xl);
+    line-height: 0.95;
+    letter-spacing: -0.035em;
   }
-  .prose-premium a:hover {
-    text-decoration: underline;
+  .meta {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted-foreground);
   }
-  .prose-premium blockquote {
-    border-left-width: 4px;
-    border-color: var(--color-primary);
-    background-color: color-mix(in srgb, var(--color-primary) 5%, transparent);
-    padding: 0.5rem 1rem;
-    border-top-right-radius: var(--radius-lg);
-    border-bottom-right-radius: var(--radius-lg);
-    font-style: normal;
-    color: var(--color-muted-foreground);
+
+  /* Chart paper: 1 mm / 5 mm grid, the ECG strip the trace runs on */
+  .chart-paper {
+    background-color: var(--background);
+    background-image:
+      linear-gradient(var(--grid-major) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(var(--grid-minor) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+    background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+    background-position: -1px -1px;
   }
-  .prose-premium strong {
-    color: var(--color-foreground);
-  }
-  .prose-premium code {
-    color: var(--color-primary);
-    background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
-    padding: 0.125rem 0.375rem;
-    border-radius: var(--radius-md);
-  }
-  .prose-premium code::before, .prose-premium code::after {
-    content: none !important;
-  }
-  .prose-premium ul {
-    list-style-type: none;
-  }
-  .prose-premium li {
+
+  /* Nav links: the label rolls up and a twin rolls in (a single beat) */
+  .link-roll {
     position: relative;
-    padding-left: 1.5rem;
+    display: inline-flex;
+    overflow: hidden;
+    line-height: 1.25;
+    padding-block: 0.125rem;
   }
-  .prose-premium li::before {
+  .link-roll > span {
+    display: block;
+    transition: translate var(--dur-m) var(--ease-beat);
+  }
+  .link-roll > span + span {
+    position: absolute;
+    inset: 0.125rem 0 auto 0;
+    translate: 0 110%;
+  }
+  .link-roll:hover > span:first-child,
+  .link-roll:focus-visible > span:first-child {
+    translate: 0 -110%;
+  }
+  .link-roll:hover > span + span,
+  .link-roll:focus-visible > span + span {
+    translate: 0 0;
+  }
+  .link-roll[aria-current="page"]::after {
     content: "";
     position: absolute;
-    left: 0.25rem;
-    top: 0.625rem;
-    height: 0.375rem;
-    width: 0.375rem;
-    border-radius: 9999px;
-    background-color: color-mix(in srgb, var(--color-primary) 70%, transparent);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--signal);
   }
-  .prose-premium hr {
-    border-color: var(--color-border);
+
+  /* Primary actions: ink floods in from the left, arrow travels */
+  .btn-flood {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.125rem;
+    border: 1px solid var(--ink);
+    border-radius: var(--radius);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    overflow: hidden;
+    transition: color var(--dur-m) var(--ease-beat);
+  }
+  .btn-flood::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--ink);
+    transform-origin: left center;
+    scale: 0 1;
+    transition: scale var(--dur-m) var(--ease-beat);
+  }
+  .btn-flood:hover,
+  .btn-flood:focus-visible {
+    color: var(--paper);
+  }
+  .btn-flood:hover::before,
+  .btn-flood:focus-visible::before {
+    scale: 1 1;
+  }
+  .btn-flood:active {
+    translate: 0 1px;
+  }
+  .btn-flood[data-variant="solid"] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .btn-flood[data-variant="solid"]::before {
+    background: var(--signal);
+  }
+  .btn-flood[data-variant="solid"]:hover,
+  .btn-flood[data-variant="solid"]:focus-visible {
+    color: var(--signal-foreground);
+    border-color: var(--signal);
+  }
+  .btn-flood .arrow {
+    transition: translate var(--dur-m) var(--ease-beat);
+  }
+  .btn-flood:hover .arrow,
+  .btn-flood:focus-visible .arrow {
+    translate: 0.25rem 0;
+  }
+
+  /* Small square utility buttons (theme, menu) */
+  .icon-button {
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    color: var(--foreground);
+    background: transparent;
+    transition: border-color var(--dur-s) ease, background-color var(--dur-s) ease;
+  }
+  .icon-button:hover {
+    border-color: var(--ink);
+  }
+  .icon-button:active {
+    translate: 0 1px;
+  }
+  .icon-button__glyph {
+    display: grid;
+    animation: beat-in var(--dur-m) var(--ease-beat);
+  }
+
+  /* Index rows: ink floods the row, the number steps right, the tick beats */
+  .index-row {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+    gap: 0.25rem 1rem;
+    align-items: baseline;
+    padding: 1.125rem 0.75rem 1.125rem 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--foreground);
+    transition: color var(--dur-m) var(--ease-beat);
+  }
+  .index-row::before {
+    content: "";
+    position: absolute;
+    inset: 0 calc(var(--gutter) * -0.5);
+    z-index: -1;
+    background: var(--ink);
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path var(--dur-m) var(--ease-beat);
+  }
+  .index-row__no {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted-foreground);
+    transition: translate var(--dur-m) var(--ease-beat), color var(--dur-m) var(--ease-beat);
+  }
+  .index-row__name {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: var(--t-m);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .index-row__desc {
+    grid-column: 2 / 3;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--muted-foreground);
+    transition: color var(--dur-m) var(--ease-beat);
+  }
+  .index-row__aside {
+    grid-row: 1 / span 2;
+    grid-column: 3;
+    align-self: center;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .index-row__tick {
+    width: 2.25rem;
+    height: 1rem;
+    color: var(--signal);
+  }
+  .index-row__tick path {
+    stroke-dasharray: 60;
+    stroke-dashoffset: 60;
+    transition: stroke-dashoffset var(--dur-l) var(--ease-beat);
+  }
+  @media (hover: hover) {
+    .index-row:hover,
+    .index-row:focus-visible {
+      color: var(--paper);
+    }
+    .index-row:hover::before,
+    .index-row:focus-visible::before {
+      clip-path: inset(0 0 0 0);
+    }
+    .index-row:hover .index-row__no,
+    .index-row:focus-visible .index-row__no {
+      translate: 0.375rem 0;
+      color: var(--signal);
+    }
+    .index-row:hover .index-row__desc,
+    .index-row:focus-visible .index-row__desc {
+      color: color-mix(in srgb, var(--paper) 72%, transparent);
+    }
+    .index-row:hover .meta,
+    .index-row:focus-visible .meta {
+      color: color-mix(in srgb, var(--paper) 70%, transparent);
+    }
+    .index-row:hover .index-row__tick path,
+    .index-row:focus-visible .index-row__tick path {
+      stroke-dashoffset: 0;
+    }
+  }
+  .index-row:focus-visible {
+    outline-offset: -2px;
+  }
+  @media (max-width: 40rem) {
+    .index-row {
+      grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+      padding-block: 1rem;
+    }
+    .index-row__tick {
+      display: none;
+    }
+  }
+
+  /* Filter chips: selected chip is filled ink, count in mono */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.25rem;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--foreground);
+    white-space: nowrap;
+    transition: border-color var(--dur-s) ease, background-color var(--dur-s) ease, color var(--dur-s) ease;
+  }
+  .chip:hover {
+    border-color: var(--ink);
+  }
+  .chip[aria-pressed="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+  .chip__count {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    opacity: 0.7;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Long-form reading: tool guides, legal pages. Replaces the missing typography plugin. */
+  .prose-clinical {
+    max-width: 68ch;
+    font-size: var(--t-body);
+    line-height: 1.6;
+    color: var(--foreground);
+  }
+  .prose-clinical > * + * {
+    margin-top: 1em;
+  }
+  .prose-clinical h2 {
+    font-family: var(--font-heading);
+    font-size: var(--t-l);
+    font-weight: 650;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin-top: 2.25em;
+  }
+  .prose-clinical h2:first-child {
+    margin-top: 0;
+  }
+  .prose-clinical h3 {
+    font-family: var(--font-heading);
+    font-size: var(--t-m);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    margin-top: 1.75em;
+  }
+  .prose-clinical h4 {
+    font-weight: 600;
+    margin-top: 1.5em;
+  }
+  .prose-clinical p,
+  .prose-clinical li {
+    color: color-mix(in srgb, var(--foreground) 86%, transparent);
+  }
+  .prose-clinical a {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .prose-clinical a:hover {
+    text-decoration-thickness: 2px;
+  }
+  .prose-clinical strong {
+    color: var(--foreground);
+    font-weight: 650;
+  }
+  .prose-clinical ul,
+  .prose-clinical ol {
+    padding-left: 1.25em;
+  }
+  .prose-clinical ul {
+    list-style: none;
+  }
+  .prose-clinical ul > li {
+    position: relative;
+  }
+  .prose-clinical ul > li::before {
+    content: "";
+    position: absolute;
+    left: -1.05em;
+    top: 0.72em;
+    width: 0.5em;
+    height: 1px;
+    background: var(--signal);
+  }
+  .prose-clinical ol {
+    list-style: decimal;
+  }
+  .prose-clinical ol > li::marker {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    color: var(--muted-foreground);
+  }
+  .prose-clinical li + li {
+    margin-top: 0.4em;
+  }
+  .prose-clinical code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    background: var(--muted);
+  }
+  .prose-clinical blockquote {
+    border-left: 2px solid var(--signal);
+    padding-left: 1em;
+    color: var(--muted-foreground);
+  }
+  .prose-clinical hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin-block: 2em;
+  }
+  .prose-clinical table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    display: block;
+    overflow-x: auto;
+  }
+  .prose-clinical th,
+  .prose-clinical td {
+    text-align: left;
+    padding: 0.6em 0.8em;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .prose-clinical th {
+    font-weight: 600;
+    background: var(--muted);
+  }
+  .prose-clinical details {
+    border-top: 1px solid var(--border);
+    padding-block: 0.875em;
+  }
+  .prose-clinical details:last-of-type {
+    border-bottom: 1px solid var(--border);
+  }
+  .prose-clinical summary {
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .prose-clinical summary::-webkit-details-marker {
+    display: none;
+  }
+  .prose-clinical summary::after {
+    content: "+";
+    font-family: var(--font-mono);
+    color: var(--signal);
+    transition: rotate var(--dur-m) var(--ease-beat);
+  }
+  .prose-clinical details[open] summary::after {
+    rotate: 45deg;
+  }
+  .prose-clinical details > :not(summary) {
+    margin-top: 0.75em;
   }
 }
 
-@keyframes textShine {
-  to {
-    background-position: 200% center;
+/* -------------------------------------------------------------------------
+   Legacy utilities still used inside individual tools
+   ------------------------------------------------------------------------- */
+@layer utilities {
+  .text-gradient {
+    color: var(--foreground);
+  }
+  .glass-card {
+    @apply bg-card border border-border shadow-xs;
+  }
+  .prose-premium a {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
   }
 }
 
-/* ============================================
-   FLOWING FIBERS
-   ============================================ */
+@keyframes beat-in {
+  0% { scale: 0.6; opacity: 0; }
+  55% { scale: 1.12; opacity: 1; }
+  100% { scale: 1; }
+}
+
+@keyframes rise-in {
+  from { opacity: 0; translate: 0 0.6em; }
+  to { opacity: 1; translate: 0 0; }
+}
 
 @keyframes fiber-flow {
-  from {
-    stroke-dashoffset: 0;
-  }
-
-  to {
-    stroke-dashoffset: -1800px;
-  }
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -1800px; }
 }
-
 .fiber-line {
   animation-name: fiber-flow;
   animation-timing-function: linear;
@@ -255,45 +712,34 @@
   will-change: stroke-dashoffset;
 }
 
-/* ============================================
-   LARGE ORGANIC MOVEMENT
-   ============================================ */
-
 @keyframes fiber-drift {
-  0% {
-    transform:
-      translate3d(-1.2%, 0.4%, 0)
-      scale(1.035)
-      rotate(-0.4deg);
-  }
-
-  50% {
-    transform:
-      translate3d(1.2%, -0.6%, 0)
-      scale(1.055)
-      rotate(0.4deg);
-  }
-
-  100% {
-    transform:
-      translate3d(-1.2%, 0.4%, 0)
-      scale(1.035)
-      rotate(-0.4deg);
-  }
+  0%, 100% { transform: translate3d(-1.2%, 0.4%, 0) scale(1.035) rotate(-0.4deg); }
+  50% { transform: translate3d(1.2%, -0.6%, 0) scale(1.055) rotate(0.4deg); }
 }
-
 .animate-fiber-drift {
   animation: fiber-drift 34s ease-in-out infinite;
   will-change: transform;
 }
 
-/* ============================================
-   ACCESSIBILITY / PERFORMANCE
-   ============================================ */
+/* Intro: the hero's lines rise once on first paint, staggered by --i */
+.intro > * {
+  animation: rise-in var(--dur-l) var(--ease-beat) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .fiber-line,
-  .animate-fiber-drift {
-    animation: none !important;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
   }
 }

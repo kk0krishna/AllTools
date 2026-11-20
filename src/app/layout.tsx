@@ -1,51 +1,68 @@
-import type { Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import { siteConfig } from "@/config/site";
+import { themeInitScript } from "@/stores/theme-store";
+import { AppProviders } from "@/components/providers/AppProviders";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { siteConfig } from "@/config/site";
-import { AnalyticsProvider } from "@/components/AnalyticsProvider";
-import { AuthProvider } from "@/components/providers/AuthProvider";
-import { ThemeProvider } from "@/components/providers/ThemeProvider";
 
-const inter = Inter({
-  variable: "--font-sans",
+/* Type: Bricolage Grotesque for display (optical size axis), Instrument Sans
+   for reading and UI, JetBrains Mono for entry numbers and data. */
+const display = Bricolage_Grotesque({
+  variable: "--font-display",
   subsets: ["latin"],
+  axes: ["opsz"],
+  display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-heading",
+const text = Instrument_Sans({
+  variable: "--font-text",
   subsets: ["latin"],
+  display: "swap",
 });
+
+const data = JetBrains_Mono({
+  variable: "--font-data",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const defaultTitle = `${siteConfig.name}: clinical calculators and everyday tools`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
-  title: {
-    default: `${siteConfig.name} | Professional Online Tools`,
-    template: `%s | ${siteConfig.name}`,
-  },
+  title: { default: defaultTitle, template: `%s | ${siteConfig.name}` },
   description: siteConfig.description,
+  applicationName: siteConfig.name,
   keywords: [
-    "online tools", "medical calculators", "developer tools", 
-    siteConfig.name, "clinical calculators", "ABG analyzer", "BMI calculator", 
-    "JSON formatter", "privacy first tools", "web tools"
+    "medical calculators",
+    "clinical calculators",
+    "WHO MEC wheel",
+    "ABG analyzer",
+    "pregnancy calculator",
+    "BMI calculator",
+    "Glasgow Coma Scale",
+    "online tools",
+    "privacy first tools",
   ],
   authors: [{ name: siteConfig.author.name, url: siteConfig.author.github }],
+  creator: siteConfig.author.name,
+  alternates: { canonical: "/" },
   openGraph: {
-    title: `${siteConfig.name} | Professional Online Tools`,
+    title: defaultTitle,
     description: siteConfig.description,
     url: siteConfig.url,
     siteName: siteConfig.name,
-    images: [
-      {
-        url: siteConfig.ogImage,
-        width: 1200,
-        height: 630,
-        alt: `${siteConfig.name} - ${siteConfig.hero.subtitle}`,
-      }
-    ],
-    locale: "en_US",
+    images: [{ url: siteConfig.ogImage, width: 1200, height: 630, alt: siteConfig.tagline }],
+    locale: siteConfig.locale,
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: defaultTitle,
+    description: siteConfig.description,
+    images: [siteConfig.ogImage],
   },
   icons: {
     icon: "/logo/favicon.ico",
@@ -53,47 +70,37 @@ export const metadata: Metadata = {
     apple: "/logo/apple-touch-icon.png",
   },
   manifest: "/manifest.json",
-  twitter: {
-    card: "summary_large_image",
-    title: `${siteConfig.name} | Professional Online Tools`,
-    description: siteConfig.description,
-    images: [siteConfig.ogImage],
-  },
-  verification: {
-    google: "4IpyiZCA8UUzZEiR-TJvvfVHj-FhZKEnTeHfWHok_ZQ",
-  },
+  verification: siteConfig.verification.google ? { google: siteConfig.verification.google } : undefined,
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f3f4f1" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0e0d" },
+  ],
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${spaceGrotesk.variable} h-full antialiased`}
+      className={`${display.variable} ${text.variable} ${data.variable} h-full antialiased`}
     >
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var s=localStorage.getItem('clinikkit-theme');var d=s==='dark'||(!s&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d){document.documentElement.classList.add('dark')}else{document.documentElement.classList.remove('dark')}}catch(e){}})();`,
-          }}
-        />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-full flex flex-col font-sans bg-background text-foreground transition-colors duration-200">
-        <ThemeProvider>
-          <AuthProvider>
-            <AnalyticsProvider>
-              <Header />
-              <main className="flex-1 flex flex-col">
-                {children}
-              </main>
-              <Footer />
-            </AnalyticsProvider>
-          </AuthProvider>
-        </ThemeProvider>
+      <body className="flex min-h-full flex-col">
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
+        <AppProviders>
+          <Header />
+          <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+            {children}
+          </main>
+          <Footer />
+        </AppProviders>
       </body>
     </html>
   );

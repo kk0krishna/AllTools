@@ -273,10 +273,10 @@ export const AudioExportSection: React.FC<AudioExportSectionProps> = ({
             </div>
             <ol className="list-decimal list-inside space-y-1 pl-1">
               <li>
-                When your browser displays the sharing dialog, click the <strong>"Current Tab"</strong> or <strong>"This Tab"</strong> option.
+                When your browser displays the sharing dialog, click the <strong>&quot;Current Tab&quot;</strong> or <strong>&quot;This Tab&quot;</strong> option.
               </li>
               <li>
-                Ensure the checkbox labeled <strong>"Also share tab audio"</strong> (or "Share audio") is <strong>checked</strong>.
+                Ensure the checkbox labeled <strong>&quot;Also share tab audio&quot;</strong> (or &quot;Share audio&quot;) is <strong>checked</strong>.
               </li>
               <li>
                 The tool will play the natural voice and automatically save the pristine audio file right below when done!
@@ -333,7 +333,7 @@ export const AudioExportSection: React.FC<AudioExportSectionProps> = ({
 
           {exportedItems.length === 0 ? (
             <div className="py-7 text-center rounded-xl border border-dashed border-border/60 bg-muted/10 text-xs text-muted-foreground">
-              No audio files generated yet. Record natural voice or click "Instant WAV Download" above!
+              No audio files generated yet. Record natural voice or click &quot;Instant WAV Download&quot; above!
             </div>
           ) : (
             <div className="space-y-2">
@@ -371,7 +371,7 @@ export const AudioExportSection: React.FC<AudioExportSectionProps> = ({
                           </span>
                         </div>
                         <p className="text-[11px] text-muted-foreground truncate italic">
-                          "{item.textExcerpt}"
+                          &quot;{item.textExcerpt}&quot;
                         </p>
                       </div>
                     </div>

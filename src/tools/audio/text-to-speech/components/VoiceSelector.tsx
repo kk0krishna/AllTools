@@ -237,7 +237,7 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
         <div className="max-h-[260px] overflow-y-auto pr-1 space-y-1.5 rounded-lg border border-border/40 p-1.5 bg-muted/10">
           {filteredVoices.length === 0 ? (
             <div className="py-8 text-center text-xs text-muted-foreground">
-              No voices found matching "{search || languageFilter}". Try clearing your search filters.
+              No voices found matching &quot;{search || languageFilter}&quot;. Try clearing your search filters.
             </div>
           ) : (
             filteredVoices.map((v) => {

@@ -245,7 +245,7 @@ export function TempoRoutine() {
         <div className="inline-flex items-center justify-center p-2.5 sm:p-3 bg-primary/10 rounded-2xl sm:rounded-full">
           <Clock className="w-6 h-6 md:w-8 md:h-8 text-primary" />
         </div>
-        <div><h1 className="text-2xl md:text-4xl font-extrabold tracking-tight">Tempo</h1>
+        <div><h2 className="text-2xl md:text-4xl font-extrabold tracking-tight">Tempo</h2>
         <p className="text-muted-foreground text-sm md:text-lg">Small reminders. Steadier days.</p></div>
       </div>
 
@@ -828,7 +828,7 @@ export function TempoRoutine() {
                 >
                   <Clock className="w-12 h-12 mb-4 text-muted-foreground/30" />
                   <p className="text-lg font-medium">Your routine list is empty.</p>
-                  <p className="text-sm">Click "Add Routine" to start organizing your day.</p>
+                  <p className="text-sm">Click &quot;Add Routine&quot; to start organizing your day.</p>
                 </motion.div>
               )}
             </div>
@@ -909,7 +909,7 @@ export function TempoRoutine() {
                           <p className="font-mono text-sm">{new Date(entry.time).toLocaleTimeString([], { hour12: settings.timeFormat === '12h', hour: '2-digit', minute: '2-digit' })}</p>
                           <p className="text-xs text-muted-foreground">{new Date(entry.time).toLocaleDateString()}</p>
                           {entry.note && (
-                            <p className="text-xs mt-1 text-primary italic">"{entry.note}"</p>
+                            <p className="text-xs mt-1 text-primary italic">&quot;{entry.note}&quot;</p>
                           )}
                         </div>
                       </div>

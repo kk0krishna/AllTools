@@ -76,7 +76,7 @@ export function parseVoice(voice: SpeechSynthesisVoice): VoiceOption {
   }
 
   // Clean display name
-  let displayName = name
+  const displayName = name
     .replace(/^microsoft\s+/i, "")
     .replace(/^google\s+/i, "")
     .replace(/^apple\s+/i, "")

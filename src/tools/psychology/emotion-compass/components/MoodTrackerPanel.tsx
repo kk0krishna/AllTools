@@ -2,7 +2,10 @@
 
 import React, { useState, useEffect } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
-import { db } from "@/lib/firebase";
+import { getDb } from "@/lib/firebase";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("mood-tracker");
 import { collection, addDoc, query, where, orderBy, getDocs, Timestamp } from "firebase/firestore";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -61,7 +64,8 @@ export function MoodTrackerPanel({ selectedEmotions, onClear }: MoodTrackerPanel
   }, [user, activeTab]);
 
   const fetchLogs = async () => {
-    if (!user) return;
+    const db = getDb();
+    if (!user || !db) return;
     setFetchingLogs(true);
     try {
       const q = query(
@@ -80,7 +84,7 @@ export function MoodTrackerPanel({ selectedEmotions, onClear }: MoodTrackerPanel
       });
       setLogs(fetchedLogs);
     } catch (error) {
-      console.error("Error fetching logs:", error);
+      log.error("Failed to fetch mood logs", { error });
     } finally {
       setFetchingLogs(false);
     }
@@ -92,12 +96,13 @@ export function MoodTrackerPanel({ selectedEmotions, onClear }: MoodTrackerPanel
       try {
         await signInWithGoogle();
         return; // Redirect flow will handle login and reload the page
-      } catch (e) {
+      } catch {
         return; // Login failed or cancelled
       }
     }
 
-    if (selectedEmotions.length === 0) return;
+    const db = getDb();
+    if (selectedEmotions.length === 0 || !db) return;
     setSaving(true);
     try {
       await addDoc(collection(db, "users", user.uid, "mood_logs"), {
@@ -111,7 +116,7 @@ export function MoodTrackerPanel({ selectedEmotions, onClear }: MoodTrackerPanel
       onClear();
       if (activeTab === "history") fetchLogs();
     } catch (error) {
-      console.error("Error saving log:", error);
+      log.error("Failed to save mood log", { error });
     } finally {
       setSaving(false);
     }

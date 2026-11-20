@@ -25,12 +25,35 @@
 
 ## 🛠️ Tech Stack
 
-- **Framework**: [Next.js 15 (App Router)](https://nextjs.org/)
-- **Language**: [TypeScript](https://www.typescriptlang.org/)
-- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/)
-- **UI Components**: [shadcn/ui](https://ui.shadcn.com/)
-- **Icons**: [Lucide React](https://lucide.dev/)
+- **Framework**: [Next.js 16 (App Router, static export)](https://nextjs.org/)
+- **Language**: [TypeScript](https://www.typescriptlang.org/) (strict)
+- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/) on a token system (see [DESIGN.md](DESIGN.md))
+- **UI Components**: [shadcn/ui](https://ui.shadcn.com/) on Base UI
+- **Server state**: [TanStack Query](https://tanstack.com/query)
+- **Validation**: [zod](https://zod.dev/) (env config, forms)
+- **Backend services**: Firebase (Auth, Firestore, Analytics), Web3Forms
+- **Offline**: [Serwist](https://serwist.pages.dev/) service worker
 - **Deployment**: [Firebase Hosting (Static Export)](https://firebase.google.com/docs/hosting)
+
+---
+
+## 🗂️ Project Structure
+
+```
+src/
+├── app/          Routes only (pages, layouts, error boundaries, sitemap)
+├── components/   Reusable UI: brand, feedback, home, layout, providers, search, tools, ui
+├── config/       env.ts (validated env), site.ts (identity, nav), categories.ts
+├── hooks/        useAnalytics, useTheme, useTrendingTools
+├── lib/          http client, errors (Result/AppError), logger, firebase, motion
+├── services/     Business logic and data access, no React (contact, tool stats)
+├── stores/       Client state outside React (theme, rhythm-strip pulses)
+└── tools/        One folder per tool + registry.ts, catalog.ts, types.ts
+```
+
+- **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**: layering rules, data flow, state ownership, error handling, how to add tools, specialties and API integrations.
+- **[DESIGN.md](DESIGN.md)** and **[design-tokens.json](design-tokens.json)**: the design system (concept, palette, type, motion, composition).
+- **[src/tools/README.md](src/tools/README.md)**: the tool authoring guide.
 
 ---
 
@@ -50,15 +73,30 @@ Ensure you have [Node.js](https://nodejs.org/) installed on your machine.
 
 2. **Install the dependencies:**
    ```bash
-   npm install
+   npm install --legacy-peer-deps
    ```
+   *(`react-quill` still declares a React 18 peer range.)*
 
-3. **Run the development server:**
+3. **Configure the environment:**
+   ```bash
+   cp .env.example .env.local
+   ```
+   Every key is optional. Without Firebase keys, sign-in, trending and mood history switch themselves off; without the Web3Forms key, the suggestion form explains that it isn't set up.
+
+4. **Run the development server:**
    ```bash
    npm run dev
    ```
 
-4. Open [http://localhost:3000](http://localhost:3000) in your browser to see the app running locally.
+5. Open [http://localhost:3000](http://localhost:3000) in your browser to see the app running locally.
+
+| Script | What it does |
+|---|---|
+| `npm run dev` | Dev server (Turbopack) |
+| `npm run build` | Static export to `out/` with webpack, so the service worker is generated; `postbuild` flattens RSC payload files for Firebase Hosting |
+| `npm start` | Serves `out/` on port 3000 to check the production build |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` | ESLint |
 
 ---
 
@@ -98,6 +136,8 @@ To ensure the codebase scales well to hundreds of tools, we use a modular regist
 
 4. **Register the Tool**:
    Open `src/tools/registry.ts` and add your new `ToolEntry` to the `toolsRegistry` array. Next.js will automatically generate the static route, sitemap, and SEO tags on the next build!
+
+5. **New specialty?** If `category` is new, add its id to `CATEGORY_IDS` and its label and summary to `CATEGORIES` in `src/config/categories.ts`. The index, specialty grid, footer and sitemap pick it up from there.
 
 ---
 
@@ -152,6 +192,9 @@ Because this project uses Next.js Static Export, it is perfectly compatible with
 - [**PDF Compressor**](https://clinikkit.web.app/tools/everyday/pdf-compressor): Compress PDFs to specific size limits by optimizing and rasterizing pages.
 - [**Tempo: Routine Engine**](https://clinikkit.web.app/tools/everyday/tempo-routine): A recurring routine engine to schedule and manage your repeating tasks without setting multiple alarms.
 - [**Upload Ready: Image Requirements Solver**](https://clinikkit.web.app/tools/everyday/image-converter): Precise KB compression, dimension resizing, and format conversion.
+
+### Freelancing
+- [**Project Reality Matrix (Free · Fast · Cheap · Quality)**](https://clinikkit.web.app/tools/freelancing/project-reality-matrix): Interactive 4-circle freelancing Venn diagram exploring Free, Fast, Cheap, and Quality trade-offs—with client reply scripts, shareable PNG/SVG cards, and field guides.
 
 ### Neurology
 - [**Glasgow Coma Scale (GCS)**](https://clinikkit.web.app/tools/neurology/glasgow-coma-scale): Assess level of consciousness in trauma and acute medical patients.

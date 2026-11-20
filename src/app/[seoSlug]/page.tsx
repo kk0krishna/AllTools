@@ -38,40 +38,36 @@ export default async function SeoPage(props: SeoPageProps) {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 md:py-12 lg:py-16 space-y-12 animate-in fade-in duration-500">
-      <div className="text-center space-y-4 max-w-3xl mx-auto mb-8">
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-primary">
-          {page.h1}
-        </h1>
-        <p className="text-xl text-muted-foreground font-medium">
-          {page.description}
-        </p>
+    <>
+      <header className="page-frame grid gap-6 pt-12 pb-10 sm:pt-16 lg:grid-cols-12 lg:items-end">
+        <h1 className="display-xl lg:col-span-7">{page.h1}</h1>
+        <p className="max-w-[46ch] text-lg text-muted-foreground lg:col-span-5">{page.description}</p>
+      </header>
+
+      <div className="mx-auto w-full max-w-6xl px-[var(--gutter)] pb-16">
+        <ImageConverterTool initialReq={page.preset} />
       </div>
 
-      <ImageConverterTool initialReq={page.preset} />
-
-      <div className="max-w-4xl mx-auto space-y-12 mt-16 pb-16">
-        <div className="space-y-4 bg-muted/10 border p-6 sm:p-8 rounded-3xl">
-          <h2 className="text-2xl font-bold">How it Works</h2>
-          <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
-            {page.content.explanation}
-          </p>
+      <section aria-label="Guide" className="border-t border-border bg-card">
+        <div className="page-frame grid gap-10 py-16 sm:py-20 lg:grid-cols-12">
+          <p className="meta lg:col-span-3">Guide · {page.h1}</p>
+          <article className="prose-clinical lg:col-span-8">
+            <h2>How it works</h2>
+            <p>{page.content.explanation}</p>
+            {page.content.faq.length > 0 && (
+              <>
+                <h2>Questions</h2>
+                {page.content.faq.map((item) => (
+                  <details key={item.q}>
+                    <summary>{item.q}</summary>
+                    <p>{item.a}</p>
+                  </details>
+                ))}
+              </>
+            )}
+          </article>
         </div>
-
-        {page.content.faq.length > 0 && (
-          <div className="space-y-6">
-            <h2 className="text-2xl font-bold text-center mb-6">Frequently Asked Questions</h2>
-            <div className="grid gap-4 sm:gap-6">
-              {page.content.faq.map((item, index) => (
-                <div key={index} className="bg-card border rounded-2xl p-5 sm:p-6 shadow-sm hover:shadow-md transition-shadow">
-                  <h3 className="font-bold text-lg mb-2 text-primary">{item.q}</h3>
-                  <p className="text-muted-foreground">{item.a}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
+      </section>
+    </>
   );
 }

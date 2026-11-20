@@ -389,8 +389,8 @@ export function BarcodeGenerator() {
     if (!svg) return;
 
     const clonedSvg = svg.cloneNode(true) as SVGSVGElement;
-    let width = naturalDimensions.width || 340;
-    let height = naturalDimensions.height || 140;
+    const width = naturalDimensions.width || 340;
+    const height = naturalDimensions.height || 140;
 
     clonedSvg.setAttribute("width", `${width}px`);
     clonedSvg.setAttribute("height", `${height}px`);

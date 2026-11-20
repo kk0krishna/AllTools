@@ -34,7 +34,7 @@ export const processPDF = async (
     const pdfDocument = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
     const numPages = pdfDocument.numPages;
 
-    let targetKB = req.maxKB;
+    const targetKB = req.maxKB;
     // Default compression levels if maxKB is not provided
     let quality = 0.8;
     let scale = 1.5;

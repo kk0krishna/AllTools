@@ -38,6 +38,17 @@ src/tools/
 
 ---
 
+## 🧭 Where shared things live
+
+- **Types**: `src/tools/types.ts` (`ToolMetadata`, `ToolEntry`, `ToolComponentProps`). `registry.ts` re-exports them, so `import { ToolEntry } from "@/tools/registry"` keeps working.
+- **Listing, search, counts, hrefs**: `src/tools/catalog.ts`. Don't filter `toolsRegistry` inside components; add a query here.
+- **Category labels and summaries**: `src/config/categories.ts`. A new `category` id must be added there.
+- **Moved tools**: set `metadata.externalUrl` and listings link straight to the new site.
+- **Remote calls**: put them in `src/services/` and return `Result<T>` (see `docs/ARCHITECTURE.md`). Tools shouldn't call `fetch` or Firestore directly.
+- **Styling**: use the tokens (`bg-background`, `text-foreground`, `text-muted-foreground`, `border-border`, `text-signal`) rather than raw Tailwind colours. See `DESIGN.md`.
+
+---
+
 ## ➕ How to Register a New Tool
 
 Once you have created your tool folder with `index.tsx`, `metadata.tsx`, and `README.md`:
