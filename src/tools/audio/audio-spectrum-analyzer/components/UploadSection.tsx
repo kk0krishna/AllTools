@@ -40,15 +40,15 @@ export function UploadSection({
       {/* 9. Tiny Trust Badges */}
       <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-xs font-mono font-bold text-muted-foreground">
         <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted/60 border border-border/40 text-foreground shadow-2xs">
-          <Lock className="size-3.5 text-emerald-500 shrink-0" />
+          <Lock className="size-3.5 text-muted-foreground shrink-0" />
           <span>🔒 Local Processing</span>
         </span>
         <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted/60 border border-border/40 text-foreground shadow-2xs">
-          <Zap className="size-3.5 text-amber-500 shrink-0" />
+          <Zap className="size-3.5 text-muted-foreground shrink-0" />
           <span>⚡ Instant Analysis</span>
         </span>
         <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted/60 border border-border/40 text-foreground shadow-2xs">
-          <ShieldCheck className="size-3.5 text-blue-500 shrink-0" />
+          <ShieldCheck className="size-3.5 text-muted-foreground shrink-0" />
           <span>🎵 No Upload</span>
         </span>
       </div>
@@ -62,7 +62,7 @@ export function UploadSection({
           <button
             key={p.id}
             onClick={() => setPalette(p.id)}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all border shrink-0 ${
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all border shrink-0 ${
               palette === p.id
                 ? "border-primary bg-primary/15 text-primary shadow-xs scale-[1.02]"
                 : "border-border/60 hover:bg-muted/80 text-muted-foreground"
@@ -83,9 +83,9 @@ export function UploadSection({
         onDragLeave={() => setIsDragging(false)}
         onDrop={handleDrop}
         onClick={() => !isLoading && fileInputRef.current?.click()}
-        className={`group relative flex flex-col items-center justify-center p-8 sm:p-12 rounded-3xl border-2 border-dashed transition-all cursor-pointer bg-gradient-to-b from-card via-card/90 to-muted/20 shadow-lg text-center ${
+        className={`group relative flex flex-col items-center justify-center p-8 sm:p-12 rounded-lg border-2 border-dashed transition-all cursor-pointer bg-card text-center ${
           isDragging
-            ? "border-primary bg-primary/10 scale-[0.99] shadow-xl"
+            ? "border-primary bg-primary/10 scale-[0.99] "
             : "border-border/80 hover:border-primary/60 hover:bg-muted/30"
         }`}
       >
@@ -106,7 +106,7 @@ export function UploadSection({
             size="lg"
             onClick={() => fileInputRef.current?.click()}
             disabled={isLoading}
-            className="rounded-xl font-bold px-8 shadow-md text-sm h-11"
+            className="rounded-lg font-bold px-8 text-sm h-11"
           >
             <Plus className="size-4 mr-2" />
             Browse Files
@@ -116,7 +116,7 @@ export function UploadSection({
             size="lg"
             onClick={onLoadDemo}
             disabled={isLoading}
-            className="rounded-xl font-bold px-6 border-primary/30 hover:bg-primary/5 text-primary text-sm h-11"
+            className="rounded-lg font-bold px-6 border-primary/30 hover:bg-primary/5 text-primary text-sm h-11"
           >
             <Activity className="size-4 mr-2 text-primary animate-pulse" />
             Try Demo Track
@@ -142,7 +142,7 @@ export function UploadSection({
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
-          className={`flex items-center justify-center p-3.5 rounded-xl border border-dashed transition-all cursor-pointer text-xs sm:text-sm font-medium text-muted-foreground ${
+          className={`flex items-center justify-center p-3.5 rounded-lg border border-dashed transition-all cursor-pointer text-xs sm:text-sm font-medium text-muted-foreground ${
             isDragging
               ? "border-primary bg-primary/10 text-primary"
               : "border-border hover:bg-muted/30"
@@ -155,7 +155,7 @@ export function UploadSection({
 
       {/* Sophisticated Loading State Checklist */}
       {isLoading && (
-        <div className="flex flex-col items-center justify-center p-6 sm:p-10 bg-card rounded-3xl border-2 border-primary/20 space-y-5 shadow-xl max-w-xl mx-auto">
+        <div className="flex flex-col items-center justify-center p-6 sm:p-10 bg-card rounded-lg border-2 border-primary/20 space-y-5 max-w-xl mx-auto">
           <div className="flex items-center gap-3 text-primary">
             <Activity className="size-5 animate-spin" />
             <h4 className="text-base sm:text-lg font-bold font-heading">
@@ -172,9 +172,9 @@ export function UploadSection({
             ].map((item, idx) => (
               <div
                 key={idx}
-                className={`flex items-center justify-between p-3 rounded-xl border transition-all ${
+                className={`flex items-center justify-between p-3 rounded-lg border transition-all ${
                   loadingStep > item.step
-                    ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-bold"
+                    ? "bg-ok/10 border-ok/30 text-ok font-bold"
                     : loadingStep === item.step
                     ? "bg-primary/10 border-primary text-primary font-bold animate-pulse"
                     : "bg-muted/40 border-border/40 text-muted-foreground opacity-50"

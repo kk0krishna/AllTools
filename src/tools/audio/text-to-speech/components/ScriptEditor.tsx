@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { SCRIPT_PRESETS, SentenceSpan } from "../utils/speech-synthesis";
 import {
-  Sparkles,
+  Asterisk,
   BookOpen,
   Heart,
   Zap,
@@ -32,7 +32,7 @@ interface ScriptEditorProps {
 }
 
 const PRESET_ICONS: Record<string, React.ElementType> = {
-  Sparkles,
+  Sparkles: Asterisk,
   BookOpen,
   Heart,
   Zap,
@@ -100,7 +100,7 @@ export const ScriptEditor: React.FC<ScriptEditorProps> = ({
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="text-xs font-medium text-muted-foreground mr-1">Presets:</span>
             {SCRIPT_PRESETS.map((preset) => {
-              const IconComp = PRESET_ICONS[preset.icon] || Sparkles;
+              const IconComp = PRESET_ICONS[preset.icon] || Asterisk;
               return (
                 <button
                   key={preset.id}
@@ -121,7 +121,7 @@ export const ScriptEditor: React.FC<ScriptEditorProps> = ({
         {/* Textarea or Interactive Highlight View */}
         <div className="relative">
           {isPlaying && sentences.length > 0 ? (
-            <div className="w-full min-h-[160px] max-h-[300px] overflow-y-auto p-4 rounded-xl border border-primary/30 bg-muted/20 text-sm leading-relaxed font-sans space-y-2 select-none">
+            <div className="w-full min-h-[160px] max-h-[300px] overflow-y-auto p-4 rounded-lg border border-primary/30 bg-muted/20 text-sm leading-relaxed font-sans space-y-2 select-none">
               <div className="flex items-center justify-between pb-2 border-b border-border/40 text-xs text-primary font-medium">
                 <span className="flex items-center gap-1.5">
                   <span className="relative flex h-2 w-2">
@@ -161,7 +161,7 @@ export const ScriptEditor: React.FC<ScriptEditorProps> = ({
                 onChange={(e) => setText(e.target.value)}
                 placeholder="Type or paste text here to convert into natural human speech... (e.g. video voiceover, audiobook paragraphs, podcast intro, or customer service prompts)"
                 rows={5}
-                className="w-full rounded-xl border border-input bg-background/80 p-3 sm:p-4 text-sm sm:text-base leading-relaxed placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:border-primary transition-all resize-y min-h-[140px]"
+                className="w-full rounded-lg border border-input bg-background/80 p-3 sm:p-4 text-sm sm:text-base leading-relaxed placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:border-primary transition-all resize-y min-h-[140px]"
               />
             </div>
           )}
@@ -194,7 +194,7 @@ export const ScriptEditor: React.FC<ScriptEditorProps> = ({
             >
               {copied ? (
                 <>
-                  <Check className="size-3.5 text-emerald-500 mr-1" />
+                  <Check className="size-3.5 text-ok mr-1" />
                   <span>Copied</span>
                 </>
               ) : (

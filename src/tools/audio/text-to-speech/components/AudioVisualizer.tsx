@@ -10,7 +10,7 @@ import {
   SkipBack,
   SkipForward,
   Activity,
-  Sparkles,
+  Asterisk,
 } from "lucide-react";
 
 interface AudioVisualizerProps {
@@ -59,6 +59,8 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
       ctx.clearRect(0, 0, width, height);
 
       const barWidth = width / numBars - 2;
+      // Bars are drawn in the theme's ink (read live so a theme switch follows).
+      const ink = getComputedStyle(canvas).color;
 
       for (let i = 0; i < numBars; i++) {
         // Base bar height
@@ -78,18 +80,9 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
         const x = i * (barWidth + 2);
         const y = (height - barHeight) / 2;
 
-        // Gradient coloring
-        const grad = ctx.createLinearGradient(0, y, 0, y + barHeight);
-        if (isPlaying && !isPaused) {
-          grad.addColorStop(0, "rgba(236, 72, 153, 0.9)"); // Pink
-          grad.addColorStop(0.5, "rgba(168, 85, 247, 0.9)"); // Purple
-          grad.addColorStop(1, "rgba(59, 130, 246, 0.9)"); // Blue
-        } else {
-          grad.addColorStop(0, "rgba(148, 163, 184, 0.3)");
-          grad.addColorStop(1, "rgba(148, 163, 184, 0.2)");
-        }
-
-        ctx.fillStyle = grad;
+        // Solid ink while speaking, faint ink at rest
+        ctx.globalAlpha = isPlaying && !isPaused ? 0.9 : 0.2;
+        ctx.fillStyle = ink;
         // Rounded bar
         ctx.beginPath();
         ctx.roundRect(x, y, barWidth, barHeight, 3);
@@ -130,23 +123,23 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
       : 0;
 
   return (
-    <div className="p-4 sm:p-5 rounded-2xl border border-border/60 bg-gradient-to-b from-card to-card/60 shadow-xs space-y-4">
+    <div className="p-4 sm:p-5 rounded-lg border border-border/60 bg-card space-y-4">
       {/* Top Status line */}
       <div className="flex items-center justify-between text-xs">
         <div className="flex items-center gap-2">
           {isPlaying && !isPaused ? (
-            <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[10px] animate-pulse">
-              <span className="size-1.5 rounded-full bg-emerald-500 mr-1.5 inline-block"></span>
+            <Badge className="bg-muted text-foreground border border-border text-[10px]">
+              <span className="size-1.5 rounded-full bg-signal mr-1.5 inline-block animate-pulse"></span>
               Live Speaking
             </Badge>
           ) : isPaused ? (
-            <Badge className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-[10px]">
-              <span className="size-1.5 rounded-full bg-amber-500 mr-1.5 inline-block"></span>
+            <Badge className="bg-muted text-foreground border border-border text-[10px]">
+              <span className="size-1.5 rounded-full bg-foreground mr-1.5 inline-block"></span>
               Paused
             </Badge>
           ) : (
             <Badge variant="outline" className="text-[10px] text-muted-foreground">
-              <Sparkles className="size-3 mr-1 text-primary" />
+              <Asterisk className="size-3 mr-1 text-primary" />
               Studio Ready
             </Badge>
           )}
@@ -168,10 +161,10 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
       </div>
 
       {/* Waveform Canvas */}
-      <div className="w-full h-16 sm:h-20 bg-background/50 rounded-xl border border-border/40 p-2 overflow-hidden flex items-center justify-center">
+      <div className="w-full h-16 sm:h-20 bg-background/50 rounded-lg border border-border/40 p-2 overflow-hidden flex items-center justify-center">
         <canvas
           ref={canvasRef}
-          className="w-full h-full block"
+          className="w-full h-full block text-foreground"
           style={{ width: "100%", height: "100%" }}
         />
       </div>
@@ -179,7 +172,7 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
       {/* Progress Bar */}
       <div className="w-full h-1 bg-muted rounded-full overflow-hidden">
         <div
-          className="h-full bg-gradient-to-r from-pink-500 via-purple-500 to-primary transition-all duration-300"
+          className="h-full bg-primary transition-all duration-300"
           style={{ width: `${progressPercent}%` }}
         />
       </div>
@@ -192,7 +185,7 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
           size="sm"
           onClick={onPrevSentence}
           disabled={disabled || !isPlaying || currentSentenceIdx === null || currentSentenceIdx <= 0}
-          className="h-9 px-3 rounded-xl border-border/50 hover:bg-muted"
+          className="h-9 px-3 rounded-lg border-border/50 hover:bg-muted"
           title="Previous sentence"
         >
           <SkipBack className="size-4" />
@@ -203,7 +196,7 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
             type="button"
             size="lg"
             onClick={onPause}
-            className="h-11 px-6 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold shadow-md shadow-amber-500/20"
+            className="h-11 px-6 rounded-lg bg-primary text-primary-foreground font-semibold"
           >
             <Pause className="size-5 mr-1.5 fill-current" />
             <span>Pause</span>
@@ -213,7 +206,7 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
             type="button"
             size="lg"
             onClick={onResume}
-            className="h-11 px-6 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-md shadow-primary/20"
+            className="h-11 px-6 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
           >
             <Play className="size-5 mr-1.5 fill-current" />
             <span>Resume</span>
@@ -224,7 +217,7 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
             size="lg"
             onClick={onPlay}
             disabled={disabled}
-            className="h-11 px-7 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-md shadow-primary/25 hover:scale-[1.02] transition-transform"
+            className="h-11 px-7 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold transition-colors"
           >
             <Play className="size-5 mr-2 fill-current" />
             <span>Play Natural Voice</span>
@@ -237,7 +230,7 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
           size="sm"
           onClick={onStop}
           disabled={disabled || (!isPlaying && !isPaused)}
-          className="h-9 px-3 rounded-xl border-border/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
+          className="h-9 px-3 rounded-lg border-border/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
           title="Stop speech"
         >
           <Square className="size-4 fill-current" />
@@ -254,7 +247,7 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
             currentSentenceIdx === null ||
             currentSentenceIdx >= totalSentences - 1
           }
-          className="h-9 px-3 rounded-xl border-border/50 hover:bg-muted"
+          className="h-9 px-3 rounded-lg border-border/50 hover:bg-muted"
           title="Next sentence"
         >
           <SkipForward className="size-4" />

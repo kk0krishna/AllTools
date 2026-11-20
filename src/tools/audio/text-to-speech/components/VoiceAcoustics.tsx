@@ -40,7 +40,7 @@ export const VoiceAcoustics: React.FC<VoiceAcousticsProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="size-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-500 font-bold">
+            <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground font-bold">
               <Sliders className="size-4" />
             </div>
             <div>
@@ -69,7 +69,7 @@ export const VoiceAcoustics: React.FC<VoiceAcousticsProps> = ({
         {/* Sliders Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {/* 1. Speaking Speed / Rate */}
-          <div className="space-y-2.5 p-3 rounded-xl border border-border/40 bg-muted/20">
+          <div className="space-y-2.5 p-3 rounded-lg border border-border/40 bg-muted/20">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                 <Gauge className="size-3.5 text-primary" />
@@ -111,13 +111,13 @@ export const VoiceAcoustics: React.FC<VoiceAcousticsProps> = ({
           </div>
 
           {/* 2. Vocal Pitch */}
-          <div className="space-y-2.5 p-3 rounded-xl border border-border/40 bg-muted/20">
+          <div className="space-y-2.5 p-3 rounded-lg border border-border/40 bg-muted/20">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-                <Activity className="size-3.5 text-indigo-500" />
+                <Activity className="size-3.5 text-muted-foreground" />
                 <span>Pitch</span>
               </span>
-              <span className="text-xs font-mono font-bold text-indigo-500 bg-indigo-500/10 px-1.5 py-0.5 rounded">
+              <span className="text-xs font-mono font-bold text-foreground bg-muted px-1.5 py-0.5 rounded">
                 {pitch.toFixed(2)}
               </span>
             </div>
@@ -130,7 +130,7 @@ export const VoiceAcoustics: React.FC<VoiceAcousticsProps> = ({
               value={pitch}
               onChange={(e) => setPitch(parseFloat(e.target.value))}
               disabled={disabled}
-              className="w-full accent-indigo-500 h-1.5 bg-muted rounded-lg cursor-pointer"
+              className="w-full accent-primary h-1.5 bg-muted rounded-lg cursor-pointer"
             />
 
             <div className="flex items-center justify-between pt-1">
@@ -146,7 +146,7 @@ export const VoiceAcoustics: React.FC<VoiceAcousticsProps> = ({
                   disabled={disabled}
                   className={`text-[10px] font-mono px-1.5 py-0.5 rounded transition-all cursor-pointer ${
                     Math.abs(pitch - val) < 0.02
-                      ? "bg-indigo-500 text-white font-bold shadow-xs"
+                      ? "bg-primary text-primary-foreground font-bold shadow-xs"
                       : "text-muted-foreground hover:bg-muted"
                   }`}
                 >
@@ -157,17 +157,17 @@ export const VoiceAcoustics: React.FC<VoiceAcousticsProps> = ({
           </div>
 
           {/* 3. Master Volume */}
-          <div className="space-y-2.5 p-3 rounded-xl border border-border/40 bg-muted/20">
+          <div className="space-y-2.5 p-3 rounded-lg border border-border/40 bg-muted/20">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                 {volume === 0 ? (
-                  <VolumeX className="size-3.5 text-rose-500" />
+                  <VolumeX className="size-3.5 text-muted-foreground" />
                 ) : (
-                  <Volume2 className="size-3.5 text-emerald-500" />
+                  <Volume2 className="size-3.5 text-muted-foreground" />
                 )}
                 <span>Volume</span>
               </span>
-              <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded">
+              <span className="text-xs font-mono font-bold text-foreground bg-muted px-1.5 py-0.5 rounded">
                 {Math.round(volume * 100)}%
               </span>
             </div>
@@ -180,7 +180,7 @@ export const VoiceAcoustics: React.FC<VoiceAcousticsProps> = ({
               value={volume}
               onChange={(e) => setVolume(parseFloat(e.target.value))}
               disabled={disabled}
-              className="w-full accent-emerald-500 h-1.5 bg-muted rounded-lg cursor-pointer"
+              className="w-full accent-primary h-1.5 bg-muted rounded-lg cursor-pointer"
             />
 
             <div className="flex items-center justify-between pt-1">
@@ -198,7 +198,7 @@ export const VoiceAcoustics: React.FC<VoiceAcousticsProps> = ({
                 disabled={disabled}
                 className={`text-[10px] font-mono px-1.5 py-0.5 rounded transition-all cursor-pointer ${
                   Math.abs(volume - 0.5) < 0.02
-                    ? "bg-emerald-500 text-white font-bold"
+                    ? "bg-primary text-primary-foreground font-bold"
                     : "text-muted-foreground hover:bg-muted"
                 }`}
               >
@@ -210,7 +210,7 @@ export const VoiceAcoustics: React.FC<VoiceAcousticsProps> = ({
                 disabled={disabled}
                 className={`text-[10px] font-mono px-1.5 py-0.5 rounded transition-all cursor-pointer ${
                   Math.abs(volume - 1.0) < 0.02
-                    ? "bg-emerald-500 text-white font-bold"
+                    ? "bg-primary text-primary-foreground font-bold"
                     : "text-muted-foreground hover:bg-muted"
                 }`}
               >

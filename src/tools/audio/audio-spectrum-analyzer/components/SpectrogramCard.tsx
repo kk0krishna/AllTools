@@ -186,7 +186,7 @@ export function SpectrogramCard({ result, palette, onDelete }: SpectrogramCardPr
   };
 
   return (
-    <Card className="overflow-hidden border-2 rounded-3xl transition-all duration-300 shadow-xl min-w-0">
+    <Card className="overflow-hidden border-2 rounded-lg transition-all duration-300 min-w-0">
       {/* 1. Unmistakable Verdict Result Hero (with vibrant luxury certificate colors) */}
       <ResultHero
         result={result}
@@ -194,7 +194,7 @@ export function SpectrogramCard({ result, palette, onDelete }: SpectrogramCardPr
       />
 
       <div className="bg-muted/15 px-4 sm:px-6 pt-3 pb-2 border-b">
-        <p className="text-xs sm:text-sm font-semibold leading-relaxed text-foreground/90 flex items-start gap-2 bg-background/60 p-3 sm:p-3.5 rounded-xl border">
+        <p className="text-xs sm:text-sm font-semibold leading-relaxed text-foreground/90 flex items-start gap-2 bg-background/60 p-3 sm:p-3.5 rounded-lg border">
           <ShieldCheck className="size-5 text-primary shrink-0 mt-0.5" />
           <span>
             <strong className="text-foreground">{result.verdictText.split("—")[0]}</strong> —{" "}
@@ -236,7 +236,7 @@ export function SpectrogramCard({ result, palette, onDelete }: SpectrogramCardPr
           </p>
 
           {/* Collapsible Metadata Grid */}
-          <details className="group rounded-2xl border bg-card/60 overflow-hidden transition-all duration-300">
+          <details className="group rounded-lg border bg-card/60 overflow-hidden transition-all duration-300">
             <summary className="cursor-pointer p-4 flex items-center justify-between font-mono text-xs font-bold uppercase tracking-wide text-foreground hover:bg-muted/40 transition-colors list-none select-none">
               <span className="flex items-center gap-2">
                 <Tag className="size-4 text-primary" />
@@ -253,7 +253,7 @@ export function SpectrogramCard({ result, palette, onDelete }: SpectrogramCardPr
           </details>
 
           {/* Collapsible Compare Mode Ladder */}
-          <details className="group rounded-2xl border bg-card/60 overflow-hidden transition-all duration-300">
+          <details className="group rounded-lg border bg-card/60 overflow-hidden transition-all duration-300">
             <summary className="cursor-pointer p-4 flex items-center justify-between font-mono text-xs font-bold uppercase tracking-wide text-foreground hover:bg-muted/40 transition-colors list-none select-none">
               <span className="flex items-center gap-2">
                 <BarChart2 className="size-4 text-primary" />
@@ -270,10 +270,10 @@ export function SpectrogramCard({ result, palette, onDelete }: SpectrogramCardPr
           </details>
 
           {/* Collapsible Artifact Checklist */}
-          <details className="group rounded-2xl border bg-card/60 overflow-hidden transition-all duration-300">
+          <details className="group rounded-lg border bg-card/60 overflow-hidden transition-all duration-300">
             <summary className="cursor-pointer p-4 flex items-center justify-between font-mono text-xs font-bold uppercase tracking-wide text-foreground hover:bg-muted/40 transition-colors list-none select-none">
               <span className="flex items-center gap-2">
-                <CheckCircle2 className="size-4 text-emerald-500" />
+                <CheckCircle2 className="size-4 text-ok" />
                 <span>Acoustic Forensics Artifact Checklist & Notes</span>
               </span>
               <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground font-normal">
