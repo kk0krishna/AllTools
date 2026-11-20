@@ -56,8 +56,8 @@ Clinical status (`--ok`, `--caution`, `--elevated`, `--alarm`; Tailwind
 normal, borderline, moderate, severe. Light `#166239 / #7a4c00 / #9a360c /
 #b0131a`, dark `#4cc38a / #e3a33b / #f58a4b / #ff5a5f`. Each is AA as text on
 card, paper and muted, and on its own 10% tint. Never use them as decoration.
-Standardised clinical colour codes (WHO MEC categories 1 to 4, BMI classes)
-keep their own published hues.
+Standardised clinical colour codes (WHO MEC categories 1 to 4) keep their
+own published hues; BMI adds blue for underweight below the status ramp.
 
 `--primary` maps to ink, so tool buttons are ink-filled, not coloured. Red never
 fills a button at rest: in a clinical UI red means "alarm".

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useMemo, useState } from "react";
 import { ToolComponentProps } from "@/tools/registry";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -9,28 +9,49 @@ import { Activity, Info, Ruler, Scale } from "lucide-react";
 
 type UnitSystem = "metric" | "imperial";
 
+interface BmiTone {
+  text: string;
+  ring: string;
+}
+
 interface BMIResult {
   bmi: number;
   category: string;
-  color: string;
-  progressColor: string;
+  tone: BmiTone;
   progressPercent: number;
-  ibw: number | null; 
+  ibw: number | null;
   healthyRange: string;
 }
 
-export function BmiCalculator({ metadata }: ToolComponentProps) {
-  const [heightUnit, setHeightUnit] = useState<"cm" | "in">("cm");
-  const [weightUnit, setWeightUnit] = useState<"kg" | "lbs">("kg");
-  const [gender, setGender] = useState<"male" | "female">("male");
-  
-  // State
-  const [weight, setWeight] = useState("70");
-  const [height, setHeight] = useState("170");
-  
-  const [result, setResult] = useState<BMIResult | null>(null);
+interface BmiInputs {
+  weight: string;
+  height: string;
+  weightUnit: "kg" | "lbs";
+  heightUnit: "cm" | "in";
+  gender: "male" | "female";
+}
 
-  const calculate = () => {
+// WHO classes. Underweight keeps blue; the rest use the clinical status tokens.
+const UNDERWEIGHT: BmiTone = { text: "text-blue-700 dark:text-blue-400", ring: "border-blue-700 dark:border-blue-400" };
+const NORMAL: BmiTone = { text: "text-ok", ring: "border-ok" };
+const OVERWEIGHT: BmiTone = { text: "text-caution", ring: "border-caution" };
+const OBESE: BmiTone = { text: "text-elevated", ring: "border-elevated" };
+const OBESE_III: BmiTone = { text: "text-alarm", ring: "border-alarm" };
+
+// The visual scale runs from BMI 15 to 45; segments sit at the WHO cut-offs.
+const SCALE_MIN = 15;
+const SCALE_MAX = 45;
+const scalePercent = (value: number) => ((value - SCALE_MIN) / (SCALE_MAX - SCALE_MIN)) * 100;
+const SCALE_SEGMENTS = [
+  { from: 15, to: 18.5, className: "bg-blue-700 dark:bg-blue-400" },
+  { from: 18.5, to: 25, className: "bg-ok" },
+  { from: 25, to: 30, className: "bg-caution" },
+  { from: 30, to: 40, className: "bg-elevated" },
+  { from: 40, to: 45, className: "bg-alarm" },
+];
+const SCALE_TICKS = [15, 18.5, 25, 30, 40];
+
+function computeBmi({ weight, height, weightUnit, heightUnit, gender }: BmiInputs): BMIResult | null {
     let weightKgCalc = 0; // in kg
     let heightCmCalc = 0; // in cm
     let heightInchesTotal = 0;
@@ -50,8 +71,7 @@ export function BmiCalculator({ metadata }: ToolComponentProps) {
     }
 
     if (!weightKgCalc || !heightCmCalc || heightCmCalc <= 0 || weightKgCalc <= 0) {
-      setResult(null);
-      return;
+      return null;
     }
 
     const heightM = heightCmCalc / 100;
@@ -59,32 +79,25 @@ export function BmiCalculator({ metadata }: ToolComponentProps) {
     
     // Determine category (WHO Guidelines)
     let category = "";
-    let color = "";
-    let progressColor = "";
+    let tone: BmiTone;
     if (bmi < 18.5) {
       category = "Underweight";
-      color = "text-blue-500 bg-blue-500/10 border-blue-500/20";
-      progressColor = "bg-blue-500";
+      tone = UNDERWEIGHT;
     } else if (bmi < 25) {
       category = "Normal Weight";
-      color = "text-emerald-500 bg-emerald-500/10 border-emerald-500/20";
-      progressColor = "bg-emerald-500";
+      tone = NORMAL;
     } else if (bmi < 30) {
       category = "Overweight";
-      color = "text-yellow-500 bg-yellow-500/10 border-yellow-500/20";
-      progressColor = "bg-yellow-500";
+      tone = OVERWEIGHT;
     } else if (bmi < 35) {
       category = "Obese (Class I)";
-      color = "text-orange-500 bg-orange-500/10 border-orange-500/20";
-      progressColor = "bg-orange-500";
+      tone = OBESE;
     } else if (bmi < 40) {
       category = "Obese (Class II)";
-      color = "text-orange-600 bg-orange-600/10 border-orange-600/20";
-      progressColor = "bg-orange-600";
+      tone = OBESE;
     } else {
       category = "Obese (Class III)";
-      color = "text-rose-600 bg-rose-600/10 border-rose-600/20";
-      progressColor = "bg-rose-600";
+      tone = OBESE_III;
     }
 
     // Clamp BMI for the visual progress bar (between 15 and 45)
@@ -110,22 +123,30 @@ export function BmiCalculator({ metadata }: ToolComponentProps) {
       ? `${minHealthyWeight.toFixed(1)} - ${maxHealthyWeight.toFixed(1)} kg`
       : `${(minHealthyWeight * 2.20462).toFixed(1)} - ${(maxHealthyWeight * 2.20462).toFixed(1)} lbs`;
 
-    setResult({
+    return {
       bmi: Number(bmi.toFixed(1)),
       category,
-      color,
-      progressColor,
+      tone,
       progressPercent,
       ibw: ibw ? Number(ibw.toFixed(1)) : null,
       healthyRange: healthyRangeStr
-    });
-  };
+    };
+}
 
-  // Auto calculate when inputs change
-  useEffect(() => {
-    calculate();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [heightUnit, weightUnit, gender, weight, height]);
+export function BmiCalculator({ metadata }: ToolComponentProps) {
+  const [heightUnit, setHeightUnit] = useState<"cm" | "in">("cm");
+  const [weightUnit, setWeightUnit] = useState<"kg" | "lbs">("kg");
+  const [gender, setGender] = useState<"male" | "female">("male");
+
+  // State
+  const [weight, setWeight] = useState("70");
+  const [height, setHeight] = useState("170");
+
+  // Derived from the inputs on every render; nothing to synchronise.
+  const result = useMemo(
+    () => computeBmi({ weight, height, weightUnit, heightUnit, gender }),
+    [weight, height, weightUnit, heightUnit, gender]
+  );
 
   const formatWeight = (kg: number) => {
     if (weightUnit === "kg") return `${kg} kg`;
@@ -142,7 +163,7 @@ export function BmiCalculator({ metadata }: ToolComponentProps) {
 
   return (
     <div className="grid md:grid-cols-12 gap-8 items-start">
-      <Card className="md:col-span-5 h-fit border-primary/10 shadow-md">
+      <Card className="md:col-span-5 h-fit border-border">
         <CardHeader className="pb-4 border-b bg-muted/20">
           <CardTitle className="flex items-center gap-2 text-xl">
             <Activity className="w-5 h-5 text-primary" />
@@ -155,7 +176,7 @@ export function BmiCalculator({ metadata }: ToolComponentProps) {
           {/* Biological Sex Control */}
           <div className="w-full sm:w-1/2 md:w-1/3">
             <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 block">Biological Sex</Label>
-            <div className="flex p-1 bg-muted rounded-xl border border-border/50">
+            <div className="flex p-1 bg-muted rounded-lg border border-border/50">
               <button
                 onClick={() => setGender("male")}
                 className={`flex-1 py-1.5 text-sm font-medium rounded-lg transition-all ${
@@ -272,22 +293,21 @@ export function BmiCalculator({ metadata }: ToolComponentProps) {
 
       <div className="md:col-span-7 h-full">
         {result ? (
-          <Card className="h-full border-primary/20 shadow-lg relative overflow-hidden bg-gradient-to-br from-background to-muted/20">
+          <Card className="h-full border-border bg-card">
             {/* Visual background element */}
-            <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
             
             <CardHeader className="pb-2">
               <CardTitle className="text-xl">Your Results</CardTitle>
             </CardHeader>
             <CardContent className="space-y-8 pt-2">
               
-              <div className="flex flex-col md:flex-row items-center gap-6 p-6 rounded-2xl bg-card border shadow-sm relative z-10">
-                <div className={`flex flex-col items-center justify-center shrink-0 w-36 h-36 rounded-full border-4 ${result.color.replace('text-', 'border-').split(' ')[0]} bg-background shadow-inner`}>
+              <div className="flex flex-col md:flex-row items-center gap-6 p-6 rounded-lg bg-card border">
+                <div className={`flex flex-col items-center justify-center shrink-0 w-36 h-36 rounded-full border-4 ${result.tone.ring} bg-background`}>
                   <span className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-1">BMI</span>
                   <span className="text-5xl font-bold font-heading tracking-tighter">{result.bmi}</span>
                 </div>
                 <div className="flex flex-col gap-2 text-center md:text-left w-full">
-                  <h3 className={`text-2xl font-bold ${result.color.split(' ')[0]}`}>
+                  <h3 className={`text-2xl font-bold ${result.tone.text}`}>
                     {result.category}
                   </h3>
                   <p className="text-muted-foreground text-sm leading-relaxed">
@@ -297,25 +317,36 @@ export function BmiCalculator({ metadata }: ToolComponentProps) {
               </div>
 
               {/* BMI Scale Visualizer */}
-              <div className="space-y-2 relative z-10">
-                <div className="flex justify-between text-xs font-semibold text-muted-foreground mb-1 px-1">
-                  <span>15</span>
-                  <span>18.5</span>
-                  <span>25</span>
-                  <span>30</span>
-                  <span>40+</span>
+              <div className="space-y-2">
+                <div className="relative h-4 mb-1 text-xs font-mono tabular-nums text-muted-foreground" aria-hidden="true">
+                  {SCALE_TICKS.map((tick, i) => (
+                    <span
+                      key={tick}
+                      className={`absolute ${i === 0 ? "" : "-translate-x-1/2"}`}
+                      style={{ left: `${scalePercent(tick)}%` }}
+                    >
+                      {tick === 40 ? "40+" : tick}
+                    </span>
+                  ))}
                 </div>
-                <div className="h-4 w-full rounded-full bg-gradient-to-r from-blue-400 via-emerald-400 via-50% to-rose-500 relative overflow-hidden border">
+                <div className="h-3 w-full rounded-full relative overflow-hidden flex">
+                  {SCALE_SEGMENTS.map((seg) => (
+                    <div
+                      key={seg.from}
+                      className={`h-full ${seg.className}`}
+                      style={{ width: `${scalePercent(seg.to) - scalePercent(seg.from)}%` }}
+                    />
+                  ))}
                   {/* Indicator Pip */}
-                  <div 
-                    className="absolute top-0 bottom-0 w-1.5 bg-foreground border border-background rounded-full transition-all duration-500 shadow-md"
+                  <div
+                    className="absolute top-0 bottom-0 w-1.5 bg-foreground ring-2 ring-background rounded-full transition-all duration-500"
                     style={{ left: `max(0%, min(calc(${result.progressPercent}% - 3px), 100%))` }}
                   />
                 </div>
               </div>
 
-              <div className="grid sm:grid-cols-2 gap-4 pt-4 border-t relative z-10">
-                <div className="p-4 rounded-xl bg-primary/5 border border-primary/10">
+              <div className="grid sm:grid-cols-2 gap-4 pt-4 border-t">
+                <div className="p-4 rounded-lg bg-primary/5 border border-primary/10">
                   <span className="text-xs font-semibold uppercase tracking-wider text-primary block mb-1">
                     Ideal Body Weight
                   </span>
@@ -323,8 +354,8 @@ export function BmiCalculator({ metadata }: ToolComponentProps) {
                     {result.ibw ? formatWeight(result.ibw) : "--"}
                   </span>
                 </div>
-                <div className="p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/10">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-emerald-600 block mb-1">
+                <div className="p-4 rounded-lg bg-ok/5 border border-ok/20">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-ok block mb-1">
                     Healthy Range
                   </span>
                   <span className="text-2xl font-bold">
@@ -333,7 +364,7 @@ export function BmiCalculator({ metadata }: ToolComponentProps) {
                 </div>
               </div>
 
-              <div className="bg-muted p-4 rounded-xl flex gap-3 text-sm relative z-10">
+              <div className="bg-muted p-4 rounded-lg flex gap-3 text-sm">
                 <Info className="w-5 h-5 text-muted-foreground shrink-0 mt-0.5" />
                 <p className="text-muted-foreground leading-relaxed">
                   <strong className="text-foreground">Clinical Insight:</strong> BMI does not distinguish between muscle mass and fat mass. In muscular individuals or athletes, BMI may overestimate body fat. Always consider evaluating waist circumference or body fat percentage for a more accurate metabolic assessment.

@@ -52,7 +52,7 @@ export function AgeCalculator() {
           </Button>
 
           {age && (
-            <div className="mt-6 p-6 bg-muted rounded-xl text-center space-y-2">
+            <div className="mt-6 p-6 bg-muted rounded-lg text-center space-y-2">
               <p className="text-sm text-muted-foreground">Your age is</p>
               <div className="text-4xl font-bold font-heading text-primary">
                 {age.years} <span className="text-xl text-foreground font-normal">years</span>
