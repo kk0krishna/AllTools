@@ -18,21 +18,21 @@ export function GleasonScore({ metadata }: ToolComponentProps) {
   if (isComplete) {
     if (total <= 6) {
       gradeGroup = "Grade Group 1";
-      riskColor = "text-emerald-600 bg-emerald-500/10 border-emerald-500/20";
+      riskColor = "text-ok bg-ok/10 border-ok/20";
     } else if (total === 7) {
       if (primary === 3) {
         gradeGroup = "Grade Group 2";
-        riskColor = "text-yellow-600 bg-yellow-500/10 border-yellow-500/20";
+        riskColor = "text-caution bg-caution/10 border-caution/20";
       } else {
         gradeGroup = "Grade Group 3";
-        riskColor = "text-orange-500 bg-orange-500/10 border-orange-500/20";
+        riskColor = "text-elevated bg-elevated/10 border-elevated/20";
       }
     } else if (total === 8) {
       gradeGroup = "Grade Group 4";
-      riskColor = "text-orange-600 bg-orange-600/10 border-orange-600/20";
+      riskColor = "text-elevated bg-elevated/10 border-elevated/20";
     } else if (total >= 9) {
       gradeGroup = "Grade Group 5";
-      riskColor = "text-rose-600 bg-rose-600/10 border-rose-600/20";
+      riskColor = "text-alarm bg-alarm/10 border-alarm/20";
     }
   }
 
@@ -40,7 +40,7 @@ export function GleasonScore({ metadata }: ToolComponentProps) {
 
   return (
     <div className="grid md:grid-cols-12 gap-8 items-start">
-      <Card className="md:col-span-7 h-fit border-primary/10 shadow-md">
+      <Card className="md:col-span-7 h-fit border-border">
         <CardHeader className="pb-4 border-b bg-muted/20">
           <CardTitle className="flex items-center gap-2 text-xl">
             <Dna className="w-5 h-5 text-primary" />
@@ -56,7 +56,7 @@ export function GleasonScore({ metadata }: ToolComponentProps) {
                 <button
                   key={g}
                   onClick={() => setPrimary(g)}
-                  className={`flex-1 py-4 text-xl font-bold rounded-xl border-2 transition-all ${
+                  className={`flex-1 py-4 text-xl font-bold rounded-lg border-2 transition-all ${
                     primary === g 
                       ? "border-primary bg-primary/10 text-primary" 
                       : "border-border/50 text-muted-foreground hover:border-primary/30 hover:bg-muted"
@@ -76,7 +76,7 @@ export function GleasonScore({ metadata }: ToolComponentProps) {
                 <button
                   key={g}
                   onClick={() => setSecondary(g)}
-                  className={`flex-1 py-4 text-xl font-bold rounded-xl border-2 transition-all ${
+                  className={`flex-1 py-4 text-xl font-bold rounded-lg border-2 transition-all ${
                     secondary === g 
                       ? "border-primary bg-primary/10 text-primary" 
                       : "border-border/50 text-muted-foreground hover:border-primary/30 hover:bg-muted"
@@ -92,14 +92,13 @@ export function GleasonScore({ metadata }: ToolComponentProps) {
 
       <div className="md:col-span-5 h-full">
         {isComplete ? (
-          <Card className="h-full border-primary/20 shadow-lg relative overflow-hidden bg-gradient-to-br from-background to-muted/20 sticky top-4">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
+          <Card className="h-full border-border bg-card sticky top-4">
             <CardHeader className="pb-2">
               <CardTitle className="text-xl">Prognostic Group</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6 pt-4">
-              <div className="flex flex-col items-center gap-4 p-6 rounded-2xl bg-card border shadow-sm relative z-10 text-center">
-                <div className={`flex flex-col items-center justify-center shrink-0 w-32 h-32 rounded-full border-4 ${riskColor.replace('text-', 'border-').split(' ')[0]} shadow-inner`}>
+              <div className="flex flex-col items-center gap-4 p-6 rounded-lg bg-card border text-center">
+                <div className={`flex flex-col items-center justify-center shrink-0 w-32 h-32 rounded-full border-4 ${riskColor.replace('text-', 'border-').split(' ')[0]}`}>
                   <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">Score</span>
                   <span className="text-5xl font-bold font-heading tracking-tighter">{total}</span>
                 </div>
