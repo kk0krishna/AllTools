@@ -304,7 +304,7 @@ export function FaviconGenerator() {
   };
 
   return (
-    <Card className="w-full shadow-lg border-border/50 bg-card/50 backdrop-blur-sm">
+    <Card className="w-full border-border bg-card">
       <CardHeader className="border-b border-border/40 pb-6 bg-muted/20">
         <CardTitle className="text-xl">Favicon Generator</CardTitle>
       </CardHeader>
@@ -343,7 +343,7 @@ export function FaviconGenerator() {
             <div className="min-h-[250px]">
               {activeTab === "image" && (
                 <div className="space-y-4">
-                  <div className="border-2 border-dashed border-border rounded-xl p-8 text-center hover:border-primary/50 hover:bg-muted/30 transition-all">
+                  <div className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-primary/50 hover:bg-muted/30 transition-all">
                     <input
                       type="file"
                       accept="image/png, image/jpeg, image/svg+xml"
@@ -360,7 +360,7 @@ export function FaviconGenerator() {
                     </Label>
                   </div>
                   {imageSrc && (
-                    <div className="text-sm text-green-600 dark:text-green-400 flex items-center gap-2 font-medium">
+                    <div className="text-sm text-ok flex items-center gap-2 font-medium">
                       Image loaded successfully!
                     </div>
                   )}
@@ -479,11 +479,11 @@ export function FaviconGenerator() {
               {activeTab === "emoji" && (
                 <div className="space-y-4">
                   <div className="space-y-3 flex flex-col">
-                    <div className="flex items-center gap-2 mb-2 bg-muted/50 p-4 rounded-xl border border-border/50">
+                    <div className="flex items-center gap-2 mb-2 bg-muted/50 p-4 rounded-lg border border-border/50">
                       <Label className="text-lg">Selected Emoji:</Label>
                       <span className="text-3xl bg-background px-3 py-1 rounded-md shadow-sm border border-border">{emoji}</span>
                     </div>
-                    <div className="rounded-xl overflow-hidden border border-border shadow-sm">
+                    <div className="rounded-lg overflow-hidden border border-border shadow-sm">
                       <EmojiPicker 
                         onEmojiClick={(emojiData) => setEmoji(emojiData.emoji)} 
                         lazyLoadEmojis={true}
@@ -502,12 +502,12 @@ export function FaviconGenerator() {
           <div className="w-full md:w-80 bg-muted/10 p-6 flex flex-col items-center justify-center space-y-8">
             <div className="space-y-4 w-full flex flex-col items-center">
               <Label className="text-muted-foreground text-xs uppercase tracking-wider font-semibold">Live Preview</Label>
-              <div className="p-4 bg-[url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVQ4T2NkYGAQYcAP3uCTZhw1gGGYhAGBZIA/nYDCgBDAm9BGDWAAJyEwFMBDAAAlGgcEqvV4aQAAAABJRU5ErkJggg==')] rounded-2xl shadow-sm border border-border/50">
+              <div className="p-4 bg-[url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVQ4T2NkYGAQYcAP3uCTZhw1gGGYhAGBZIA/nYDCgBDAm9BGDWAAJyEwFMBDAAAlGgcEqvV4aQAAAABJRU5ErkJggg==')] rounded-lg shadow-sm border border-border/50">
                 <canvas
                   ref={previewCanvasRef}
                   width={150}
                   height={150}
-                  className="w-[150px] h-[150px] shadow-lg rounded-md"
+                  className="w-[150px] h-[150px] rounded-md"
                 />
               </div>
             </div>
@@ -515,7 +515,7 @@ export function FaviconGenerator() {
             <Button
               size="lg"
               onClick={handleDownload}
-              className="w-full font-bold h-12 text-base shadow-md hover:shadow-lg transition-all"
+              className="w-full font-bold h-12 text-base transition-all"
             >
               <DownloadCloud className="w-5 h-5 mr-2" />
               Download Package

@@ -67,7 +67,7 @@ export function JsonFormatter() {
           )}
 
           {success && !error && (
-            <div className="flex items-center gap-2 text-green-600 bg-green-50 p-3 rounded-md text-sm dark:bg-green-500/10 dark:text-green-400">
+            <div className="flex items-center gap-2 text-ok bg-ok/10 p-3 rounded-md text-sm">
               <CheckCircle2 className="h-4 w-4" />
               <span>JSON processed successfully!</span>
             </div>

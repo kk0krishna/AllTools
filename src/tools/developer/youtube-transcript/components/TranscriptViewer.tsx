@@ -11,6 +11,13 @@ import "react-quill/dist/quill.snow.css";
 
 const ReactQuill = dynamic(() => import("react-quill"), { ssr: false });
 
+const escapeHtml = (text: string) =>
+  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+// Caption text is untrusted: escape it before it becomes editor HTML.
+const transcriptToHtml = (doc: TranscriptDocument) =>
+  `<p>${escapeHtml(doc.selectedTrack.segments.map((s) => s.text).join(" "))}</p>`;
+
 interface TranscriptViewerProps {
   document: TranscriptDocument;
   onContentChange?: (html: string) => void;
@@ -24,13 +31,18 @@ export function TranscriptViewer({ document, onContentChange }: TranscriptViewer
 
   const segments = document.selectedTrack.segments;
 
-  const [editorHtml, setEditorHtml] = useState("");
+  // The editor starts from the transcript and resets whenever a new document arrives.
+  const [editor, setEditor] = useState(() => ({ source: document, html: transcriptToHtml(document) }));
+  let editorHtml = editor.html;
+  if (editor.source !== document) {
+    editorHtml = transcriptToHtml(document);
+    setEditor({ source: document, html: editorHtml });
+  }
+  const setEditorHtml = (html: string) => setEditor({ source: document, html });
 
+  // Tell the parent about the fresh starting content of each new document.
   useEffect(() => {
-    const cleanText = document.selectedTrack.segments.map((s) => s.text).join(" ");
-    const initialHtml = `<p>${cleanText}</p>`;
-    setEditorHtml(initialHtml);
-    if (onContentChange) onContentChange(initialHtml);
+    onContentChange?.(transcriptToHtml(document));
   }, [document, onContentChange]);
 
   const handleEditorChange = (html: string) => {
@@ -119,7 +131,7 @@ export function TranscriptViewer({ document, onContentChange }: TranscriptViewer
   return (
     <div className="flex flex-col gap-4 w-full h-full">
       {/* Toolbar */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-muted/30 p-4 rounded-xl border border-border/50">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-muted/30 p-4 rounded-lg border border-border/50">
         <div className="flex bg-muted/50 p-1 rounded-lg">
           <Button
             variant={viewMode === "clean" ? "default" : "ghost"}
@@ -163,14 +175,14 @@ export function TranscriptViewer({ document, onContentChange }: TranscriptViewer
           )}
           
           <Button variant="outline" size="sm" onClick={handleCopy} className="min-w-[100px]">
-            {copied ? <Check className="w-4 h-4 mr-2 text-green-500" /> : <Copy className="w-4 h-4 mr-2" />}
+            {copied ? <Check className="w-4 h-4 mr-2 text-ok" /> : <Copy className="w-4 h-4 mr-2" />}
             {copied ? "Copied" : "Copy"}
           </Button>
         </div>
       </div>
 
       {/* Viewer */}
-      <div className="bg-card border border-border/50 rounded-xl overflow-hidden font-sans leading-relaxed text-foreground/90 text-lg shadow-inner flex flex-col">
+      <div className="bg-card border border-border/50 rounded-lg overflow-hidden font-sans leading-relaxed text-foreground/90 text-lg flex flex-col">
         {viewMode === "clean" ? (
           <div className="h-full min-h-[400px]">
             <ReactQuill 

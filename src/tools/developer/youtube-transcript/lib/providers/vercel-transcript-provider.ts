@@ -1,5 +1,12 @@
 import { TranscriptProvider, TranscriptSegment, VideoMetadata, TranscriptTrackInfo, TranscriptTrack } from './types';
 
+/** One caption line as the transcript backend returns it (times in ms). */
+interface BackendTranscriptItem {
+  offset: number;
+  duration: number;
+  text: string;
+}
+
 export class VercelTranscriptProvider implements TranscriptProvider {
   private vercelUrl: string;
 
@@ -61,7 +68,7 @@ export class VercelTranscriptProvider implements TranscriptProvider {
       }
 
       // Map the backend transcript array to our frontend TranscriptSegment format
-      const segments = data.transcript.map((item: any, index: number) => ({
+      const segments = (data.transcript as BackendTranscriptItem[]).map((item, index) => ({
         id: index.toString(),
         start: item.offset / 1000,
         end: (item.offset + item.duration) / 1000,
@@ -74,7 +81,7 @@ export class VercelTranscriptProvider implements TranscriptProvider {
         kind: "auto",
         segments
       };
-    } catch (error: any) {
+    } catch (error) {
       console.error("VercelTranscriptProvider error:", error);
       throw error;
     }

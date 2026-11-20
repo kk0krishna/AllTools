@@ -74,9 +74,9 @@ export function YoutubeTranscriptTool({ metadata }: ToolComponentProps) {
         source: "youtube",
       });
       
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setError(err.message || "Failed to retrieve the transcript. Please try again.");
+      setError((err instanceof Error && err.message) || "Failed to retrieve the transcript. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -93,8 +93,8 @@ export function YoutubeTranscriptTool({ metadata }: ToolComponentProps) {
       setStatusText("Loading transcript...");
       const transcriptTrack = await provider.getTranscript(document.video.videoId, newLang);
       setDocument(prev => prev ? { ...prev, selectedTrack: transcriptTrack } : null);
-    } catch(err: any) {
-      setError(err.message || "Failed to load the selected language.");
+    } catch (err: unknown) {
+      setError((err instanceof Error && err.message) || "Failed to load the selected language.");
     } finally {
       setLoading(false);
     }
@@ -137,7 +137,7 @@ export function YoutubeTranscriptTool({ metadata }: ToolComponentProps) {
     <div className="max-w-5xl mx-auto flex flex-col gap-8 w-full animate-in fade-in zoom-in-95 duration-500 pb-12">
       {/* Hero Section */}
       <section className="text-center space-y-4 pt-8">
-        <div className="mx-auto w-16 h-16 bg-red-500/10 text-red-500 rounded-2xl flex items-center justify-center mb-6 shadow-sm border border-red-500/20">
+        <div className="mx-auto w-16 h-16 bg-muted text-foreground rounded-lg flex items-center justify-center mb-6 border border-border">
           <Video className="w-8 h-8" />
         </div>
         <h2 className="text-4xl md:text-5xl font-bold font-heading tracking-tight">
@@ -149,7 +149,7 @@ export function YoutubeTranscriptTool({ metadata }: ToolComponentProps) {
       </section>
 
       {/* Input Section */}
-      <Card className="border-border/50 shadow-xl bg-card/40 backdrop-blur-sm overflow-hidden">
+      <Card className="border-border bg-card overflow-hidden">
         <CardContent className="p-6 md:p-8">
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
@@ -182,7 +182,7 @@ export function YoutubeTranscriptTool({ metadata }: ToolComponentProps) {
           )}
 
           {error && (
-            <div className="mt-6 p-4 bg-destructive/10 text-destructive border border-destructive/20 rounded-xl flex items-start gap-3">
+            <div className="mt-6 p-4 bg-destructive/10 text-destructive border border-destructive/20 rounded-lg flex items-start gap-3">
               <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
               <p className="text-sm leading-relaxed">{error}</p>
             </div>
@@ -194,7 +194,7 @@ export function YoutubeTranscriptTool({ metadata }: ToolComponentProps) {
       {document && !loading && !error && (
         <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-150">
           {/* Metadata Header */}
-          <div className="flex flex-col md:flex-row gap-6 items-start md:items-center justify-between p-6 bg-card border border-border/50 rounded-xl shadow-sm">
+          <div className="flex flex-col md:flex-row gap-6 items-start md:items-center justify-between p-6 bg-card border border-border/50 rounded-lg shadow-sm">
             <div className="flex items-center gap-4">
               {document.video.thumbnailUrl && (
                 <img 
