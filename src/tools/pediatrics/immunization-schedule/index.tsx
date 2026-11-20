@@ -84,7 +84,7 @@ export function ImmunizationSchedule({ metadata }: ToolComponentProps) {
 
   return (
     <div className="grid md:grid-cols-12 gap-8 items-start">
-      <Card className="md:col-span-4 h-fit border-primary/10 shadow-md">
+      <Card className="md:col-span-4 h-fit border-border">
         <CardHeader className="pb-4 border-b bg-muted/20">
           <CardTitle className="flex items-center gap-2 text-xl">
             <Calendar className="w-5 h-5 text-primary" />
@@ -121,17 +121,16 @@ export function ImmunizationSchedule({ metadata }: ToolComponentProps) {
 
       <div className="md:col-span-8 h-full">
         {dob ? (
-          <Card className="h-full border-primary/20 shadow-lg relative overflow-hidden bg-gradient-to-br from-background to-muted/20">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
+          <Card className="h-full border-border bg-card">
             <CardHeader className="pb-2">
               <CardTitle className="text-xl">Personalized Timeline - {GUIDELINES[guideline].name}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6 pt-4">
-              <div className="space-y-6 relative z-10">
+              <div className="space-y-6">
                 {calculateDates.map((milestone, idx) => (
-                  <div key={idx} className={`bg-card border rounded-xl overflow-hidden shadow-sm transition-opacity ${milestone.isPast ? 'opacity-75' : ''}`}>
-                    <div className={`px-4 py-2 border-b flex justify-between items-center ${milestone.isPast ? 'bg-muted/50 border-border/50' : 'bg-emerald-500/10 border-emerald-500/20'}`}>
-                      <span className={`font-bold ${milestone.isPast ? 'text-muted-foreground' : 'text-emerald-700'}`}>{milestone.age} Milestone</span>
+                  <div key={idx} className={`bg-card border rounded-lg overflow-hidden shadow-sm transition-opacity ${milestone.isPast ? 'opacity-75' : ''}`}>
+                    <div className={`px-4 py-2 border-b flex justify-between items-center ${milestone.isPast ? 'bg-muted/50 border-border/50' : 'bg-secondary border-border'}`}>
+                      <span className={`font-bold ${milestone.isPast ? 'text-muted-foreground' : 'text-foreground'}`}>{milestone.age} Milestone</span>
                       <span className={`text-sm font-semibold ${milestone.isPast ? 'text-muted-foreground' : 'text-primary'}`}>Due: {milestone.date}</span>
                     </div>
                     <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -154,7 +153,7 @@ export function ImmunizationSchedule({ metadata }: ToolComponentProps) {
                 ))}
               </div>
               
-              <div className="text-xs text-muted-foreground p-4 bg-muted rounded-xl relative z-10">
+              <div className="text-xs text-muted-foreground p-4 bg-muted rounded-lg">
                 <strong>Disclaimer:</strong> This timeline is a simplified educational tool based on standard schedules. It does not replace clinical judgment, nor does it account for complex catch-up schedules or high-risk conditions. Always consult the official guidelines.
               </div>
             </CardContent>
