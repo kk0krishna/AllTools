@@ -7,7 +7,7 @@ import {
   Layers,
   Scale,
   ShieldCheck,
-  Sparkles,
+  Asterisk,
   Wrench,
 } from "lucide-react";
 import { ToolEntry } from "@/tools/registry";
@@ -59,7 +59,7 @@ export const projectRealityMatrixEntry: ToolEntry = {
 
       {/* Article 2: Deep Dive Into All 7 Intersections */}
       <section className="space-y-6">
-        <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+        <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-foreground">
           <Compass className="w-4 h-4" />
           Article 02 • All 7 Intersections Decoded
         </div>
@@ -68,7 +68,7 @@ export const projectRealityMatrixEntry: ToolEntry = {
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 not-prose">
-          <div className="p-5 rounded-2xl border border-lime-500/40 bg-lime-500/10 space-y-2">
+          <div className="p-5 rounded-lg border border-border bg-muted space-y-2">
             <div className="flex items-center justify-between">
               <span className="px-2.5 py-0.5 rounded-md bg-lime-300 text-lime-950 font-mono text-xs font-extrabold">
                 DREAM ON
@@ -85,7 +85,7 @@ export const projectRealityMatrixEntry: ToolEntry = {
             </p>
           </div>
 
-          <div className="p-5 rounded-2xl border border-sky-500/35 bg-sky-500/10 space-y-2">
+          <div className="p-5 rounded-lg border border-border bg-muted space-y-2">
             <div className="flex items-center justify-between">
               <span className="px-2.5 py-0.5 rounded-md bg-sky-400 text-sky-950 font-mono text-xs font-extrabold">
                 EXPENSIVE
@@ -102,7 +102,7 @@ export const projectRealityMatrixEntry: ToolEntry = {
             </p>
           </div>
 
-          <div className="p-5 rounded-2xl border border-emerald-500/35 bg-emerald-500/10 space-y-2">
+          <div className="p-5 rounded-lg border border-border bg-muted space-y-2">
             <div className="flex items-center justify-between">
               <span className="px-2.5 py-0.5 rounded-md bg-emerald-400 text-emerald-950 font-mono text-xs font-extrabold">
                 SLOW
@@ -119,7 +119,7 @@ export const projectRealityMatrixEntry: ToolEntry = {
             </p>
           </div>
 
-          <div className="p-5 rounded-2xl border border-amber-500/35 bg-amber-500/10 space-y-2">
+          <div className="p-5 rounded-lg border border-border bg-muted space-y-2">
             <div className="flex items-center justify-between">
               <span className="px-2.5 py-0.5 rounded-md bg-amber-400 text-amber-950 font-mono text-xs font-extrabold">
                 SLOPPY
@@ -136,7 +136,7 @@ export const projectRealityMatrixEntry: ToolEntry = {
             </p>
           </div>
 
-          <div className="p-5 rounded-2xl border border-rose-500/35 bg-rose-500/10 space-y-2">
+          <div className="p-5 rounded-lg border border-border bg-muted space-y-2">
             <div className="flex items-center justify-between">
               <span className="px-2.5 py-0.5 rounded-md bg-rose-400 text-rose-950 font-mono text-xs font-extrabold">
                 CRAPPY
@@ -153,7 +153,7 @@ export const projectRealityMatrixEntry: ToolEntry = {
             </p>
           </div>
 
-          <div className="p-5 rounded-2xl border border-teal-500/35 bg-teal-500/10 space-y-2">
+          <div className="p-5 rounded-lg border border-border bg-muted space-y-2">
             <div className="flex items-center justify-between">
               <span className="px-2.5 py-0.5 rounded-md bg-teal-400 text-teal-950 font-mono text-xs font-extrabold">
                 DIY
@@ -171,7 +171,7 @@ export const projectRealityMatrixEntry: ToolEntry = {
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl border border-red-500/35 bg-red-500/10 space-y-2 not-prose">
+        <div className="p-5 rounded-lg border border-border bg-muted space-y-2 not-prose">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <span className="px-2.5 py-0.5 rounded-md bg-red-400 text-red-950 font-mono text-xs font-extrabold">
               NOT A THING
@@ -189,7 +189,7 @@ export const projectRealityMatrixEntry: ToolEntry = {
         </div>
 
         {/* Comparison Matrix Table */}
-        <div className="overflow-x-auto rounded-2xl border border-border/70 not-prose">
+        <div className="overflow-x-auto rounded-lg border border-border/70 not-prose">
           <table className="w-full text-left text-xs sm:text-sm border-collapse">
             <thead>
               <tr className="bg-muted/60 border-b border-border">
@@ -251,7 +251,7 @@ export const projectRealityMatrixEntry: ToolEntry = {
 
       {/* Article 3: Freelancer Scope Playbook */}
       <section className="space-y-4">
-        <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+        <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-foreground">
           <Scale className="w-4 h-4" />
           Article 03 • Negotiation Playbook
         </div>
@@ -281,7 +281,7 @@ export const projectRealityMatrixEntry: ToolEntry = {
 
       {/* Article 4: Connecting to Clinikkit */}
       <section className="space-y-4">
-        <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">
+        <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-foreground">
           <Wrench className="w-4 h-4" />
           Article 04 • Engineering Case Study
         </div>
@@ -324,14 +324,14 @@ export const projectRealityMatrixEntry: ToolEntry = {
       {/* Interactive FAQs */}
       <section className="space-y-4 not-prose">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-primary" />
+          <Asterisk className="w-5 h-5 text-primary" />
           <h2 className="text-xl sm:text-2xl font-bold font-heading text-foreground">
             Frequently Asked Questions
           </h2>
         </div>
 
         <div className="space-y-3">
-          <details className="group rounded-2xl border bg-card/60 overflow-hidden shadow-xs">
+          <details className="group rounded-lg border bg-card/60 overflow-hidden shadow-xs">
             <summary className="cursor-pointer p-4 sm:p-5 flex items-center justify-between font-heading font-bold text-sm sm:text-base text-foreground hover:bg-muted/40 transition-colors list-none select-none">
               <span>Why can&apos;t I select both &ldquo;Free&rdquo; and &ldquo;Cheap&rdquo; at the same time?</span>
               <ChevronDown className="size-5 text-muted-foreground group-open:rotate-180 transition-transform duration-300 shrink-0 ml-2" />
@@ -341,7 +341,7 @@ export const projectRealityMatrixEntry: ToolEntry = {
             </div>
           </details>
 
-          <details className="group rounded-2xl border bg-card/60 overflow-hidden shadow-xs">
+          <details className="group rounded-lg border bg-card/60 overflow-hidden shadow-xs">
             <summary className="cursor-pointer p-4 sm:p-5 flex items-center justify-between font-heading font-bold text-sm sm:text-base text-foreground hover:bg-muted/40 transition-colors list-none select-none">
               <span>Can AI tools make &ldquo;Fast + Cheap + Quality&rdquo; possible?</span>
               <ChevronDown className="size-5 text-muted-foreground group-open:rotate-180 transition-transform duration-300 shrink-0 ml-2" />
@@ -351,7 +351,7 @@ export const projectRealityMatrixEntry: ToolEntry = {
             </div>
           </details>
 
-          <details className="group rounded-2xl border bg-card/60 overflow-hidden shadow-xs">
+          <details className="group rounded-lg border bg-card/60 overflow-hidden shadow-xs">
             <summary className="cursor-pointer p-4 sm:p-5 flex items-center justify-between font-heading font-bold text-sm sm:text-base text-foreground hover:bg-muted/40 transition-colors list-none select-none">
               <span>How do I share a customized scenario with a client or on LinkedIn?</span>
               <ChevronDown className="size-5 text-muted-foreground group-open:rotate-180 transition-transform duration-300 shrink-0 ml-2" />
@@ -361,13 +361,13 @@ export const projectRealityMatrixEntry: ToolEntry = {
             </div>
           </details>
 
-          <details className="group rounded-2xl border bg-card/60 overflow-hidden shadow-xs">
+          <details className="group rounded-lg border bg-card/60 overflow-hidden shadow-xs">
             <summary className="cursor-pointer p-4 sm:p-5 flex items-center justify-between font-heading font-bold text-sm sm:text-base text-foreground hover:bg-muted/40 transition-colors list-none select-none">
               <span>Are my custom project titles or notes uploaded to a server?</span>
               <ChevronDown className="size-5 text-muted-foreground group-open:rotate-180 transition-transform duration-300 shrink-0 ml-2" />
             </summary>
             <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-muted-foreground leading-relaxed border-t border-border/20 flex items-start gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+              <ShieldCheck className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
               <span>
                 No. Like every Clinikkit utility, all Venn rendering, Canvas PNG generation, SVG export, and URL state encoding happen 100% locally inside your browser memory. Nothing is saved to any backend database.
               </span>
@@ -376,7 +376,7 @@ export const projectRealityMatrixEntry: ToolEntry = {
         </div>
       </section>
 
-      <div className="p-6 rounded-3xl bg-primary/5 border border-primary/20 flex flex-col sm:flex-row items-center justify-between gap-4 not-prose">
+      <div className="p-6 rounded-lg bg-primary/5 border border-primary/20 flex flex-col sm:flex-row items-center justify-between gap-4 not-prose">
         <div className="space-y-1 text-center sm:text-left">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold text-primary">
             <Layers className="w-4 h-4" />

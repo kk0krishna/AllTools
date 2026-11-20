@@ -15,7 +15,7 @@ import {
   RotateCcw,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
+  Asterisk,
   Wrench,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -150,7 +150,7 @@ export function ProjectRealityMatrixTool() {
 
         <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold font-heading tracking-tight text-foreground leading-[1.12]">
           Project Reality Matrix:{" "}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 via-lime-500 to-sky-500">
+          <span className="text-muted-foreground">
             Free · Fast · Cheap · Quality
           </span>
         </h1>
@@ -177,7 +177,7 @@ export function ProjectRealityMatrixTool() {
               type="button"
               onClick={() => handleSelectPreset(preset.pillars)}
               title={preset.hint}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
                 isMatch
                   ? "bg-primary text-primary-foreground border-primary shadow-xs"
                   : "bg-card/70 hover:bg-card border-border/70 text-foreground hover:border-primary/40"
@@ -190,7 +190,7 @@ export function ProjectRealityMatrixTool() {
         <button
           type="button"
           onClick={handleReset}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
           title="Reset to default Dream On state"
         >
           <RotateCcw className="w-3.5 h-3.5" />
@@ -213,7 +213,7 @@ export function ProjectRealityMatrixTool() {
                   type="button"
                   onClick={() => handleTogglePillar(id)}
                   aria-pressed={isSelected}
-                  className={`p-3 rounded-2xl border text-left transition-all flex flex-col justify-between gap-1 ${
+                  className={`p-3 rounded-lg border text-left transition-all flex flex-col justify-between gap-1 ${
                     isSelected
                       ? "bg-card border-primary shadow-sm ring-2 ring-primary/20"
                       : "bg-card/50 border-border/70 hover:border-primary/40 hover:bg-card/80 opacity-85"
@@ -246,7 +246,7 @@ export function ProjectRealityMatrixTool() {
           </div>
 
           {budgetNotice && (
-            <div className="px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs font-medium text-amber-700 dark:text-amber-300">
+            <div className="px-3.5 py-2 rounded-lg bg-caution/10 border border-caution/30 text-xs font-medium text-caution">
               {budgetNotice}
             </div>
           )}
@@ -264,7 +264,7 @@ export function ProjectRealityMatrixTool() {
 
         {/* Right: Dynamic Outcome Reality Inspector */}
         <div className="lg:col-span-5 space-y-4">
-          <Card className="rounded-3xl border-border/70 bg-card/80 backdrop-blur-xl shadow-md overflow-hidden">
+          <Card className="rounded-lg border-border/70 bg-card/80 overflow-hidden">
             <CardContent className="p-5 sm:p-6 space-y-5">
               {/* Verdict Header */}
               <div className="space-y-2.5">
@@ -304,22 +304,22 @@ export function ProjectRealityMatrixTool() {
                   {
                     label: "Delivery Speed",
                     value: activeOutcome.metrics.speed,
-                    barClass: "bg-sky-500",
+                    barClass: "bg-foreground",
                   },
                   {
                     label: "Craft & Longevity",
                     value: activeOutcome.metrics.quality,
-                    barClass: "bg-emerald-500",
+                    barClass: "bg-foreground",
                   },
                   {
                     label: "Client Budget Needed",
                     value: activeOutcome.metrics.budgetRequired,
-                    barClass: "bg-lime-500",
+                    barClass: "bg-foreground",
                   },
                   {
                     label: "Technical Debt & Friction Risk",
                     value: activeOutcome.metrics.riskAndDebt,
-                    barClass: "bg-rose-500",
+                    barClass: "bg-elevated",
                   },
                 ].map((meter) => (
                   <div key={meter.label} className="space-y-1">
@@ -343,9 +343,9 @@ export function ProjectRealityMatrixTool() {
 
               {/* Real-world breakdown */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-border/50">
-                <div className="p-3 rounded-2xl bg-muted/40 border border-border/50 space-y-1">
+                <div className="p-3 rounded-lg bg-muted/40 border border-border/50 space-y-1">
                   <div className="flex items-center gap-1.5 text-[11px] font-bold text-foreground">
-                    <Clock className="w-3.5 h-3.5 text-sky-500" />
+                    <Clock className="w-3.5 h-3.5 text-muted-foreground" />
                     Timeline
                   </div>
                   <p className="text-[11px] text-muted-foreground leading-relaxed">
@@ -353,9 +353,9 @@ export function ProjectRealityMatrixTool() {
                   </p>
                 </div>
 
-                <div className="p-3 rounded-2xl bg-muted/40 border border-border/50 space-y-1">
+                <div className="p-3 rounded-lg bg-muted/40 border border-border/50 space-y-1">
                   <div className="flex items-center gap-1.5 text-[11px] font-bold text-foreground">
-                    <Code2 className="w-3.5 h-3.5 text-emerald-500" />
+                    <Code2 className="w-3.5 h-3.5 text-muted-foreground" />
                     Craft &amp; Code
                   </div>
                   <p className="text-[11px] text-muted-foreground leading-relaxed">
@@ -363,9 +363,9 @@ export function ProjectRealityMatrixTool() {
                   </p>
                 </div>
 
-                <div className="p-3 rounded-2xl bg-muted/40 border border-border/50 space-y-1">
+                <div className="p-3 rounded-lg bg-muted/40 border border-border/50 space-y-1">
                   <div className="flex items-center gap-1.5 text-[11px] font-bold text-foreground">
-                    <ShieldCheck className="w-3.5 h-3.5 text-indigo-500" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-muted-foreground" />
                     QA &amp; Reliability
                   </div>
                   <p className="text-[11px] text-muted-foreground leading-relaxed">
@@ -373,9 +373,9 @@ export function ProjectRealityMatrixTool() {
                   </p>
                 </div>
 
-                <div className="p-3 rounded-2xl bg-muted/40 border border-border/50 space-y-1">
+                <div className="p-3 rounded-lg bg-muted/40 border border-border/50 space-y-1">
                   <div className="flex items-center gap-1.5 text-[11px] font-bold text-foreground">
-                    <ShieldAlert className="w-3.5 h-3.5 text-amber-500" />
+                    <ShieldAlert className="w-3.5 h-3.5 text-muted-foreground" />
                     Hidden Trade-off
                   </div>
                   <p className="text-[11px] text-muted-foreground leading-relaxed">
@@ -385,7 +385,7 @@ export function ProjectRealityMatrixTool() {
               </div>
 
               {/* Ready-to-send Freelancer Client Script */}
-              <div className="p-4 rounded-2xl bg-primary/5 border border-primary/20 space-y-2.5">
+              <div className="p-4 rounded-lg bg-primary/5 border border-primary/20 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary">
                     <MessageSquareQuote className="w-4 h-4" />
@@ -400,7 +400,7 @@ export function ProjectRealityMatrixTool() {
                   >
                     {copiedScript ? (
                       <>
-                        <Check className="w-3 h-3 text-emerald-500" />
+                        <Check className="w-3 h-3 text-ok" />
                         Copied
                       </>
                     ) : (
@@ -430,10 +430,10 @@ export function ProjectRealityMatrixTool() {
       />
 
       {/* Clinikkit Proof of Craft Showcase */}
-      <section className="rounded-3xl border border-border/70 bg-gradient-to-br from-primary/5 via-card/60 to-emerald-500/5 p-5 sm:p-7 space-y-4">
+      <section className="rounded-lg border border-border/70 bg-card p-5 sm:p-7 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
               <Wrench className="w-3.5 h-3.5" />
               From the &ldquo;DIY = Free + Quality&rdquo; Quadrant
             </div>
@@ -462,14 +462,14 @@ export function ProjectRealityMatrixTool() {
             <Link
               key={tool.href}
               href={tool.href}
-              className="group p-4 rounded-2xl bg-card/70 hover:bg-card border border-border/70 hover:border-primary/50 transition-all flex flex-col justify-between gap-2"
+              className="group p-4 rounded-lg bg-card/70 hover:bg-card border border-border/70 hover:border-primary/50 transition-all flex flex-col justify-between gap-2"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <span className="font-bold text-sm text-foreground group-hover:text-primary transition-colors">
                     {tool.name}
                   </span>
-                  <Sparkles className="w-3.5 h-3.5 text-primary/70 shrink-0" />
+                  <Asterisk className="w-3.5 h-3.5 text-primary/70 shrink-0" />
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   {tool.desc}

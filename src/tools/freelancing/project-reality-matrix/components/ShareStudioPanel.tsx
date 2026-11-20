@@ -10,7 +10,7 @@ import {
   Link2,
   Printer,
   Share2,
-  Sparkles,
+  Asterisk,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -156,12 +156,12 @@ export function ShareStudioPanel({
   return (
     <section
       aria-label="Shareable Card Studio"
-      className="rounded-3xl border border-border/70 bg-card/70 backdrop-blur-xl p-5 sm:p-7 shadow-sm space-y-6 no-print"
+      className="rounded-lg border border-border/70 bg-card/70 p-5 sm:p-7 shadow-sm space-y-6 no-print"
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary mb-1">
-            <Sparkles className="w-3.5 h-3.5" />
+            <Asterisk className="w-3.5 h-3.5" />
             Shareable Card &amp; Client Deck Studio
           </div>
           <h2 className="text-lg sm:text-xl font-bold font-heading text-foreground">
@@ -171,7 +171,7 @@ export function ShareStudioPanel({
             Personalize the headline and footer credit, preview live, then download a crisp PNG for LinkedIn, X, WhatsApp, or client proposals—100% rendered in your browser.
           </p>
         </div>
-        <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-muted/60 border border-border/60 shrink-0 self-start">
+        <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-muted/60 border border-border/60 shrink-0 self-start">
           {(["16:9", "1:1"] as CardAspectRatio[]).map((ar) => (
             <button
               key={ar}
@@ -202,7 +202,7 @@ export function ShareStudioPanel({
               onChange={(e) => onChangeShareConfig({ title: e.target.value })}
               placeholder="e.g. Why Quality Engineering Takes Budget or Time"
               maxLength={80}
-              className="rounded-xl bg-background/80"
+              className="rounded-lg bg-background/80"
             />
           </div>
 
@@ -216,7 +216,7 @@ export function ShareStudioPanel({
               onChange={(e) => onChangeShareConfig({ note: e.target.value })}
               placeholder="Crafted by Krishna KK • clinikkit.web.app"
               maxLength={100}
-              className="rounded-xl bg-background/80"
+              className="rounded-lg bg-background/80"
             />
           </div>
 
@@ -234,7 +234,7 @@ export function ShareStudioPanel({
                   key={t.id}
                   type="button"
                   onClick={() => onChangeShareConfig({ theme: t.id })}
-                  className={`px-2.5 py-2 rounded-xl border text-xs font-semibold transition-all text-center ${
+                  className={`px-2.5 py-2 rounded-lg border text-xs font-semibold transition-all text-center ${
                     shareConfig.theme === t.id
                       ? "border-primary bg-primary/10 text-primary shadow-xs"
                       : "border-border/70 bg-background/60 text-muted-foreground hover:text-foreground"
@@ -251,7 +251,7 @@ export function ShareStudioPanel({
             <Button
               type="button"
               onClick={handleDownloadPng}
-              className="rounded-xl font-bold gap-2 shadow-sm"
+              className="rounded-lg font-bold gap-2 shadow-sm"
             >
               <Download className="w-4 h-4" />
               Download PNG Card
@@ -261,11 +261,11 @@ export function ShareStudioPanel({
               type="button"
               variant="secondary"
               onClick={handleCopyLink}
-              className="rounded-xl font-bold gap-2"
+              className="rounded-lg font-bold gap-2"
             >
               {copiedLink ? (
                 <>
-                  <Check className="w-4 h-4 text-emerald-500" />
+                  <Check className="w-4 h-4 text-ok" />
                   Link Copied!
                 </>
               ) : (
@@ -280,11 +280,11 @@ export function ShareStudioPanel({
               type="button"
               variant="outline"
               onClick={handleCopySocialCaption}
-              className="rounded-xl font-semibold gap-2"
+              className="rounded-lg font-semibold gap-2"
             >
               {copiedCaption ? (
                 <>
-                  <Check className="w-4 h-4 text-emerald-500" />
+                  <Check className="w-4 h-4 text-ok" />
                   Caption Copied!
                 </>
               ) : (
@@ -299,7 +299,7 @@ export function ShareStudioPanel({
               type="button"
               variant="outline"
               onClick={handleDownloadSvg}
-              className="rounded-xl font-semibold gap-2"
+              className="rounded-lg font-semibold gap-2"
             >
               <FileCode2 className="w-4 h-4" />
               Download SVG Vector
@@ -312,7 +312,7 @@ export function ShareStudioPanel({
               size="sm"
               variant="ghost"
               onClick={handleNativeShare}
-              className="rounded-xl text-xs gap-1.5 text-muted-foreground hover:text-foreground"
+              className="rounded-lg text-xs gap-1.5 text-muted-foreground hover:text-foreground"
             >
               <Share2 className="w-3.5 h-3.5" />
               Device Share Sheet
@@ -322,7 +322,7 @@ export function ShareStudioPanel({
               size="sm"
               variant="ghost"
               onClick={() => window.print()}
-              className="rounded-xl text-xs gap-1.5 text-muted-foreground hover:text-foreground"
+              className="rounded-lg text-xs gap-1.5 text-muted-foreground hover:text-foreground"
             >
               <Printer className="w-3.5 h-3.5" />
               Print / Save PDF Sheet
@@ -339,10 +339,10 @@ export function ShareStudioPanel({
             </span>
             <span className="font-mono text-[11px]">Zero server upload</span>
           </div>
-          <div className="rounded-2xl border border-border/80 bg-muted/30 p-2 sm:p-3 overflow-hidden flex items-center justify-center">
+          <div className="rounded-lg border border-border/80 bg-muted/30 p-2 sm:p-3 overflow-hidden flex items-center justify-center">
             <canvas
               ref={previewCanvasRef}
-              className={`w-full h-auto rounded-xl shadow-md block ${
+              className={`w-full h-auto rounded-lg block ${
                 shareConfig.aspect === "1:1" ? "max-w-[420px]" : "max-w-full"
               }`}
             />
