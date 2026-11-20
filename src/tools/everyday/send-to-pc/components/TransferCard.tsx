@@ -66,7 +66,7 @@ export function TransferCard({
   };
 
   return (
-    <div className="group bg-card/50 hover:bg-card border border-border/60 hover:border-border rounded-2xl overflow-hidden shadow-xs hover:shadow-sm transition-all flex flex-col justify-between">
+    <div className="group bg-card/50 hover:bg-card border border-border/60 hover:border-border rounded-lg overflow-hidden shadow-xs hover:shadow-sm transition-all flex flex-col justify-between">
       {/* Photo card */}
       {isImage ? (
         <div>
@@ -96,7 +96,7 @@ export function TransferCard({
       ) : isVideo ? (
         /* Video card with inline playback */
         <div className="p-3 space-y-2">
-          <div className="rounded-xl overflow-hidden bg-black/80 max-h-48 flex items-center justify-center">
+          <div className="rounded-lg overflow-hidden bg-black/80 max-h-48 flex items-center justify-center">
             <video
               src={item.url}
               controls
@@ -121,7 +121,7 @@ export function TransferCard({
         <div className="p-3.5 space-y-2.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 overflow-hidden">
-              <div className="h-8 w-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+              <div className="h-8 w-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
                 <Music className="h-4 w-4" />
               </div>
               <div className="overflow-hidden">
@@ -140,7 +140,7 @@ export function TransferCard({
         /* Document / Generic File card */
         <div className="p-3.5 space-y-2">
           <div className="flex items-start gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <div className="h-9 w-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
               <FileIcon className="h-4.5 w-4.5" />
             </div>
             <div className="overflow-hidden">
@@ -162,13 +162,13 @@ export function TransferCard({
         /* Secret / Password card */
         <div className="p-3.5 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1 uppercase tracking-wider">
+            <span className="text-[10px] font-bold text-foreground flex items-center gap-1 uppercase tracking-wider">
               <KeyRound className="h-3 w-3" /> Secret
             </span>
             {item.burnOnCopy && !item.isBurned && (
               <Badge
                 variant="outline"
-                className="text-[9px] bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30"
+                className="text-[9px] bg-muted text-foreground border-border"
               >
                 <Flame className="h-2.5 w-2.5 mr-0.5 inline" /> Burn on copy
               </Badge>
@@ -176,11 +176,11 @@ export function TransferCard({
           </div>
 
           {item.isBurned ? (
-            <div className="p-2.5 bg-red-500/10 border border-red-500/20 rounded-xl text-center text-red-600 dark:text-red-400 text-xs font-semibold flex items-center justify-center gap-1.5">
+            <div className="p-2.5 bg-muted border border-border rounded-lg text-center text-foreground text-xs font-semibold flex items-center justify-center gap-1.5">
               <ShieldAlert className="h-3.5 w-3.5" /> Shredded from memory
             </div>
           ) : (
-            <div className="bg-muted/40 p-2.5 rounded-xl border border-border/60 flex items-center justify-between">
+            <div className="bg-muted/40 p-2.5 rounded-lg border border-border/60 flex items-center justify-between">
               <span className="font-mono text-xs tracking-wider truncate select-all">
                 {isPasswordRevealed ? item.text : "••••••••••••••••"}
               </span>
@@ -205,7 +205,7 @@ export function TransferCard({
           <span className="text-[10px] font-bold text-primary flex items-center gap-1 uppercase tracking-wider">
             <Link2 className="h-3 w-3" /> Link
           </span>
-          <div className="bg-muted/40 p-2.5 rounded-xl border border-border/60 text-xs text-primary font-mono truncate underline">
+          <div className="bg-muted/40 p-2.5 rounded-lg border border-border/60 text-xs text-primary font-mono truncate underline">
             <a href={item.text} target="_blank" rel="noopener noreferrer">
               {item.text}
             </a>
@@ -217,7 +217,7 @@ export function TransferCard({
           <span className="text-[10px] font-bold text-primary flex items-center gap-1 uppercase tracking-wider">
             <FileText className="h-3 w-3" /> Note
           </span>
-          <div className="bg-muted/40 p-2.5 rounded-xl border border-border/60 text-xs text-foreground font-mono whitespace-pre-wrap break-words max-h-28 overflow-y-auto select-all">
+          <div className="bg-muted/40 p-2.5 rounded-lg border border-border/60 text-xs text-foreground font-mono whitespace-pre-wrap break-words max-h-28 overflow-y-auto select-all">
             {item.text}
           </div>
         </div>
@@ -231,13 +231,13 @@ export function TransferCard({
               size="sm"
               variant={downloadSuccess ? "outline" : "secondary"}
               onClick={handleDownload}
-              className={`flex-1 text-xs h-8 rounded-xl font-semibold transition-all ${
-                downloadSuccess ? "text-emerald-500 border-emerald-500/30" : ""
+              className={`flex-1 text-xs h-8 rounded-lg font-semibold transition-all ${
+                downloadSuccess ? "text-ok border-ok/30" : ""
               }`}
             >
               {downloadSuccess ? (
                 <>
-                  <Check className="h-3.5 w-3.5 mr-1 text-emerald-500" /> Saved!
+                  <Check className="h-3.5 w-3.5 mr-1 text-ok" /> Saved!
                 </>
               ) : (
                 <>
@@ -252,7 +252,7 @@ export function TransferCard({
                 variant="outline"
                 onClick={handleShare}
                 title="Save / Share to Device (iOS/Android Share Sheet)"
-                className="text-xs h-8 px-2.5 rounded-xl border-border/60 text-foreground hover:text-primary"
+                className="text-xs h-8 px-2.5 rounded-lg border-border/60 text-foreground hover:text-primary"
               >
                 <Share2 className="h-3.5 w-3.5" />
               </Button>
@@ -264,7 +264,7 @@ export function TransferCard({
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Open in new tab"
-                className="inline-flex items-center justify-center text-xs h-8 px-2.5 rounded-xl border border-border/60 text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors"
+                className="inline-flex items-center justify-center text-xs h-8 px-2.5 rounded-lg border border-border/60 text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
@@ -281,7 +281,7 @@ export function TransferCard({
               <Button
                 size="sm"
                 variant="secondary"
-                className="w-full text-xs h-8 rounded-xl font-semibold"
+                className="w-full text-xs h-8 rounded-lg font-semibold"
               >
                 <ExternalLink className="h-3.5 w-3.5 mr-1" /> Open Link
               </Button>
@@ -290,10 +290,10 @@ export function TransferCard({
               size="sm"
               variant="outline"
               onClick={() => onCopyContent(item)}
-              className="text-xs h-8 rounded-xl px-3 border-border/60"
+              className="text-xs h-8 rounded-lg px-3 border-border/60"
             >
               {isCopied ? (
-                <Check className="h-3.5 w-3.5 text-emerald-500" />
+                <Check className="h-3.5 w-3.5 text-ok" />
               ) : (
                 <Copy className="h-3.5 w-3.5" />
               )}
@@ -305,13 +305,13 @@ export function TransferCard({
             variant="secondary"
             disabled={item.isBurned}
             onClick={() => onCopyContent(item)}
-            className={`w-full text-xs h-8 rounded-xl font-semibold ${
-              item.type === "password" ? "hover:bg-amber-500/20" : ""
+            className={`w-full text-xs h-8 rounded-lg font-semibold ${
+              item.type === "password" ? "hover:bg-muted" : ""
             }`}
           >
             {isCopied ? (
               <>
-                <Check className="h-3.5 w-3.5 mr-1 text-emerald-500" /> Copied to Clipboard
+                <Check className="h-3.5 w-3.5 mr-1 text-ok" /> Copied to Clipboard
               </>
             ) : (
               <>

@@ -57,34 +57,34 @@ export function ProtocolStatusCard({
     }
     if (connectionType === "local-lan") {
       return (
-        <Badge variant="outline" className="text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 font-semibold">
+        <Badge variant="outline" className="text-[10px] bg-muted text-foreground border-border font-semibold">
           <Radio className="h-3 w-3 mr-1 inline" /> 0 MB Internet Data Used
         </Badge>
       );
     }
     if (connectionType === "relay") {
       return (
-        <Badge variant="outline" className="text-[10px] bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 font-semibold">
+        <Badge variant="outline" className="text-[10px] bg-muted text-foreground border-border font-semibold">
           <ShieldCheck className="h-3 w-3 mr-1 inline" /> Encrypted Relay Tunnel
         </Badge>
       );
     }
     return (
-      <Badge variant="outline" className="text-[10px] bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/30 font-semibold">
+      <Badge variant="outline" className="text-[10px] bg-muted text-foreground border-border font-semibold">
         <Globe className="h-3 w-3 mr-1 inline" /> Direct NAT Hole-Punched P2P
       </Badge>
     );
   };
 
   return (
-    <div className="bg-card/40 backdrop-blur-xl border border-border/60 rounded-3xl p-4 sm:p-5 shadow-xs transition-all mt-3">
+    <div className="bg-card/40 border border-border/60 rounded-lg p-4 sm:p-5 shadow-xs transition-all mt-3">
       {/* Clickable Header Strip */}
       <div 
         className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer select-none"
         onClick={() => setIsExpanded(!isExpanded)}
       >
         <div className="flex items-center gap-2.5">
-          <div className="h-8 w-8 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+          <div className="h-8 w-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
             <Network className="h-4 w-4" />
           </div>
           <div>
@@ -114,7 +114,7 @@ export function ProtocolStatusCard({
                 e.stopPropagation();
                 onRefreshStats();
               }}
-              className="text-[11px] h-7 px-2.5 rounded-xl border-border/60 text-muted-foreground hover:text-foreground"
+              className="text-[11px] h-7 px-2.5 rounded-lg border-border/60 text-muted-foreground hover:text-foreground"
             >
               Refresh Stats
             </Button>
@@ -126,7 +126,7 @@ export function ProtocolStatusCard({
               e.stopPropagation();
               setIsExpanded(!isExpanded);
             }}
-            className="text-[11px] h-7 px-2.5 rounded-xl text-primary font-semibold hover:bg-primary/10 flex items-center gap-1"
+            className="text-[11px] h-7 px-2.5 rounded-lg text-primary font-semibold hover:bg-primary/10 flex items-center gap-1"
           >
             <span>{isExpanded ? "Collapse Specs" : "View Architecture Specs"}</span>
             {isExpanded ? (
@@ -144,7 +144,7 @@ export function ProtocolStatusCard({
           {/* Real-time Diagnostics Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             {/* Metric 1: Transport Protocol */}
-            <div className="p-3 rounded-2xl bg-muted/25 border border-border/50 space-y-1">
+            <div className="p-3 rounded-lg bg-muted/25 border border-border/50 space-y-1">
               <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold flex items-center gap-1">
                 <Layers className="h-3 w-3 text-primary" /> Protocol Stack
               </div>
@@ -157,9 +157,9 @@ export function ProtocolStatusCard({
             </div>
 
             {/* Metric 2: Active Transport Route */}
-            <div className="p-3 rounded-2xl bg-muted/25 border border-border/50 space-y-1">
+            <div className="p-3 rounded-lg bg-muted/25 border border-border/50 space-y-1">
               <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold flex items-center gap-1">
-                <Radio className="h-3 w-3 text-emerald-500" /> Active Route
+                <Radio className="h-3 w-3 text-muted-foreground" /> Active Route
               </div>
               <div className="font-bold text-xs sm:text-sm text-foreground truncate" title={getRouteLabel()}>
                 {connectionType === "local-lan" ? "Local Wi-Fi Mesh" : connectionType === "relay" ? "TURN Relay Tunnel" : "Direct WAN P2P"}
@@ -170,7 +170,7 @@ export function ProtocolStatusCard({
             </div>
 
             {/* Metric 3: Encryption Standard */}
-            <div className="p-3 rounded-2xl bg-muted/25 border border-border/50 space-y-1">
+            <div className="p-3 rounded-lg bg-muted/25 border border-border/50 space-y-1">
               <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold flex items-center gap-1">
                 <Lock className="h-3 w-3 text-primary" /> Encryption
               </div>
@@ -183,9 +183,9 @@ export function ProtocolStatusCard({
             </div>
 
             {/* Metric 4: Round-Trip Time Latency */}
-            <div className="p-3 rounded-2xl bg-muted/25 border border-border/50 space-y-1">
+            <div className="p-3 rounded-lg bg-muted/25 border border-border/50 space-y-1">
               <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold flex items-center gap-1">
-                <Activity className="h-3 w-3 text-sky-500" /> Latency (RTT)
+                <Activity className="h-3 w-3 text-muted-foreground" /> Latency (RTT)
               </div>
               <div className="font-mono font-bold text-xs sm:text-sm text-foreground">
                 {isConnected && connectedPeerInfo?.latencyMs !== undefined
@@ -202,7 +202,7 @@ export function ProtocolStatusCard({
 
           {/* Connected Device Topology Bar (when connected) */}
           {isConnected && (
-            <div className="p-3 rounded-2xl bg-muted/30 border border-border/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+            <div className="p-3 rounded-lg bg-muted/30 border border-border/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
               <div className="flex items-center gap-2 overflow-hidden">
                 <HardDrive className="h-4 w-4 text-primary shrink-0" />
                 <span className="text-muted-foreground">This Device:</span>
@@ -216,7 +216,7 @@ export function ProtocolStatusCard({
               </div>
 
               <div className="flex items-center gap-2 overflow-hidden">
-                <Wifi className="h-4 w-4 text-emerald-500 shrink-0" />
+                <Wifi className="h-4 w-4 text-muted-foreground shrink-0" />
                 <span className="text-muted-foreground">Connected Peer:</span>
                 <span className="font-semibold text-foreground font-mono truncate">
                   {connectedPeerInfo?.device || (role === "receiver" ? "Connected Sender" : "Connected Receiver")}
@@ -227,9 +227,9 @@ export function ProtocolStatusCard({
 
           {/* Technical Specifications Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-            <div className="p-3.5 rounded-2xl bg-card border border-border/60 space-y-1.5">
+            <div className="p-3.5 rounded-lg bg-card border border-border/60 space-y-1.5">
               <div className="flex items-center gap-1.5 font-semibold text-foreground">
-                <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                <CheckCircle2 className="h-4 w-4 text-ok" />
                 <span>Zero Internet Data Quota on Local Wi-Fi</span>
               </div>
               <p className="text-[11px] text-muted-foreground leading-relaxed">
@@ -237,7 +237,7 @@ export function ProtocolStatusCard({
               </p>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-card border border-border/60 space-y-1.5">
+            <div className="p-3.5 rounded-lg bg-card border border-border/60 space-y-1.5">
               <div className="flex items-center gap-1.5 font-semibold text-foreground">
                 <CheckCircle2 className="h-4 w-4 text-primary" />
                 <span>Multi-Tiered NAT Traversal (Any Network)</span>
@@ -247,9 +247,9 @@ export function ProtocolStatusCard({
               </p>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-card border border-border/60 space-y-1.5">
+            <div className="p-3.5 rounded-lg bg-card border border-border/60 space-y-1.5">
               <div className="flex items-center gap-1.5 font-semibold text-foreground">
-                <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                <CheckCircle2 className="h-4 w-4 text-ok" />
                 <span>Zero Cloud Storage &amp; Memory Streaming</span>
               </div>
               <p className="text-[11px] text-muted-foreground leading-relaxed">
@@ -257,7 +257,7 @@ export function ProtocolStatusCard({
               </p>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-card border border-border/60 space-y-1.5">
+            <div className="p-3.5 rounded-lg bg-card border border-border/60 space-y-1.5">
               <div className="flex items-center gap-1.5 font-semibold text-foreground">
                 <CheckCircle2 className="h-4 w-4 text-primary" />
                 <span>Hardware End-to-End Cryptography</span>
@@ -270,7 +270,7 @@ export function ProtocolStatusCard({
 
           {/* Low-level connection diagnostics row if connected */}
           {isConnected && (connectedPeerInfo?.localIp || connectedPeerInfo?.candidateType) && (
-            <div className="p-3 rounded-2xl bg-muted/20 border border-border/40 font-mono text-[11px] space-y-1 text-muted-foreground">
+            <div className="p-3 rounded-lg bg-muted/20 border border-border/40 font-mono text-[11px] space-y-1 text-muted-foreground">
               <div className="font-bold text-foreground">Live Socket Telemetry:</div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1">
                 <div>Candidate Type: <span className="text-foreground">{connectedPeerInfo.candidateType || "host"}</span></div>

@@ -145,7 +145,7 @@ export const processImage = async (
         pdfCanvas.width = viewport.width;
         pdfCanvas.height = viewport.height;
         const pdfCtx = pdfCanvas.getContext('2d');
-        await page.render({ canvasContext: pdfCtx!, viewport } as any).promise;
+        await page.render({ canvas: pdfCanvas, canvasContext: pdfCtx!, viewport }).promise;
         
         img = pdfCanvas;
       } else {

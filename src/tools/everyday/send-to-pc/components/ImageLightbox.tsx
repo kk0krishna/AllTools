@@ -29,7 +29,7 @@ export function ImageLightbox({ image, onClose, onUpdateImage }: ImageLightboxPr
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div
@@ -37,7 +37,7 @@ export function ImageLightbox({ image, onClose, onUpdateImage }: ImageLightboxPr
         onClick={(e) => e.stopPropagation()}
       >
         {/* Toolbar */}
-        <div className="absolute top-2 right-2 z-10 flex items-center gap-1.5 bg-black/60 backdrop-blur-md p-1 rounded-xl border border-white/10 text-white">
+        <div className="absolute top-2 right-2 z-10 flex items-center gap-1.5 bg-black/60 p-1 rounded-lg border border-white/10 text-white">
           <button
             onClick={() =>
               onUpdateImage((p) => (p ? { ...p, zoom: Math.min(3, p.zoom + 0.25) } : null))
@@ -75,7 +75,7 @@ export function ImageLightbox({ image, onClose, onUpdateImage }: ImageLightboxPr
         </div>
 
         {/* Container */}
-        <div className="overflow-hidden rounded-2xl flex items-center justify-center max-h-[80vh]">
+        <div className="overflow-hidden rounded-lg flex items-center justify-center max-h-[80vh]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={image.url}
@@ -84,7 +84,7 @@ export function ImageLightbox({ image, onClose, onUpdateImage }: ImageLightboxPr
               transform: `scale(${image.zoom}) rotate(${image.rotation}deg)`,
               transition: "transform 0.15s ease-out",
             }}
-            className="max-h-[80vh] max-w-full object-contain rounded-xl shadow-2xl"
+            className="max-h-[80vh] max-w-full object-contain rounded-lg"
           />
         </div>
 

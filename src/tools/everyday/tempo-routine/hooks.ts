@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { Routine, RoutineEvent, Occurrence, UserSettings } from "./types";
 import { getNextOccurrences, playNotificationSound, sendNotification } from "./utils";
 
@@ -13,14 +13,50 @@ const defaultSettings: UserSettings = {
   theme: 'system'
 };
 
+interface SavedState {
+  routines: Routine[];
+  globalPauseUntil: number | null;
+  settings: UserSettings;
+}
+
+/** Reads the persisted state once. On the server there is nothing to read. */
+function readSavedState(): SavedState {
+  const empty: SavedState = { routines: [], globalPauseUntil: null, settings: defaultSettings };
+  if (typeof window === 'undefined') return empty;
+  const saved = localStorage.getItem("tempo_routines");
+  if (!saved) return empty;
+  try {
+    const parsed = JSON.parse(saved);
+    return {
+      routines: parsed.routines || [],
+      globalPauseUntil: parsed.globalPauseUntil && parsed.globalPauseUntil > Date.now() ? parsed.globalPauseUntil : null,
+      settings: parsed.settings ? { ...defaultSettings, ...parsed.settings } : defaultSettings,
+    };
+  } catch (e) {
+    console.error("Failed to parse saved routines", e);
+    return empty;
+  }
+}
+
+const readPermission = (): NotificationPermission =>
+  typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'default';
+
+// false on the server and during hydration, true afterwards
+const subscribeNothing = () => () => {};
+const onClient = () => true;
+const onServer = () => false;
+
 export function useTempoRoutines() {
-  const [routines, setRoutines] = useState<Routine[]>([]);
-  const [isClient, setIsClient] = useState(false);
-  const [permission, setPermission] = useState<NotificationPermission>('default');
-  const [lastNotifiedId, setLastNotifiedId] = useState<string | null>(null);
+  // The tool renders a spinner until isClient, so reading storage in the
+  // initial state cannot produce a hydration mismatch.
+  const [initial] = useState(readSavedState);
+  const [routines, setRoutines] = useState<Routine[]>(initial.routines);
+  const isClient = useSyncExternalStore(subscribeNothing, onClient, onServer);
+  const [permission, setPermission] = useState<NotificationPermission>(readPermission);
+  const lastNotifiedRef = useRef<string | null>(null);
   const [currentTime, setCurrentTime] = useState(new Date());
-  const [globalPauseUntil, setGlobalPauseUntil] = useState<number | null>(null);
-  const [settings, setSettings] = useState<UserSettings>(defaultSettings);
+  const [globalPauseUntil, setGlobalPauseUntil] = useState<number | null>(initial.globalPauseUntil);
+  const [settings, setSettings] = useState<UserSettings>(initial.settings);
 
   const requestPermission = async () => {
     if (typeof window === 'undefined' || !('Notification' in window)) return;
@@ -33,27 +69,6 @@ export function useTempoRoutines() {
   };
 
   useEffect(() => {
-    setIsClient(true);
-    const saved = localStorage.getItem("tempo_routines");
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        setRoutines(parsed.routines || []);
-        if (parsed.globalPauseUntil && parsed.globalPauseUntil > Date.now()) {
-          setGlobalPauseUntil(parsed.globalPauseUntil);
-        }
-        if (parsed.settings) {
-          setSettings({ ...defaultSettings, ...parsed.settings });
-        }
-      } catch (e) {
-        console.error("Failed to parse saved routines", e);
-      }
-    }
-    
-    if ('Notification' in window) {
-      setPermission(Notification.permission);
-    }
-    
     const timer = setInterval(() => {
       setCurrentTime(new Date());
     }, 10000);
@@ -154,17 +169,18 @@ export function useTempoRoutines() {
   useEffect(() => {
     if (activeRoutine && !isGloballyPaused) {
       const occurrenceId = `${activeRoutine.routineId}-${activeRoutine.time.getTime()}`;
-      if (lastNotifiedId !== occurrenceId) {
+      // Each occurrence alerts once; the ref remembers it without a re-render.
+      if (lastNotifiedRef.current !== occurrenceId) {
         const r = routines.find(x => x.id === activeRoutine.routineId);
         const rSettings = r ? { ...settings, ...r.settings } : settings;
         
         playNotificationSound(rSettings);
         if (rSettings.vibrate && 'vibrate' in navigator) navigator.vibrate([250, 100, 250, 100, 350]);
         sendNotification("Tempo Routine", `Time for: ${activeRoutine.routineName}`, rSettings.vibrate);
-        setLastNotifiedId(occurrenceId);
+        lastNotifiedRef.current = occurrenceId;
       }
     }
-  }, [activeRoutine, lastNotifiedId, isGloballyPaused, routines, settings]);
+  }, [activeRoutine, isGloballyPaused, routines, settings]);
 
   const allHistory = useMemo(() => {
     return routines.flatMap(r => r.events.map(e => ({ ...e, routineName: r.name, routineId: r.id })))

@@ -108,7 +108,7 @@ export const stopNotificationSound = () => {
 export const initAudio = () => {
   if (typeof window === 'undefined') return;
   if (!audioCtx) {
-    const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+    const AudioContextClass = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (AudioContextClass) {
       audioCtx = new AudioContextClass();
     }
@@ -171,18 +171,22 @@ export const playNotificationSound = (settings: UserSettings) => {
   }
 };
 
+// `vibrate` is honoured by service-worker notifications but missing from the DOM typings.
+type ServiceWorkerNotificationOptions = NotificationOptions & { vibrate?: number[] };
+
 export const sendNotification = (title: string, body: string, vibrate: boolean) => {
   if (typeof Notification !== 'undefined' && Notification.permission === "granted") {
     try {
       if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
         navigator.serviceWorker.ready.then(registration => {
-          registration.showNotification(title, {
+          const options: ServiceWorkerNotificationOptions = {
             body,
             icon: '/bghome.png',
             vibrate: vibrate ? [200, 100, 200] : undefined,
             tag: 'tempo-routine',
             requireInteraction: true
-          } as any).catch(() => {
+          };
+          registration.showNotification(title, options).catch(() => {
             // Fallback if sw fails
             new Notification(title, { body, icon: '/bghome.png' });
           });

@@ -75,13 +75,7 @@ export const processPDF = async (
       canvas.height = viewport.height;
       canvas.width = viewport.width;
 
-      const renderContext: any = {
-        canvasContext: context,
-        viewport: viewport,
-        canvas: canvas
-      };
-
-      await page.render(renderContext).promise;
+      await page.render({ canvasContext: context, viewport, canvas }).promise;
 
       const imgData = canvas.toDataURL('image/jpeg', quality);
 
@@ -114,11 +108,11 @@ export const processPDF = async (
       valid: valid
     };
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("PDF Processing Error:", error);
     return {
       id: pdfFile.id,
-      error: error.message || "Failed to process PDF. It may be encrypted or corrupted."
+      error: (error instanceof Error && error.message) || "Failed to process PDF. It may be encrypted or corrupted."
     };
   }
 };

@@ -22,10 +22,12 @@ export function CropEditor({ selectedFile, req, manualCropData, showApplyToAll, 
   const [tempCrop, setTempCrop] = useState<Crop>();
   const imgRef = useRef<HTMLImageElement>(null);
 
-  // If selected file changes, reset temp crop
-  useEffect(() => {
+  // If selected file changes, reset temp crop (during render, not in an effect)
+  const [cropFileId, setCropFileId] = useState(selectedFile.id);
+  if (cropFileId !== selectedFile.id) {
+    setCropFileId(selectedFile.id);
     setTempCrop(undefined);
-  }, [selectedFile.id]);
+  }
 
   let cropAspect: number | undefined = undefined;
   if (req.width && req.height) {
@@ -80,7 +82,7 @@ export function CropEditor({ selectedFile, req, manualCropData, showApplyToAll, 
             <img 
               ref={imgRef}
               src={selectedFile.previewUrl} 
-              className="max-h-[400px] object-contain shadow-2xl mx-auto"
+              className="max-h-[400px] object-contain mx-auto"
               alt="Crop preview"
               onLoad={() => {
                 // If a user has a saved crop for this file, we could re-render it here by converting absolute to relative

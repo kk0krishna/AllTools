@@ -242,7 +242,7 @@ export function TempoRoutine() {
       
       {/* Header Section */}
       <div className="text-left sm:text-center flex items-center sm:block gap-3 px-4 sm:px-0 pt-2 sm:pt-0">
-        <div className="inline-flex items-center justify-center p-2.5 sm:p-3 bg-primary/10 rounded-2xl sm:rounded-full">
+        <div className="inline-flex items-center justify-center p-2.5 sm:p-3 bg-primary/10 rounded-lg sm:rounded-full">
           <Clock className="w-6 h-6 md:w-8 md:h-8 text-primary" />
         </div>
         <div><h2 className="text-2xl md:text-4xl font-extrabold tracking-tight">Tempo</h2>
@@ -250,58 +250,58 @@ export function TempoRoutine() {
       </div>
 
       {/* Tabs */}
-      <div className="sticky top-0 z-30 hidden sm:flex flex-nowrap justify-center overflow-x-auto bg-background/90 backdrop-blur-md p-1 md:p-1.5 rounded-2xl md:rounded-full w-max mx-auto border border-border gap-1 md:gap-0 [scrollbar-width:none]">
+      <div className="sticky top-0 z-30 hidden sm:flex flex-nowrap justify-center overflow-x-auto bg-background/90 p-1 md:p-1.5 rounded-lg md:rounded-full w-max mx-auto border border-border gap-1 md:gap-0 [scrollbar-width:none]">
         <Button 
           variant={activeTab === 'dashboard' ? 'default' : 'ghost'} 
-          className="rounded-xl md:rounded-full px-3 md:px-6 transition-all text-xs md:text-sm flex-1 sm:flex-none min-w-fit h-11"
+          className="rounded-lg md:rounded-full px-3 md:px-6 transition-all text-xs md:text-sm flex-1 sm:flex-none min-w-fit h-11"
           onClick={() => handleTabChange('dashboard')}
         >
           <LayoutDashboard className="w-3.5 h-3.5 md:w-4 md:h-4 mr-1.5" /> Today
         </Button>
         <Button 
           variant={activeTab === 'routines' ? 'default' : 'ghost'} 
-          className="rounded-xl md:rounded-full px-3 md:px-6 transition-all text-xs md:text-sm flex-1 sm:flex-none min-w-fit h-11"
+          className="rounded-lg md:rounded-full px-3 md:px-6 transition-all text-xs md:text-sm flex-1 sm:flex-none min-w-fit h-11"
           onClick={() => handleTabChange('routines')}
         >
           <Settings2 className="w-3.5 h-3.5 md:w-4 md:h-4 mr-1.5" /> Routines
         </Button>
         <Button 
           variant={activeTab === 'history' ? 'default' : 'ghost'} 
-          className="rounded-xl md:rounded-full px-3 md:px-6 transition-all text-xs md:text-sm flex-1 sm:flex-none min-w-fit h-11"
+          className="rounded-lg md:rounded-full px-3 md:px-6 transition-all text-xs md:text-sm flex-1 sm:flex-none min-w-fit h-11"
           onClick={() => handleTabChange('history')}
         >
           <History className="w-3.5 h-3.5 md:w-4 md:h-4 mr-1.5" /> History
         </Button>
         <Button 
           variant={activeTab === 'settings' ? 'default' : 'ghost'} 
-          className="rounded-xl md:rounded-full px-3 md:px-6 transition-all text-xs md:text-sm flex-1 sm:flex-none min-w-fit h-11"
+          className="rounded-lg md:rounded-full px-3 md:px-6 transition-all text-xs md:text-sm flex-1 sm:flex-none min-w-fit h-11"
           onClick={() => handleTabChange('settings')}
         >
           <Settings2 className="w-3.5 h-3.5 md:w-4 md:h-4 mr-1.5" /> Settings
         </Button>
       </div>
 
-      <nav aria-label="Main navigation" className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 border-t border-border bg-background/95 px-2 pt-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] shadow-[0_-8px_24px_rgba(0,0,0,0.08)] backdrop-blur-xl sm:hidden">
+      <nav aria-label="Main navigation" className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 border-t border-border bg-background/95 px-2 pt-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] shadow-[0_-8px_24px_rgba(0,0,0,0.08)] sm:hidden">
         {([
           { id: 'dashboard', label: 'Today', icon: LayoutDashboard },
           { id: 'routines', label: 'Routines', icon: Settings2 },
           { id: 'history', label: 'History', icon: History },
           { id: 'settings', label: 'Settings', icon: Settings2 },
         ] as const).map(({ id, label, icon: Icon }) => (
-          <button key={id} type="button" onClick={() => handleTabChange(id)} aria-current={activeTab === id ? 'page' : undefined} className={`min-h-12 flex flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-medium transition-colors ${activeTab === id ? 'text-primary' : 'text-muted-foreground'}`}>
+          <button key={id} type="button" onClick={() => handleTabChange(id)} aria-current={activeTab === id ? 'page' : undefined} className={`min-h-12 flex flex-col items-center justify-center gap-1 rounded-lg text-[10px] font-medium transition-colors ${activeTab === id ? 'text-primary' : 'text-muted-foreground'}`}>
             <Icon className={`h-5 w-5 ${activeTab === id ? 'stroke-[2.5]' : ''}`} />{label}
           </button>
         ))}
       </nav>
 
       {permission !== 'granted' && (
-        <Card className="mx-3 sm:mx-0 bg-yellow-500/10 border-yellow-500/50 mb-6 rounded-2xl">
+        <Card className="mx-3 sm:mx-0 bg-muted border-border mb-6 rounded-lg">
           <CardContent className="p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3 text-yellow-700 dark:text-yellow-500">
+            <div className="flex items-center gap-3 text-foreground">
               <ShieldAlert className="w-5 h-5 shrink-0" />
               <p className="text-sm font-medium">{permission === 'denied' ? 'Notifications are blocked for this site. Change site permissions in your browser to receive them.' : 'Allow notifications for a heads-up when a reminder is due.'}</p>
             </div>
-            {permission !== 'denied' && 'Notification' in window && <Button size="sm" variant="outline" className="w-full sm:w-auto min-h-10 border-yellow-500/50 hover:bg-yellow-500/20" onClick={requestPermission}>Enable notifications</Button>}
+            {permission !== 'denied' && 'Notification' in window && <Button size="sm" variant="outline" className="w-full sm:w-auto min-h-10 border-border hover:bg-muted" onClick={requestPermission}>Enable notifications</Button>}
           </CardContent>
         </Card>
       )}
@@ -323,9 +323,9 @@ export function TempoRoutine() {
               <Button size="sm" className="rounded-full h-10 px-4" onClick={() => { setActiveTab('routines'); handleAddBtnClick(); }}><Plus className="w-4 h-4 mr-1"/> Add</Button>
             </div>
 
-            {completionMessage && <div role="status" className="mx-4 sm:mx-0 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-700 dark:text-emerald-300"><CheckCircle2 className="inline w-4 h-4 mr-2"/>{completionMessage}</div>}
+            {completionMessage && <div role="status" className="mx-4 sm:mx-0 rounded-lg border border-ok/20 bg-ok/10 px-4 py-3 text-sm font-medium text-ok"><CheckCircle2 className="inline w-4 h-4 mr-2"/>{completionMessage}</div>}
 
-            <Card className="mx-4 sm:mx-0 border-border/70 shadow-sm rounded-3xl">
+            <Card className="mx-4 sm:mx-0 border-border/70 shadow-sm rounded-lg">
               <CardContent className="p-5 sm:p-6">
                 <div className="flex justify-between items-end gap-3"><div><p className="text-sm font-medium text-muted-foreground">Today’s rhythm</p><p className="text-2xl font-bold mt-1">{todayProgress.done}<span className="text-muted-foreground text-lg font-medium"> / {todayProgress.due}</span></p></div><p className="text-sm text-muted-foreground">{todayProgress.due ? 'reminders completed' : 'No reminders scheduled today'}</p></div>
                 <div className="mt-4 h-2.5 rounded-full bg-muted overflow-hidden" role="progressbar" aria-label="Today's reminders completed" aria-valuenow={todayProgress.percent} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${todayProgress.percent}%` }}/></div>
@@ -347,7 +347,7 @@ export function TempoRoutine() {
               </Card>
             )}
 
-            <Card className="mx-4 sm:mx-0 border border-primary/10 shadow-lg bg-gradient-to-br from-primary/10 via-background to-background overflow-hidden relative rounded-3xl">
+            <Card className="mx-4 sm:mx-0 border border-border bg-card overflow-hidden relative rounded-lg">
               <div className="absolute top-0 left-0 w-1.5 h-full bg-primary" />
               <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 sm:p-6">
                 <CardTitle className="flex items-center gap-2 text-lg sm:text-2xl font-bold">
@@ -375,13 +375,13 @@ export function TempoRoutine() {
                       initial={{ opacity: 0, scale: 0.95 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.95 }}
-                      className="bg-primary text-primary-foreground p-5 sm:p-8 rounded-2xl shadow-lg flex flex-col md:flex-row items-center justify-between gap-5 relative overflow-hidden"
+                      className="bg-primary text-primary-foreground p-5 sm:p-8 rounded-lg flex flex-col md:flex-row items-center justify-between gap-5 relative overflow-hidden"
                     >
                       {/* Subtly pulsating background for active alarm */}
                       <motion.div 
                         animate={{ opacity: [0.1, 0.25, 0.1] }} 
                         transition={{ repeat: Infinity, duration: 2 }} 
-                        className="absolute inset-0 bg-white pointer-events-none" 
+                        className="absolute inset-0 bg-primary-foreground pointer-events-none" 
                       />
                       
                       <div className="relative z-10 text-center md:text-left space-y-2 w-full md:w-auto flex-1">
@@ -397,17 +397,17 @@ export function TempoRoutine() {
                           placeholder="Add a note (optional)" 
                           value={actionNote} 
                           onChange={(e) => setActionNote(e.target.value)}
-                          className="w-full bg-white/20 border-white/30 text-white placeholder:text-white/70 h-11 rounded-xl backdrop-blur-md focus-visible:ring-white/50 focus-visible:border-white/50"
+                          className="w-full bg-primary-foreground/20 border-primary-foreground/30 text-primary-foreground placeholder:text-primary-foreground/70 h-11 rounded-lg focus-visible:ring-primary-foreground/50 focus-visible:border-primary-foreground/50"
                         />
                         <div className="flex flex-col sm:flex-row gap-2 w-full">
-                          <Button size="lg" variant="secondary" className="flex-1 font-bold text-base text-primary hover:text-primary hover:bg-white/90 shadow-md h-12" onClick={() => completeOccurrence(activeRoutine.routineId, activeRoutine.time, 'done')}>
+                          <Button size="lg" variant="secondary" className="flex-1 font-bold text-base text-primary hover:text-primary hover:bg-primary-foreground/90 h-12" onClick={() => completeOccurrence(activeRoutine.routineId, activeRoutine.time, 'done')}>
                             <CheckCircle2 className="w-5 h-5 mr-2" /> Done
                           </Button>
-                          <Button size="lg" variant="outline" className="flex-1 bg-transparent border-white/40 hover:bg-white/10 text-white font-bold h-12" onClick={() => completeOccurrence(activeRoutine.routineId, activeRoutine.time, 'snooze')}>
+                          <Button size="lg" variant="outline" className="flex-1 bg-transparent border-primary-foreground/40 hover:bg-primary-foreground/10 text-primary-foreground font-bold h-12" onClick={() => completeOccurrence(activeRoutine.routineId, activeRoutine.time, 'snooze')}>
                             Snooze {settings.snoozeDuration}m
                           </Button>
                         </div>
-                        <Button variant="ghost" className="w-full hover:bg-white/10 text-white/80 hover:text-white mt-1" onClick={() => completeOccurrence(activeRoutine.routineId, activeRoutine.time, 'skip')} title="Skip this occurrence">
+                        <Button variant="ghost" className="w-full hover:bg-primary-foreground/10 text-primary-foreground/80 hover:text-primary-foreground mt-1" onClick={() => completeOccurrence(activeRoutine.routineId, activeRoutine.time, 'skip')} title="Skip this occurrence">
                           Skip this time
                         </Button>
                       </div>
@@ -418,7 +418,7 @@ export function TempoRoutine() {
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
-                      className="flex flex-col sm:flex-row items-center justify-between gap-4 p-5 sm:p-6 bg-card rounded-2xl border border-border shadow-sm"
+                      className="flex flex-col sm:flex-row items-center justify-between gap-4 p-5 sm:p-6 bg-card rounded-lg border border-border shadow-sm"
                     >
                       <div className="flex items-center gap-4">
                         <div className="bg-muted p-4 rounded-full">
@@ -459,7 +459,7 @@ export function TempoRoutine() {
                 <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-wider mb-4 px-2">Following Occurrences</h3>
                 <div className="grid gap-3">
                   {nextOccurrences.slice(1).map((occ, idx) => (
-                    <div key={idx} className="flex items-center justify-between p-4 bg-muted/30 rounded-xl border border-border/50">
+                    <div key={idx} className="flex items-center justify-between p-4 bg-muted/30 rounded-lg border border-border/50">
                       <div className="flex items-center gap-3">
                         <div className="w-2 h-2 rounded-full bg-primary/50" />
                         <span className="font-semibold">{occ.routineName}</span>
@@ -502,7 +502,7 @@ export function TempoRoutine() {
                     <Upload className="w-4 h-4" />
                   </Button>
                 </div>
-                <Button onClick={handleAddBtnClick} variant={showForm ? "outline" : "default"} className="rounded-full px-4 md:px-6 shadow-md transition-transform hover:scale-105 text-sm">
+                <Button onClick={handleAddBtnClick} variant={showForm ? "outline" : "default"} className="rounded-full px-4 md:px-6 transition-transform hover:scale-105 text-sm">
                   {showForm ? "Cancel" : <><Plus className="w-4 h-4 mr-1 md:mr-2" /> <span className="hidden sm:inline">Add Routine</span><span className="sm:hidden">Add</span></>}
                 </Button>
               </div>
@@ -516,7 +516,7 @@ export function TempoRoutine() {
                   exit={{ opacity: 0, height: 0 }}
                   className="overflow-hidden"
                 >
-                  <Card className="border-primary/30 shadow-lg mb-6 relative overflow-hidden">
+                  <Card className="border-primary/30 mb-6 relative overflow-hidden">
                     <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
                       <Zap className="w-24 h-24 md:w-32 md:h-32 text-primary" />
                     </div>
@@ -545,7 +545,7 @@ export function TempoRoutine() {
                             placeholder="e.g., Drink 200ml Water" 
                             value={name} 
                             onChange={(e) => setName(e.target.value)}
-                            className="text-base sm:text-lg h-12 sm:h-14 bg-background/80 rounded-xl"
+                            className="text-base sm:text-lg h-12 sm:h-14 bg-background/80 rounded-lg"
                           />
                         </div>
                         <div className="space-y-3">
@@ -565,7 +565,7 @@ export function TempoRoutine() {
                         </div>
                       </div>
                       
-                      <div className="grid grid-cols-2 md:grid-cols-3 gap-6 bg-muted/50 p-5 rounded-2xl border border-border/50">
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-6 bg-muted/50 p-5 rounded-lg border border-border/50">
                         <div className="space-y-2">
                           <Label htmlFor="start-time">Start Time</Label>
                           <Input 
@@ -620,7 +620,7 @@ export function TempoRoutine() {
                               variant={days.includes(idx) ? "default" : "outline"}
                               aria-label={`Repeat on ${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][idx]}`}
                               aria-pressed={days.includes(idx)}
-                              className={`w-full aspect-square max-w-12 p-0 rounded-full text-base sm:text-lg transition-colors ${days.includes(idx) ? "font-bold shadow-md" : "text-muted-foreground hover:bg-muted"}`}
+                              className={`w-full aspect-square max-w-12 p-0 rounded-full text-base sm:text-lg transition-colors ${days.includes(idx) ? "font-bold " : "text-muted-foreground hover:bg-muted"}`}
                               onClick={() => toggleDay(idx)}
                             >
                               {day}
@@ -635,21 +635,21 @@ export function TempoRoutine() {
                         <Button type="button" size="sm" variant="outline" className="rounded-full" onClick={() => setDays([0,6])}>Weekends</Button>
                       </div>
 
-                      <div className="rounded-2xl border border-primary/15 bg-primary/5 p-4 sm:p-5">
+                      <div className="rounded-lg border border-primary/15 bg-primary/5 p-4 sm:p-5">
                         <div className="flex items-start justify-between gap-3"><div><p className="text-sm font-semibold">Your reminder rhythm</p><p className="text-xs text-muted-foreground mt-1">{days.length ? `${days.length === 7 ? 'Every day' : days.length === 5 && [1,2,3,4,5].every(d => days.includes(d)) ? 'Weekdays' : days.map(d => ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d]).join(', ')} · ` : 'Choose at least one day · '}{formatInterval(intervalMinutes)} from {startTime} to {endTime}</p></div><RotateCcw className="w-4 h-4 text-primary shrink-0 mt-0.5"/></div>
-                        {schedulePreview.length ? <div className="flex gap-2 overflow-x-auto mt-4 pb-1 [scrollbar-width:none]">{schedulePreview.map((time, idx) => <div key={`${time}-${idx}`} className="shrink-0 rounded-xl border bg-background px-3 py-2 text-center min-w-[66px]"><p className="text-[10px] uppercase tracking-wider text-muted-foreground">{idx === 0 ? 'First' : idx === schedulePreview.length - 1 ? 'Last' : `#${idx + 1}`}</p><p className="font-mono text-sm font-semibold mt-0.5">{time}</p></div>)}{schedulePreview.length === 12 && <div className="shrink-0 rounded-xl border bg-background px-3 py-2 text-xs text-muted-foreground flex items-center">More times follow</div>}</div> : <p className="text-xs text-destructive mt-3">Choose an interval longer than zero to preview reminders.</p>}
+                        {schedulePreview.length ? <div className="flex gap-2 overflow-x-auto mt-4 pb-1 [scrollbar-width:none]">{schedulePreview.map((time, idx) => <div key={`${time}-${idx}`} className="shrink-0 rounded-lg border bg-background px-3 py-2 text-center min-w-[66px]"><p className="text-[10px] uppercase tracking-wider text-muted-foreground">{idx === 0 ? 'First' : idx === schedulePreview.length - 1 ? 'Last' : `#${idx + 1}`}</p><p className="font-mono text-sm font-semibold mt-0.5">{time}</p></div>)}{schedulePreview.length === 12 && <div className="shrink-0 rounded-lg border bg-background px-3 py-2 text-xs text-muted-foreground flex items-center">More times follow</div>}</div> : <p className="text-xs text-destructive mt-3">Choose an interval longer than zero to preview reminders.</p>}
                         <p className="text-xs text-muted-foreground mt-3">Reminders land on the interval, up to the end time.</p>
                       </div>
                       
                       <div className="space-y-3 pt-4 border-t border-border/50">
-                        <div className="flex items-center justify-between gap-4 rounded-2xl border border-primary/15 bg-primary/5 p-4">
+                        <div className="flex items-center justify-between gap-4 rounded-lg border border-primary/15 bg-primary/5 p-4">
                           <div className="min-w-0"><Label htmlFor="full-screen-alert" className="text-sm font-semibold">Full-screen alert</Label><p className="text-xs text-muted-foreground mt-1">Bring Tempo to the front with a focused alert while this page is open.</p></div>
                           <Switch id="full-screen-alert" checked={Boolean(routineSettings?.fullScreenAlert)} onCheckedChange={(checked) => setRoutineSettings({ ...routineSettings, fullScreenAlert: checked })} aria-label="Show a full-screen alert for this routine" />
                         </div>
                         <Label className="text-base font-bold flex items-center justify-between">
                           <span>Sound & alert <span className="block text-xs font-normal text-muted-foreground mt-1">Overrides global defaults. Preview sounds before saving.</span></span>
                         </Label>
-                        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4 bg-muted/30 p-3 sm:p-4 rounded-2xl">
+                        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4 bg-muted/30 p-3 sm:p-4 rounded-lg">
                           <div className="space-y-2 md:col-span-1">
                             <Label className="text-xs flex items-center justify-between">
                               <span>In-app sound</span>
@@ -659,9 +659,9 @@ export function TempoRoutine() {
                             </Label>
                             <select
                               aria-label="Routine sound"
-                              className="w-full min-w-0 h-11 bg-background border p-2 rounded-xl text-sm"
+                              className="w-full min-w-0 h-11 bg-background border p-2 rounded-lg text-sm"
                               value={routineSettings?.soundPreset || ''}
-                              onChange={(e) => setRoutineSettings({...routineSettings, soundPreset: e.target.value as any || undefined})}
+                              onChange={(e) => setRoutineSettings({...routineSettings, soundPreset: e.target.value || undefined})}
                             >
                               <option value="">Use default</option>
                               <option value="ringtone">Classic ringtone</option>
@@ -680,7 +680,7 @@ export function TempoRoutine() {
                             <Label htmlFor="vibrate-setting" className="text-xs">Vibration</Label>
                             <select 
                               id="vibrate-setting"
-                              className="w-full min-w-0 h-11 bg-background border p-2 rounded-xl text-sm"
+                              className="w-full min-w-0 h-11 bg-background border p-2 rounded-lg text-sm"
                               value={routineSettings?.vibrate === undefined ? '' : routineSettings.vibrate.toString()}
                               onChange={(e) => {
                                 const val = e.target.value;
@@ -745,7 +745,7 @@ export function TempoRoutine() {
                         </div>
                       </div>
                       
-                      <Button onClick={handleAddRoutine} className="w-full h-12 sm:h-14 text-base sm:text-lg font-bold rounded-xl shadow-lg" disabled={!name.trim() || intervalMinutes <= 0 || days.length === 0}>
+                      <Button onClick={handleAddRoutine} className="w-full h-12 sm:h-14 text-base sm:text-lg font-bold rounded-lg" disabled={!name.trim() || intervalMinutes <= 0 || days.length === 0}>
                         {editingId ? 'Update Routine' : 'Save Routine'}
                       </Button>
                     </CardContent>
@@ -765,7 +765,7 @@ export function TempoRoutine() {
                     exit={{ opacity: 0, scale: 0.9 }}
                     transition={{ duration: 0.2 }}
                   >
-                    <Card className={`h-full transition-all duration-300 hover:shadow-lg ${routine.enabled ? 'border-l-4 border-l-primary shadow-sm' : 'opacity-60 bg-muted/50 border-transparent'}`}>
+                    <Card className={`h-full transition-all duration-300 ${routine.enabled ? 'border-l-4 border-l-primary shadow-sm' : 'opacity-60 bg-muted/50 border-transparent'}`}>
                       <CardContent className="p-5 flex flex-col h-full">
                         <div className="flex justify-between items-start mb-4">
                           <div>
@@ -782,7 +782,7 @@ export function TempoRoutine() {
                           />
                         </div>
                         
-                        <div className="bg-muted/40 rounded-xl p-4 text-sm text-muted-foreground space-y-3 mb-4 flex-1 border border-border/50">
+                        <div className="bg-muted/40 rounded-lg p-4 text-sm text-muted-foreground space-y-3 mb-4 flex-1 border border-border/50">
                           <div className="flex justify-between items-center">
                             <span className="font-medium text-foreground flex items-center gap-1.5">
                               <RotateCcw className="w-3.5 h-3.5 text-primary" />
@@ -824,7 +824,7 @@ export function TempoRoutine() {
                 <motion.div 
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="col-span-full flex flex-col items-center justify-center p-12 border-2 border-dashed border-muted-foreground/20 rounded-2xl bg-muted/5 text-muted-foreground"
+                  className="col-span-full flex flex-col items-center justify-center p-12 border-2 border-dashed border-muted-foreground/20 rounded-lg bg-muted/5 text-muted-foreground"
                 >
                   <Clock className="w-12 h-12 mb-4 text-muted-foreground/30" />
                   <p className="text-lg font-medium">Your routine list is empty.</p>
@@ -858,25 +858,25 @@ export function TempoRoutine() {
                     <p className="text-2xl font-black text-primary">{stats.completionRate}%</p>
                   </CardContent>
                 </Card>
-                <Card className="bg-green-500/5 border-none shadow-sm">
+                <Card className="bg-muted border-none shadow-sm">
                   <CardContent className="p-4 flex flex-col items-center justify-center text-center h-full">
-                    <CheckCircle2 className="w-6 h-6 text-green-500 mb-2" />
+                    <CheckCircle2 className="w-6 h-6 text-ok mb-2" />
                     <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider">Done</p>
-                    <p className="text-2xl font-black text-green-600 dark:text-green-400">{stats.done}</p>
+                    <p className="text-2xl font-black text-ok">{stats.done}</p>
                   </CardContent>
                 </Card>
-                <Card className="bg-blue-500/5 border-none shadow-sm">
+                <Card className="bg-muted border-none shadow-sm">
                   <CardContent className="p-4 flex flex-col items-center justify-center text-center h-full">
-                    <Clock className="w-6 h-6 text-blue-500 mb-2" />
+                    <Clock className="w-6 h-6 text-muted-foreground mb-2" />
                     <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider">Snoozed</p>
-                    <p className="text-2xl font-black text-blue-600 dark:text-blue-400">{stats.snoozed}</p>
+                    <p className="text-2xl font-black text-foreground">{stats.snoozed}</p>
                   </CardContent>
                 </Card>
-                <Card className="bg-red-500/5 border-none shadow-sm">
+                <Card className="bg-muted border-none shadow-sm">
                   <CardContent className="p-4 flex flex-col items-center justify-center text-center h-full">
-                    <Ban className="w-6 h-6 text-red-500 mb-2" />
+                    <Ban className="w-6 h-6 text-muted-foreground mb-2" />
                     <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider">Skipped</p>
-                    <p className="text-2xl font-black text-red-600 dark:text-red-400">{stats.skipped}</p>
+                    <p className="text-2xl font-black text-foreground">{stats.skipped}</p>
                   </CardContent>
                 </Card>
               </div>
@@ -890,9 +890,9 @@ export function TempoRoutine() {
                       <div key={idx} className="flex items-center justify-between p-4 hover:bg-muted/30 transition-colors">
                         <div className="flex items-center gap-4">
                           <div className={`p-2 rounded-full ${
-                            entry.action === 'done' ? 'bg-green-500/10 text-green-500' :
-                            entry.action === 'snooze' ? 'bg-blue-500/10 text-blue-500' :
-                            'bg-red-500/10 text-red-500'
+                            entry.action === 'done' ? 'bg-ok/10 text-ok' :
+                            entry.action === 'snooze' ? 'bg-muted text-foreground' :
+                            'bg-muted text-foreground'
                           }`}>
                             {entry.action === 'done' && <CheckCircle2 className="w-5 h-5" />}
                             {entry.action === 'snooze' && <Clock className="w-5 h-5" />}
@@ -944,7 +944,7 @@ export function TempoRoutine() {
               <CardContent className="p-4 sm:p-6 space-y-6">
                 <div className="space-y-4">
                   <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-wider border-b pb-2">Timing & Display</h3>
-                  <div className="rounded-2xl border border-primary/15 bg-primary/5 p-4">
+                  <div className="rounded-lg border border-primary/15 bg-primary/5 p-4">
                     <p className="text-sm font-semibold">Sound and alert behavior</p>
                     <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Tempo can play a previewed tone and vibrate while the page is active. Notifications use your device’s notification sound. Browsers may pause alarms when the page is closed or suspended.</p>
                   </div>
@@ -1010,12 +1010,12 @@ export function TempoRoutine() {
                 <p className="mx-auto mt-4 max-w-sm text-base leading-relaxed text-white/65">Take a moment for this. You can mark it done, snooze, or skip this time.</p>
               </div>
               <div className="space-y-3">
-                <Button ref={alertDoneRef} type="button" size="lg" className="h-14 w-full rounded-2xl bg-white text-base font-bold text-slate-950 hover:bg-white/90" onClick={() => completeOccurrence(immersiveRoutine.routineId, immersiveRoutine.time, 'done')}><CheckCircle2 className="mr-2 h-5 w-5"/> Done</Button>
+                <Button ref={alertDoneRef} type="button" size="lg" className="h-14 w-full rounded-lg bg-white text-base font-bold text-slate-950 hover:bg-white/90" onClick={() => completeOccurrence(immersiveRoutine.routineId, immersiveRoutine.time, 'done')}><CheckCircle2 className="mr-2 h-5 w-5"/> Done</Button>
                 <div className="grid grid-cols-2 gap-3">
-                  <Button type="button" variant="outline" className="h-12 rounded-2xl border-white/20 bg-white/5 text-white hover:bg-white/10 hover:text-white" onClick={() => completeOccurrence(immersiveRoutine.routineId, immersiveRoutine.time, 'snooze')}><Clock className="mr-2 h-4 w-4"/> {settings.snoozeDuration}m</Button>
-                  <Button type="button" variant="ghost" className="h-12 rounded-2xl text-white/70 hover:bg-white/10 hover:text-white" onClick={() => completeOccurrence(immersiveRoutine.routineId, immersiveRoutine.time, 'skip')}><Ban className="mr-2 h-4 w-4"/> Skip</Button>
+                  <Button type="button" variant="outline" className="h-12 rounded-lg border-white/20 bg-white/5 text-white hover:bg-white/10 hover:text-white" onClick={() => completeOccurrence(immersiveRoutine.routineId, immersiveRoutine.time, 'snooze')}><Clock className="mr-2 h-4 w-4"/> {settings.snoozeDuration}m</Button>
+                  <Button type="button" variant="ghost" className="h-12 rounded-lg text-white/70 hover:bg-white/10 hover:text-white" onClick={() => completeOccurrence(immersiveRoutine.routineId, immersiveRoutine.time, 'skip')}><Ban className="mr-2 h-4 w-4"/> Skip</Button>
                 </div>
-                <p className="pb-1 text-center text-[11px] text-white/40">This alert stays in Tempo. Notification delivery depends on browser and device settings.</p>
+                <p className="pb-1 text-center text-[11px] text-white/60">This alert stays in Tempo. Notification delivery depends on browser and device settings.</p>
               </div>
             </div>
           </motion.div>
@@ -1024,18 +1024,18 @@ export function TempoRoutine() {
 
       <AnimatePresence>
         {actionDialog.isOpen && actionDialog.routineId && actionDialog.time && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80">
             <motion.div 
               initial={{ scale: 0.95, opacity: 0, y: 10 }} 
               animate={{ scale: 1, opacity: 1, y: 0 }} 
               exit={{ scale: 0.95, opacity: 0, y: 10 }} 
-              className="bg-card text-card-foreground border border-border rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden relative"
+              className="bg-card text-card-foreground border border-border rounded-lg w-full max-w-sm overflow-hidden relative"
             >
               <div className="p-6 space-y-4">
                 <div className={`w-12 h-12 rounded-full flex items-center justify-center mb-4 ${
-                  actionDialog.action === 'done' ? 'bg-green-500/10 text-green-500' :
-                  actionDialog.action === 'snooze' ? 'bg-blue-500/10 text-blue-500' :
-                  'bg-red-500/10 text-red-500'
+                  actionDialog.action === 'done' ? 'bg-ok/10 text-ok' :
+                  actionDialog.action === 'snooze' ? 'bg-muted text-foreground' :
+                  'bg-muted text-foreground'
                 }`}>
                   {actionDialog.action === 'done' && <CheckCircle2 className="w-6 h-6" />}
                   {actionDialog.action === 'snooze' && <Clock className="w-6 h-6" />}
@@ -1058,18 +1058,18 @@ export function TempoRoutine() {
                     placeholder="How did it go?" 
                     value={actionNote} 
                     onChange={(e) => setActionNote(e.target.value)}
-                    className="w-full bg-background border border-border p-3 rounded-xl text-sm min-h-[80px] focus:outline-none focus:ring-2 focus:ring-primary/50 resize-none shadow-inner"
+                    className="w-full bg-background border border-border p-3 rounded-lg text-sm min-h-[80px] focus:outline-none focus:ring-2 focus:ring-primary/50 resize-none"
                   />
                 </div>
               </div>
               <div className="bg-muted/50 p-4 flex gap-2 border-t border-border">
-                <Button variant="ghost" className="flex-1 rounded-xl" onClick={() => {
+                <Button variant="ghost" className="flex-1 rounded-lg" onClick={() => {
                   setActionDialog({ isOpen: false, action: 'done' });
                   setActionNote("");
                 }}>
                   Cancel
                 </Button>
-                <Button className="flex-1 rounded-xl font-bold shadow-md" onClick={() => {
+                <Button className="flex-1 rounded-lg font-bold" onClick={() => {
                   handleAction(actionDialog.routineId!, actionDialog.action, actionDialog.time!, actionNote.trim() || undefined);
                   setActionDialog({ isOpen: false, action: 'done' });
                   setActionNote("");

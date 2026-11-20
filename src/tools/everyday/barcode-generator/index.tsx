@@ -16,7 +16,7 @@ import {
   Maximize2,
   X,
   Printer,
-  Sparkles,
+  Asterisk,
   Sliders,
   Palette,
   Eye,
@@ -528,7 +528,7 @@ export function BarcodeGenerator() {
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-primary" />
+            <Asterisk className="w-3.5 h-3.5 text-primary" />
             Quick Presets
           </Label>
           <span className="text-[11px] text-muted-foreground">Select a standard use-case</span>
@@ -566,7 +566,7 @@ export function BarcodeGenerator() {
       </div>
 
       {/* Main Studio Card */}
-      <Card className="border border-border/70 shadow-lg bg-card/95 backdrop-blur-sm overflow-hidden">
+      <Card className="border border-border/70 bg-card/95 overflow-hidden">
         <CardHeader className="p-4 sm:p-6 border-b border-border/60 bg-muted/20">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
@@ -717,7 +717,7 @@ export function BarcodeGenerator() {
 
           {/* Collapsible Appearance & Sizing Controls */}
           {showAdvanced && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 p-4 rounded-xl bg-muted/40 border border-border/60 animate-in fade-in duration-200">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 p-4 rounded-lg bg-muted/40 border border-border/60 animate-in fade-in duration-200">
               {/* Bar Width */}
               <div className="space-y-1.5">
                 <div className="flex justify-between items-center text-xs">
@@ -849,7 +849,7 @@ export function BarcodeGenerator() {
           {/* ============================================================ */}
           {/* THE PRESENTATION STAGE - RESPONSIVE & MOBILE-OPTIMIZED */}
           {/* ============================================================ */}
-          <div className="relative rounded-2xl border border-border/80 bg-neutral-900/[0.03] dark:bg-neutral-900/40 p-2 sm:p-5 overflow-hidden transition-all">
+          <div className="relative rounded-lg border border-border/80 bg-muted/40 p-2 sm:p-5 overflow-hidden transition-all">
             {/* Stage Toolbar */}
             <div className="flex items-center justify-between pb-3 px-1 gap-2 border-b border-border/40">
               {/* Presentation Mode Toggle */}
@@ -907,7 +907,7 @@ export function BarcodeGenerator() {
                 <div
                   ref={svgContainerRef}
                   className={cn(
-                    "transition-all duration-300 rounded-xl p-2 sm:p-5 shadow-sm border border-border/40 select-none flex items-center justify-center",
+                    "transition-all duration-300 rounded-lg p-2 sm:p-5 shadow-sm border border-border/40 select-none flex items-center justify-center",
                     fitMode === "fit" ? "w-full max-w-full overflow-hidden" : "w-auto max-w-full overflow-x-auto"
                   )}
                   style={{
@@ -996,7 +996,7 @@ export function BarcodeGenerator() {
                 disabled={!validation.valid}
                 className="h-11 font-semibold gap-2 border-border/80 hover:bg-accent/80"
               >
-                <FileCode className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <FileCode className="w-4 h-4 text-muted-foreground" />
                 <span>Vector SVG</span>
               </Button>
 
@@ -1008,10 +1008,10 @@ export function BarcodeGenerator() {
                 disabled={!validation.valid}
                 className={cn(
                   "h-11 font-semibold gap-2 border-border/80 transition-all",
-                  copied && "border-green-500 bg-green-50 text-green-700 dark:bg-green-950/40 dark:text-green-300"
+                  copied && "border-ok bg-ok/10 text-ok  "
                 )}
               >
-                {copied ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
+                {copied ? <Check className="w-4 h-4 text-ok" /> : <Copy className="w-4 h-4" />}
                 <span>{copied ? "Copied!" : "Copy Image"}</span>
               </Button>
 
@@ -1023,7 +1023,7 @@ export function BarcodeGenerator() {
                 disabled={!validation.valid}
                 className="h-11 font-semibold gap-2 border-border/80 hover:bg-accent/80"
               >
-                <Printer className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                <Printer className="w-4 h-4 text-muted-foreground" />
                 <span>Print Label</span>
               </Button>
             </div>
@@ -1035,7 +1035,7 @@ export function BarcodeGenerator() {
       {/* FULLSCREEN / SCANNER DISPLAY MODAL */}
       {/* ============================================================ */}
       {isFullscreen && (
-        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col items-center justify-between p-4 sm:p-8 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-between p-4 sm:p-8 animate-in fade-in duration-200">
           {/* Modal Header */}
           <div className="w-full max-w-2xl flex items-center justify-between text-white pb-4">
             <div className="flex items-center gap-2">
@@ -1062,7 +1062,7 @@ export function BarcodeGenerator() {
           <div className="w-full max-w-2xl my-auto">
             <div
               ref={fullscreenContainerRef}
-              className="bg-white rounded-2xl p-6 sm:p-12 shadow-2xl flex flex-col items-center justify-center space-y-4"
+              className="bg-white rounded-lg p-6 sm:p-12 flex flex-col items-center justify-center space-y-4"
               style={{ backgroundColor: background }}
             >
               <div className="w-full flex items-center justify-center overflow-hidden">
@@ -1100,7 +1100,7 @@ export function BarcodeGenerator() {
               variant="secondary"
               className="font-medium gap-2 text-xs sm:text-sm bg-white/20 hover:bg-white/30 text-white border-0"
             >
-              {copied ? <Check className="w-4 h-4 text-green-400" /> : <Copy className="w-4 h-4" />}
+              {copied ? <Check className="w-4 h-4 text-ok" /> : <Copy className="w-4 h-4" />}
               <span>{copied ? "Copied to Clipboard" : "Copy Barcode"}</span>
             </Button>
 

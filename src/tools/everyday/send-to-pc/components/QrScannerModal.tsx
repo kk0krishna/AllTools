@@ -15,6 +15,12 @@ export function QrScannerModal({ isOpen, onClose, onScan }: QrScannerModalProps)
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const [error, setError] = useState<string>("");
+  // Each time the scanner opens it starts without the previous error.
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (wasOpen !== isOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) setError("");
+  }
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -23,7 +29,6 @@ export function QrScannerModal({ isOpen, onClose, onScan }: QrScannerModalProps)
     let isActive = true;
     let timerId: NodeJS.Timeout | null = null;
     let animId: number | null = null;
-    setError("");
 
     // Detect native BarcodeDetector if available
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -162,11 +167,11 @@ export function QrScannerModal({ isOpen, onClose, onScan }: QrScannerModalProps)
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-sm bg-card border border-border/70 rounded-3xl overflow-hidden shadow-2xl flex flex-col"
+        className="relative w-full max-w-sm bg-card border border-border/70 rounded-lg overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -195,9 +200,9 @@ export function QrScannerModal({ isOpen, onClose, onScan }: QrScannerModalProps)
 
           {/* Viewfinder Target Framing Overlay */}
           <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
-            <div className="relative w-56 h-56 border-2 border-primary/90 rounded-2xl shadow-[0_0_0_9999px_rgba(0,0,0,0.55)]">
+            <div className="relative w-56 h-56 border-2 border-primary/90 rounded-lg shadow-[0_0_0_9999px_rgba(0,0,0,0.55)]">
               {/* Pulsing Scan Beam */}
-              <div className="absolute left-2 right-2 h-0.5 bg-primary shadow-[0_0_10px_#3b82f6] animate-[pulse_1.5s_ease-in-out_infinite]" />
+              <div className="absolute left-2 right-2 h-0.5 bg-signal animate-[pulse_1.5s_ease-in-out_infinite]" />
               {/* Corner Focus Brackets */}
               <div className="absolute -top-1 -left-1 w-5 h-5 border-t-3 border-l-3 border-primary rounded-tl" />
               <div className="absolute -top-1 -right-1 w-5 h-5 border-t-3 border-r-3 border-primary rounded-tr" />
@@ -210,7 +215,7 @@ export function QrScannerModal({ isOpen, onClose, onScan }: QrScannerModalProps)
         {/* Footer & Actions */}
         <div className="p-3.5 space-y-2 text-center bg-card">
           {error ? (
-            <div className="p-2 bg-destructive/10 border border-destructive/20 text-destructive text-xs rounded-xl flex items-center justify-center gap-1.5">
+            <div className="p-2 bg-destructive/10 border border-destructive/20 text-destructive text-xs rounded-lg flex items-center justify-center gap-1.5">
               <AlertCircle className="h-3.5 w-3.5 shrink-0" />
               <span>{error}</span>
             </div>
@@ -225,7 +230,7 @@ export function QrScannerModal({ isOpen, onClose, onScan }: QrScannerModalProps)
               variant="outline"
               size="sm"
               onClick={() => fileInputRef.current?.click()}
-              className="flex-1 text-xs h-8 rounded-xl font-medium"
+              className="flex-1 text-xs h-8 rounded-lg font-medium"
             >
               <QrCode className="h-3 w-3 mr-1" /> Upload Image
             </Button>
@@ -233,7 +238,7 @@ export function QrScannerModal({ isOpen, onClose, onScan }: QrScannerModalProps)
               variant="secondary"
               size="sm"
               onClick={onClose}
-              className="text-xs h-8 px-4 rounded-xl font-medium"
+              className="text-xs h-8 px-4 rounded-lg font-medium"
             >
               Cancel
             </Button>
