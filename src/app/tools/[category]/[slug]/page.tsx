@@ -107,7 +107,7 @@ export default async function ToolPage({ params }: Props) {
         <section aria-label="Guide" className="border-t border-border bg-card">
           <div className="page-frame grid gap-10 py-16 sm:py-20 lg:grid-cols-12">
             <p className="meta lg:col-span-3">Guide · {metadata.name}</p>
-            <article className="prose-clinical lg:col-span-8">
+            <article className="prose-clinical min-w-0 lg:col-span-8">
               <ToolContent />
             </article>
           </div>
