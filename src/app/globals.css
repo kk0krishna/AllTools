@@ -36,6 +36,10 @@
   --color-ring: var(--ring);
   --color-signal: var(--signal);
   --color-signal-foreground: var(--signal-foreground);
+  --color-ok: var(--ok);
+  --color-caution: var(--caution);
+  --color-elevated: var(--elevated);
+  --color-alarm: var(--alarm);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -76,6 +80,14 @@
   --signal-foreground: #ffffff;
   --grid-minor: rgb(210 31 43 / 0.07);
   --grid-major: rgb(210 31 43 / 0.15);
+
+  /* Clinical status: result meaning only, never decoration.
+     ok (normal) / caution (borderline) / elevated (moderate) / alarm (severe).
+     AA (4.5:1) as text on card, paper and muted, and on their own 10% tint. */
+  --ok: #166239;
+  --caution: #7a4c00;
+  --elevated: #9a360c;
+  --alarm: #b0131a;
 
   --background: var(--paper);
   --foreground: var(--ink);
@@ -144,6 +156,11 @@
   --signal-foreground: #0b0e0d;
   --grid-minor: rgb(255 74 84 / 0.06);
   --grid-major: rgb(255 74 84 / 0.12);
+
+  --ok: #4cc38a;
+  --caution: #e3a33b;
+  --elevated: #f58a4b;
+  --alarm: #ff5a5f;
 
   --card: #121715;
   --popover: #121715;

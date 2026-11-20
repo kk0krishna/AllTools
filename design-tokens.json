@@ -12,6 +12,10 @@
       "surface": "#e8eae5",
       "input": "#cfd3cc",
       "destructive": "#c4161c",
+      "ok": "#166239",
+      "caution": "#7a4c00",
+      "elevated": "#9a360c",
+      "alarm": "#b0131a",
       "gridMinor": "rgb(210 31 43 / 0.07)",
       "gridMajor": "rgb(210 31 43 / 0.15)"
     },
@@ -26,6 +30,10 @@
       "surface": "#1a201d",
       "input": "#2c3431",
       "destructive": "#ff5a5f",
+      "ok": "#4cc38a",
+      "caution": "#e3a33b",
+      "elevated": "#f58a4b",
+      "alarm": "#ff5a5f",
       "gridMinor": "rgb(255 74 84 / 0.06)",
       "gridMajor": "rgb(255 74 84 / 0.12)"
     },
