@@ -33,7 +33,7 @@ export function JonesCriteria({ metadata }: ToolComponentProps) {
 
   return (
     <div className="grid md:grid-cols-12 gap-8 items-start">
-      <Card className="md:col-span-7 h-fit border-primary/10 shadow-md">
+      <Card className="md:col-span-7 h-fit border-border">
         <CardHeader className="pb-4 border-b bg-muted/20">
           <CardTitle className="flex items-center gap-2 text-xl">
             <ShieldAlert className="w-5 h-5 text-primary" />
@@ -42,7 +42,7 @@ export function JonesCriteria({ metadata }: ToolComponentProps) {
           <CardDescription>Select all applicable symptoms and lab findings.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6 pt-6">
-          <div className="flex items-center justify-between p-4 rounded-xl border-2 border-primary/30 bg-primary/5">
+          <div className="flex items-center justify-between p-4 rounded-lg border-2 border-primary/30 bg-primary/5">
             <div className="space-y-0.5">
               <label className="font-semibold text-foreground">Evidence of preceding Strep infection?</label>
               <div className="text-sm text-muted-foreground">e.g., positive throat culture, rapid Ag test, elevated ASO titer.</div>
@@ -93,19 +93,18 @@ export function JonesCriteria({ metadata }: ToolComponentProps) {
       </Card>
 
       <div className="md:col-span-5 h-full">
-        <Card className="h-full border-primary/20 shadow-lg relative overflow-hidden bg-gradient-to-br from-background to-muted/20 sticky top-4">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
+        <Card className="h-full border-border bg-card sticky top-4">
           <CardHeader className="pb-2">
             <CardTitle className="text-xl">Diagnosis</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6 pt-4">
-            <div className={`flex flex-col items-center gap-4 p-6 rounded-2xl border shadow-sm relative z-10 text-center ${isDiagnosed ? "bg-rose-500/10 border-rose-500/20" : "bg-card border-border/50"}`}>
-              <div className={`flex flex-col items-center justify-center shrink-0 w-24 h-24 rounded-full border-4 ${isDiagnosed ? "border-rose-500 bg-background text-rose-600" : "border-muted bg-muted text-muted-foreground"} shadow-inner`}>
+            <div className={`flex flex-col items-center gap-4 p-6 rounded-lg border text-center ${isDiagnosed ? "bg-alarm/10 border-alarm/20" : "bg-card border-border/50"}`}>
+              <div className={`flex flex-col items-center justify-center shrink-0 w-24 h-24 rounded-full border-4 ${isDiagnosed ? "border-alarm bg-background text-alarm" : "border-muted bg-muted text-muted-foreground"}`}>
                 <ShieldAlert className="w-10 h-10" />
               </div>
               
               <div className="pt-2">
-                <h3 className={`text-xl font-bold mb-2 ${isDiagnosed ? "text-rose-600" : "text-muted-foreground"}`}>
+                <h3 className={`text-xl font-bold mb-2 ${isDiagnosed ? "text-alarm" : "text-muted-foreground"}`}>
                   {isDiagnosed ? "Positive for ARF" : "Does Not Meet Criteria"}
                 </h3>
                 <p className="text-sm text-muted-foreground">
@@ -116,10 +115,10 @@ export function JonesCriteria({ metadata }: ToolComponentProps) {
               </div>
             </div>
 
-            <div className="space-y-2 relative z-10">
+            <div className="space-y-2">
               <div className="flex justify-between items-center p-3 bg-background rounded-lg border">
                 <span className="text-sm font-medium text-muted-foreground">Preceding Strep</span>
-                <span className={`font-bold ${hasStrep ? "text-emerald-500" : "text-rose-500"}`}>{hasStrep ? "Yes" : "No"}</span>
+                <span className={`font-bold ${hasStrep ? "text-ok" : "text-alarm"}`}>{hasStrep ? "Yes" : "No"}</span>
               </div>
               <div className="flex justify-between items-center p-3 bg-background rounded-lg border">
                 <span className="text-sm font-medium text-muted-foreground">Major Criteria</span>

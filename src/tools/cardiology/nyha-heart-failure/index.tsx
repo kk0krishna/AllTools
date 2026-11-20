@@ -33,7 +33,7 @@ export function NyhaHeartFailure({ metadata }: ToolComponentProps) {
 
   return (
     <div className="grid md:grid-cols-12 gap-8 items-start">
-      <Card className="md:col-span-7 h-fit border-primary/10 shadow-md">
+      <Card className="md:col-span-7 h-fit border-border">
         <CardHeader className="pb-4 border-b bg-muted/20">
           <CardTitle className="flex items-center gap-2 text-xl">
             <HeartPulse className="w-5 h-5 text-primary" />
@@ -46,7 +46,7 @@ export function NyhaHeartFailure({ metadata }: ToolComponentProps) {
             <button
               key={item.cls}
               onClick={() => setSelectedCls(item.cls)}
-              className={`w-full flex items-start gap-4 p-4 rounded-xl border-2 text-left transition-all ${
+              className={`w-full flex items-start gap-4 p-4 rounded-lg border-2 text-left transition-all ${
                 selectedCls === item.cls
                   ? "border-primary bg-primary/5 shadow-sm"
                   : "border-border/50 bg-background hover:bg-muted/50 hover:border-primary/30"
@@ -70,20 +70,19 @@ export function NyhaHeartFailure({ metadata }: ToolComponentProps) {
 
       <div className="md:col-span-5 h-full">
         {selectedCls !== null ? (
-          <Card className="h-full border-primary/20 shadow-lg relative overflow-hidden bg-gradient-to-br from-background to-muted/20 sticky top-4">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
+          <Card className="h-full border-border bg-card sticky top-4">
             <CardHeader className="pb-2">
               <CardTitle className="text-xl">Classification Result</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6 pt-4">
-              <div className="flex flex-col items-center gap-4 p-6 rounded-2xl bg-card border shadow-sm relative z-10 text-center">
-                <div className={`flex flex-col items-center justify-center shrink-0 w-32 h-32 rounded-full border-4 ${selectedCls >= 3 ? "border-orange-500 bg-orange-500/10 text-orange-600" : "border-emerald-500 bg-emerald-500/10 text-emerald-600"} shadow-inner`}>
+              <div className="flex flex-col items-center gap-4 p-6 rounded-lg bg-card border text-center">
+                <div className={`flex flex-col items-center justify-center shrink-0 w-32 h-32 rounded-full border-4 ${selectedCls >= 3 ? "border-caution bg-caution/10 text-caution" : "border-ok bg-ok/10 text-ok"}`}>
                   <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">NYHA</span>
                   <span className="text-4xl font-bold font-heading tracking-tighter">Class {['I','II','III','IV'][selectedCls-1]}</span>
                 </div>
                 
                 <div className="pt-2">
-                  <h3 className={`text-xl font-bold mb-2 ${selectedCls >= 3 ? "text-orange-600" : "text-emerald-600"}`}>
+                  <h3 className={`text-xl font-bold mb-2 ${selectedCls >= 3 ? "text-caution" : "text-ok"}`}>
                     {selectedCls === 1 ? "Mild" : selectedCls === 2 ? "Mild" : selectedCls === 3 ? "Moderate" : "Severe"} HF
                   </h3>
                   <p className="text-muted-foreground text-sm">
