@@ -31,21 +31,21 @@ export const pregnancyCalculatorEntry: ToolEntry = {
       <h3 className="text-xl font-semibold font-heading mt-6">Frequently Asked Questions (FAQs)</h3>
       
       <div className="space-y-4">
-        <details className="bg-card p-4 rounded-xl border border-border/60">
+        <details className="bg-card p-4 rounded-lg border border-border/60">
           <summary className="font-semibold cursor-pointer">When should ultrasound dating replace LMP dating?</summary>
           <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
             According to ACOG Committee Opinion No. 700, if early first-trimester ultrasound (CRL measurement &lt;= 13w6d) differs from Naegele&apos;s rule LMP dating by more than 7 days, the ultrasound EDD should become the official due date. In the second trimester (14w0d to 21w6d), a discrepancy of more than 10 to 14 days justifies redating.
           </p>
         </details>
 
-        <details className="bg-card p-4 rounded-xl border border-border/60">
+        <details className="bg-card p-4 rounded-lg border border-border/60">
           <summary className="font-semibold cursor-pointer">How is IVF or Frozen Embryo Transfer (FET) due date calculated?</summary>
           <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
             For Day 5 Blastocyst transfers, add 261 days to the transfer date. For Day 3 Cleavage stage embryo transfers, add 263 days. For Day 6 Blastocyst transfers, add 260 days. In assisted reproductive technology (ART), the transfer date is definitive and should never be modified by subsequent routine ultrasound measurements.
           </p>
         </details>
 
-        <details className="bg-card p-4 rounded-xl border border-border/60">
+        <details className="bg-card p-4 rounded-lg border border-border/60">
           <summary className="font-semibold cursor-pointer">Why does cycle length affect due date in Naegele&apos;s rule?</summary>
           <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
             Standard Naegele&apos;s rule assumes a 28-day cycle with ovulation occurring precisely on Day 14. If a woman has a 35-day cycle, ovulation typically occurs 7 days later (on Day 21). Therefore, 7 days must be added to the standard 280-day EDD calculation to accurately reflect fertilization timing.

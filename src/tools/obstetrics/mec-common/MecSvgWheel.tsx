@@ -5,11 +5,10 @@ import { MecDataset } from "./types";
 
 interface MecSvgWheelProps {
   dataset: MecDataset;
-  currentRotation: number;
   activeSectorIndex: number;
   highlightedSectorIndex?: number | null;
   onSectorClick: (index: number) => void;
-  isDragging: boolean;
+  /** The parent owns the rotation and writes `transform` on this group directly. */
   wheelGroupRef?: React.RefObject<SVGGElement | null>;
 }
 
@@ -326,11 +325,9 @@ function parseScore(scoreStr: string): { value: string; note: string } {
 
 export function MecSvgWheel({
   dataset,
-  currentRotation,
   activeSectorIndex,
   highlightedSectorIndex,
   onSectorClick,
-  isDragging,
   wheelGroupRef
 }: MecSvgWheelProps) {
   const isIndia = dataset.wheelId === "india-mec-2022";
@@ -477,11 +474,7 @@ export function MecSvgWheel({
       ───────────────────────────────────────────────────────────────────────────── */}
       <g
         ref={wheelGroupRef}
-        style={{
-          transformOrigin: "400px 400px",
-          transform: `rotate(${currentRotation}deg)`,
-          transition: isDragging ? "none" : undefined
-        }}
+        style={{ transformOrigin: "400px 400px" }}
         filter="url(#mec-wheel-drop-shadow)"
       >
         {/* Outer Wheel Base Disc Background */}
@@ -648,7 +641,9 @@ export function MecSvgWheel({
               {tracks.map(({ method, outerR, innerR, midR }) => {
                 const scoreObj = sec.scores.find((s) => s.methodId === method.id);
                 const scoreStr = scoreObj?.score || "-";
-                let { value, note } = parseScore(scoreStr);
+                const parsed = parseScore(scoreStr);
+                const value = parsed.value;
+                let note = parsed.note;
                 if (!note && scoreObj?.notes && scoreObj.notes.length > 0) {
                   note = scoreObj.notes[0];
                 }

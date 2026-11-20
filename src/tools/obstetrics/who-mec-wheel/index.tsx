@@ -15,7 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Compass, Search, BookOpen, Stethoscope, HelpCircle, FileText, CheckCircle2,
-  AlertTriangle, XCircle, ShieldAlert, Sparkles, X, Globe, Printer, Download
+  AlertTriangle, XCircle, ShieldAlert, LayoutGrid, X, Globe, Printer, Download
 } from "lucide-react";
 
 export function WhoMecWheelTool() {
@@ -60,14 +60,14 @@ export function WhoMecWheelTool() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-1 no-print">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <Badge className="bg-sky-600 text-white text-[10px] sm:text-xs font-semibold px-2 py-0.5">
+            <Badge variant="outline" className="font-mono text-[10px] sm:text-xs font-semibold px-2 py-0.5">
               WHO 5th Edition (2015)
             </Badge>
             <span className="text-[11px] text-muted-foreground hidden xs:inline">
               Evidence-Based Contraceptive Guidelines
             </span>
           </div>
-          <h1 className="text-xl sm:text-3xl font-extrabold font-heading text-foreground tracking-tight">
+          <h1 className="text-xl sm:text-3xl font-bold font-heading text-foreground tracking-tight">
             WHO Medical Eligibility Criteria Wheel
           </h1>
         </div>
@@ -79,7 +79,7 @@ export function WhoMecWheelTool() {
             download="WHO-MEC-Wheel-5th-Edition-Official.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-sky-500/40 bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 transition-colors shadow-2xs"
+            className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors"
             title="Download official WHO 5th Edition Medical Eligibility Criteria document"
           >
             <Download className="w-3.5 h-3.5" />
@@ -102,21 +102,21 @@ export function WhoMecWheelTool() {
 
       {/* Main Tabs Navigation */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid grid-cols-4 w-full p-1 bg-muted/60 rounded-xl">
+        <TabsList className="grid grid-cols-4 w-full p-1 bg-muted rounded-lg">
           <TabsTrigger value="wheel" className="text-xs sm:text-sm py-2 flex items-center justify-center gap-1">
-            <Compass className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+            <Compass className="hidden sm:block w-3.5 h-3.5 text-muted-foreground shrink-0" />
             <span className="truncate">Wheel</span>
           </TabsTrigger>
           <TabsTrigger value="eligibility" className="text-xs sm:text-sm py-2 flex items-center justify-center gap-1">
-            <Stethoscope className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+            <Stethoscope className="hidden sm:block w-3.5 h-3.5 text-muted-foreground shrink-0" />
             <span className="truncate">Evaluator</span>
           </TabsTrigger>
           <TabsTrigger value="methods" className="text-xs sm:text-sm py-2 flex items-center justify-center gap-1">
-            <FileText className="w-3.5 h-3.5 text-primary shrink-0" />
+            <FileText className="hidden sm:block w-3.5 h-3.5 text-muted-foreground shrink-0" />
             <span className="truncate">Methods</span>
           </TabsTrigger>
           <TabsTrigger value="additional" className="text-xs sm:text-sm py-2 flex items-center justify-center gap-1">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+            <LayoutGrid className="hidden sm:block w-3.5 h-3.5 text-muted-foreground shrink-0" />
             <span className="truncate">EC & Matrix</span>
           </TabsTrigger>
         </TabsList>
@@ -130,7 +130,7 @@ export function WhoMecWheelTool() {
               placeholder="Search medical condition to rotate wheel (e.g., migraine with aura, smoking, hypertension, diabetes)..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 pr-9 text-sm h-11 bg-card rounded-xl border-border/80 shadow-xs"
+              className="pl-10 pr-9 text-sm h-11 bg-card rounded-lg border-border/80 shadow-xs"
             />
             {searchQuery && (
               <button
@@ -144,7 +144,7 @@ export function WhoMecWheelTool() {
 
             {/* Instant Search Autocomplete Dropdown */}
             {searchResults.length > 0 && (
-              <div className="absolute top-full left-0 right-0 mt-1.5 bg-card/95 backdrop-blur-md rounded-xl border border-border/80 shadow-xl max-h-60 overflow-y-auto z-30 p-1.5 space-y-1">
+              <div className="absolute top-full left-0 right-0 mt-1.5 bg-card rounded-lg border border-border max-h-60 overflow-y-auto z-30 p-1.5 space-y-1">
                 {searchResults.map((sec) => (
                   <button
                     key={sec.id}
@@ -153,7 +153,7 @@ export function WhoMecWheelTool() {
                       setActiveSectorIndex(sec.sectorIndex);
                       setSearchQuery("");
                     }}
-                    className="w-full text-left p-2.5 rounded-lg hover:bg-sky-500/10 hover:text-sky-600 transition-colors flex items-center justify-between text-xs"
+                    className="w-full text-left p-2.5 rounded-lg hover:bg-muted transition-colors flex items-center justify-between text-xs"
                   >
                     <div>
                       <strong className="text-foreground block">{sec.conditionName}</strong>
@@ -171,7 +171,7 @@ export function WhoMecWheelTool() {
           {/* Dual Layout: Large Interactive Physics Wheel + Live Active Sector Card */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left: Interactive Wheel */}
-            <div className="lg:col-span-6 xl:col-span-5 flex flex-col items-center justify-center p-3 sm:p-5 rounded-3xl border border-border/70 bg-card/60 backdrop-blur-md shadow-sm">
+            <div className="lg:col-span-6 xl:col-span-5 flex flex-col items-center justify-center p-3 sm:p-5 rounded-lg border border-border bg-card">
               <MecWheel
                 dataset={whoMecData}
                 activeSectorIndex={activeSectorIndex}
@@ -190,7 +190,7 @@ export function WhoMecWheelTool() {
               />
 
               {/* Quick switch to multi-condition calculator */}
-              <div className="p-4 rounded-2xl bg-muted/30 border border-border/60 flex items-center justify-between gap-3 text-xs">
+              <div className="p-4 rounded-lg bg-muted/30 border border-border/60 flex items-center justify-between gap-3 text-xs">
                 <div>
                   <strong className="text-foreground block">Have a patient with multiple conditions?</strong>
                   <span className="text-muted-foreground">
@@ -200,7 +200,7 @@ export function WhoMecWheelTool() {
                 <Button
                   size="sm"
                   onClick={() => setActiveTab("eligibility")}
-                  className="bg-primary text-primary-foreground shrink-0 text-xs"
+                  className="shrink-0 text-xs"
                 >
                   Eligibility Evaluator &rarr;
                 </Button>

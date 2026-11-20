@@ -56,15 +56,15 @@ export function BishopScoreCalculator({ metadata }: ToolComponentProps) {
     if (total >= 8) {
       interp = "Favorable Cervix";
       action = "High probability of successful induction. Cervical ripening generally not required.";
-      color = "text-emerald-600 bg-emerald-500/10 border-emerald-500/20";
+      color = "text-ok bg-ok/10 border-ok/20";
     } else if (total >= 6) {
       interp = "Moderately Favorable";
       action = "Moderate probability. Consider cervical ripening agents (e.g., misoprostol, Foley balloon) prior to oxytocin.";
-      color = "text-yellow-600 bg-yellow-500/10 border-yellow-500/20";
+      color = "text-caution bg-caution/10 border-caution/20";
     } else {
       interp = "Unfavorable Cervix";
       action = "Low probability of successful induction with oxytocin alone. Cervical ripening strongly recommended.";
-      color = "text-rose-600 bg-rose-600/10 border-rose-600/20";
+      color = "text-alarm bg-alarm/10 border-alarm/20";
     }
   }
 
@@ -96,7 +96,7 @@ export function BishopScoreCalculator({ metadata }: ToolComponentProps) {
 
   return (
     <div className="grid md:grid-cols-12 gap-8 items-start">
-      <Card className="md:col-span-7 h-fit border-primary/10 shadow-md">
+      <Card className="md:col-span-7 h-fit border-border">
         <CardHeader className="pb-4 border-b bg-muted/20">
           <CardTitle className="flex items-center gap-2 text-xl">
             <Baby className="w-5 h-5 text-primary" />
@@ -119,14 +119,13 @@ export function BishopScoreCalculator({ metadata }: ToolComponentProps) {
 
       <div className="md:col-span-5 h-full">
         {isComplete ? (
-          <Card className="h-full border-primary/20 shadow-lg relative overflow-hidden bg-gradient-to-br from-background to-muted/20 sticky top-4">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
+          <Card className="h-full border-border relative overflow-hidden bg-card sticky top-4">
             <CardHeader className="pb-2">
               <CardTitle className="text-xl">Score & Recommendation</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6 pt-4">
-              <div className="flex flex-col items-center gap-4 p-6 rounded-2xl bg-card border shadow-sm relative z-10 text-center">
-                <div className={`flex flex-col items-center justify-center shrink-0 w-32 h-32 rounded-full border-4 ${color.replace('text-', 'border-').split(' ')[0]} shadow-inner`}>
+              <div className="flex flex-col items-center gap-4 p-6 rounded-lg bg-card border text-center">
+                <div className={`flex flex-col items-center justify-center shrink-0 w-32 h-32 rounded-full border-4 ${color.replace('text-', 'border-').split(' ')[0]} `}>
                   <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">Score</span>
                   <span className="text-5xl font-bold font-heading tracking-tighter">{total}<span className="text-2xl text-muted-foreground">/13</span></span>
                 </div>

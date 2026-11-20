@@ -51,13 +51,13 @@ function assessRisk(factors: {
   if (factors.bmi >= 30) notes.push("Obesity: encourage weight management before next pregnancy.");
   if (factors.age >= 35) notes.push("Advanced maternal age: increased surveillance recommended.");
 
-  const colors = { High: "text-red-600", Moderate: "text-amber-600", Low: "text-emerald-600" };
+  const colors = { High: "text-alarm", Moderate: "text-caution", Low: "text-ok" };
   return { level, color: colors[level], aspirin: aspirinMsg, notes };
 }
 
 const CheckRow = ({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) => (
   <label className="flex items-center gap-2 cursor-pointer select-none py-1">
-    <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="w-4 h-4 accent-red-600" />
+    <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="w-4 h-4 accent-primary" />
     <span className="text-xs">{label}</span>
   </label>
 );
@@ -91,9 +91,9 @@ export function PreeclampsiaRiskCalculator({ metadata }: ToolComponentProps) {
 
   return (
     <div className="max-w-md mx-auto space-y-3 p-4">
-      <div className="bg-red-600 text-white px-4 py-2 rounded-xl flex items-center justify-between">
+      <div className="bg-primary text-primary-foreground px-4 py-2 rounded-lg flex items-center justify-between">
         <span className="font-black text-sm">Preeclampsia Risk Assessment</span>
-        <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-bold">ACOG PB 222</span>
+        <span className="text-[10px] font-mono bg-primary-foreground/15 px-2 py-0.5 rounded-full font-bold">ACOG PB 222</span>
       </div>
 
       <Card className="p-3 space-y-2">
@@ -109,7 +109,7 @@ export function PreeclampsiaRiskCalculator({ metadata }: ToolComponentProps) {
         </div>
 
         <div className="border-t pt-2">
-          <p className="text-[11px] font-bold uppercase text-red-600 mb-1">High-Risk Factors</p>
+          <p className="text-[11px] font-bold uppercase text-alarm mb-1">High-Risk Factors</p>
           <CheckRow label="Prior preeclampsia" checked={priorPE} onChange={setPriorPE} />
           <CheckRow label="Chronic hypertension" checked={chronicHTN} onChange={setChronicHTN} />
           <CheckRow label="Pre-existing diabetes (T1/T2)" checked={diabetes} onChange={setDiabetes} />
@@ -119,19 +119,19 @@ export function PreeclampsiaRiskCalculator({ metadata }: ToolComponentProps) {
         </div>
 
         <div className="border-t pt-2">
-          <p className="text-[11px] font-bold uppercase text-amber-600 mb-1">Moderate-Risk Factors</p>
+          <p className="text-[11px] font-bold uppercase text-caution mb-1">Moderate-Risk Factors</p>
           <CheckRow label="Nulliparous (first pregnancy)" checked={nulliparous} onChange={setNulliparous} />
           {/* Age ≥35 and BMI ≥30 auto-scored from inputs above */}
           <p className="text-[10px] text-muted-foreground">Age ≥35 and BMI ≥30 scored from inputs above.</p>
         </div>
 
-        <Button onClick={calculate} className="w-full bg-red-600 hover:bg-red-700 text-white font-extrabold h-10">
+        <Button onClick={calculate} className="w-full font-bold h-10">
           Assess Risk
         </Button>
       </Card>
 
       {result && (
-        <Card className="p-4 border-2 border-red-500/40 bg-gradient-to-br from-card to-red-500/5 space-y-3">
+        <Card className="p-4 border-2 border-border bg-card space-y-3">
           <div className="text-center">
             <div className={`text-2xl font-black ${result.color}`}>{result.level} Risk</div>
           </div>

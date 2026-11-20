@@ -47,7 +47,7 @@ export function TabsList({
   return (
     <div
       role="tablist"
-      className={`inline-flex items-center justify-center rounded-xl bg-muted p-1 text-muted-foreground ${className}`}
+      className={`inline-flex items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground ${className}`}
     >
       {children}
     </div>

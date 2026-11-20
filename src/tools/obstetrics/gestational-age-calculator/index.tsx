@@ -73,7 +73,7 @@ export function GestationalAgeCalculator() {
   return (
     <div className="space-y-3 max-w-4xl mx-auto">
       {/* ULTRA-COMPACT MOBILE TOP BAR: ZERO WASTED VERTICAL SPACE */}
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-card p-2 rounded-xl border shadow-2xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-card p-2 rounded-lg border shadow-2xs">
         {/* Mode Selector Pill Tabs */}
         <div className="flex items-center gap-1 bg-muted/60 p-1 rounded-lg">
           <button
@@ -116,7 +116,7 @@ export function GestationalAgeCalculator() {
           <Button
             size="sm"
             onClick={handleNextPatient}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold h-8 px-3 text-xs shadow-xs"
+            className="font-semibold h-8 px-3 text-xs"
           >
             <RefreshCw className="w-3 h-3 mr-1" /> Next Patient
           </Button>
@@ -124,7 +124,7 @@ export function GestationalAgeCalculator() {
       </div>
 
       {/* COMPACT MAIN VIEWPORT: INPUTS & INSTANT BIG RESULT (ZERO SCROLLING) */}
-      <div className="grid md:grid-cols-12 gap-3 items-center bg-card p-4 rounded-2xl border shadow-sm">
+      <div className="grid md:grid-cols-12 gap-3 items-center bg-card p-4 rounded-lg border shadow-sm">
         {/* Left: Input Box (6 Cols) */}
         <div className="md:col-span-6 space-y-2 border-b md:border-b-0 md:border-r pb-3 md:pb-0 md:pr-4">
           {method === "lmp" && (
@@ -137,7 +137,7 @@ export function GestationalAgeCalculator() {
                 type="date"
                 value={lmpDate}
                 onChange={(e) => setLmpDate(e.target.value)}
-                className="h-10 text-base font-extrabold rounded-lg border-2 bg-background shadow-inner"
+                className="h-10 text-base font-extrabold rounded-lg border-2 bg-background"
               />
               <div className="flex items-center gap-1 pt-0.5">
                 <span className="text-[10px] font-bold uppercase text-muted-foreground mr-1">Nudge:</span>
@@ -159,7 +159,7 @@ export function GestationalAgeCalculator() {
                 type="date"
                 value={eddDate}
                 onChange={(e) => setEddDate(e.target.value)}
-                className="h-10 text-base font-extrabold rounded-lg border-2 bg-background shadow-inner"
+                className="h-10 text-base font-extrabold rounded-lg border-2 bg-background"
               />
               <div className="flex items-center gap-1 pt-0.5">
                 <span className="text-[10px] font-bold uppercase text-muted-foreground mr-1">Nudge:</span>
@@ -202,7 +202,7 @@ export function GestationalAgeCalculator() {
         {/* Right: Instant Big Typography Result (6 Cols) */}
         <div className="md:col-span-6 text-center md:pl-2">
           {result ? (
-            <div className="bg-gradient-to-br from-primary/15 via-primary/5 to-background p-4 rounded-xl border-2 border-primary/40 flex flex-col items-center justify-center">
+            <div className="bg-card p-4 rounded-lg border-2 border-foreground/20 flex flex-col items-center justify-center">
               <span className="text-[10px] font-black uppercase tracking-widest text-primary bg-primary/10 px-2.5 py-0.5 rounded-full mb-1">
                 {result.trimester}
               </span>
@@ -216,7 +216,7 @@ export function GestationalAgeCalculator() {
               </div>
             </div>
           ) : (
-            <div className="p-6 text-center text-xs text-muted-foreground font-semibold border-2 border-dashed rounded-xl">
+            <div className="p-6 text-center text-xs text-muted-foreground font-semibold border-2 border-dashed rounded-lg">
               Enter valid parameters to view instant GA.
             </div>
           )}

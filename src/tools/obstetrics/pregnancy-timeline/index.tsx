@@ -14,7 +14,7 @@ export function PregnancyTimeline() {
   return (
     <div className="space-y-3 max-w-4xl mx-auto">
       {/* COMPACT TOP BAR: WEEK SELECTOR */}
-      <div className="flex items-center justify-between gap-2 bg-card p-2 rounded-xl border shadow-2xs">
+      <div className="flex items-center justify-between gap-2 bg-card p-2 rounded-lg border shadow-2xs">
         <span className="font-extrabold text-xs text-foreground px-2 flex items-center gap-1.5">
           <Calendar className="w-4 h-4 text-primary" /> Gestational Milestone Protocol
         </span>
@@ -50,10 +50,10 @@ export function PregnancyTimeline() {
       </div>
 
       {/* COMPACT MAIN VIEWPORT (ZERO SCROLLING NEEDED FOR PRIMARY SUMMARY) */}
-      <Card className="border-2 border-primary/30 shadow-sm bg-gradient-to-br from-background via-background to-muted/10 overflow-hidden">
+      <Card className="border-2 border-primary/30 shadow-sm bg-card overflow-hidden">
         <div className="bg-primary/10 px-4 py-2.5 border-b flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-xl font-black text-primary font-heading">Week {currentMilestone.week}</span>
+            <span className="text-xl font-bold text-foreground font-heading">Week {currentMilestone.week}</span>
             <span className="bg-background text-foreground text-[10px] font-black uppercase px-2 py-0.5 rounded-full border">
               {currentMilestone.trimester}
             </span>
@@ -63,8 +63,8 @@ export function PregnancyTimeline() {
 
         <CardContent className="p-4 space-y-3">
           {/* Fetal Development */}
-          <div className="bg-muted/40 p-2.5 rounded-xl border text-xs text-foreground font-medium leading-relaxed">
-            <span className="font-bold text-emerald-600 dark:text-emerald-400 block mb-0.5 flex items-center gap-1">
+          <div className="bg-muted/40 p-2.5 rounded-lg border text-xs text-foreground font-medium leading-relaxed">
+            <span className="font-bold text-foreground mb-0.5 flex items-center gap-1">
               <Activity className="w-3.5 h-3.5" /> Fetal Development Summary:
             </span>
             {currentMilestone.fetalDevelopment}
@@ -72,8 +72,8 @@ export function PregnancyTimeline() {
 
           <div className="grid sm:grid-cols-2 gap-2 text-xs">
             {/* Objectives */}
-            <div className="bg-blue-500/5 p-2.5 rounded-xl border border-blue-500/20 space-y-1">
-              <span className="font-bold text-blue-600 dark:text-blue-400 flex items-center gap-1">
+            <div className="bg-card p-2.5 rounded-lg border border-border space-y-1">
+              <span className="font-bold text-foreground flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5" /> Key Clinical Objectives:
               </span>
               <ul className="space-y-1 pl-3 list-disc text-foreground">
@@ -84,8 +84,8 @@ export function PregnancyTimeline() {
             </div>
 
             {/* Recommended Tests */}
-            <div className="bg-purple-500/5 p-2.5 rounded-xl border border-purple-500/20 space-y-1">
-              <span className="font-bold text-purple-600 dark:text-purple-400 flex items-center gap-1">
+            <div className="bg-card p-2.5 rounded-lg border border-border space-y-1">
+              <span className="font-bold text-foreground flex items-center gap-1">
                 <Stethoscope className="w-3.5 h-3.5" /> Antenatal Screening & Scans:
               </span>
               <ul className="space-y-1 pl-3 list-disc text-foreground">
@@ -93,7 +93,7 @@ export function PregnancyTimeline() {
                   <li key={idx}>{item}</li>
                 ))}
                 {currentMilestone.ultrasound.map((item, idx) => (
-                  <li key={`us-${idx}`} className="text-emerald-600 dark:text-emerald-400 font-bold">{item}</li>
+                  <li key={`us-${idx}`} className="text-foreground font-bold">{item}</li>
                 ))}
               </ul>
             </div>

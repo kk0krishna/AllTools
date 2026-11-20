@@ -40,8 +40,8 @@ export const indiaMecWheelEntry: ToolEntry = {
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-          <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 space-y-2">
-            <strong className="text-emerald-700 dark:text-emerald-400 font-bold block">
+          <div className="p-4 rounded-lg border border-border bg-card space-y-2">
+            <strong className="text-foreground font-bold block">
               1. Centchroman / Ormeloxifene (Chhaya / Saheli)
             </strong>
             <p className="text-xs text-muted-foreground leading-relaxed">
@@ -49,8 +49,8 @@ export const indiaMecWheelEntry: ToolEntry = {
             </p>
           </div>
 
-          <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 space-y-2">
-            <strong className="text-emerald-700 dark:text-emerald-400 font-bold block">
+          <div className="p-4 rounded-lg border border-border bg-card space-y-2">
+            <strong className="text-foreground font-bold block">
               2. Antara Programme (DMPA Subcutaneous & Intramuscular)
             </strong>
             <p className="text-xs text-muted-foreground leading-relaxed">
@@ -58,8 +58,8 @@ export const indiaMecWheelEntry: ToolEntry = {
             </p>
           </div>
 
-          <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 space-y-2">
-            <strong className="text-emerald-700 dark:text-emerald-400 font-bold block">
+          <div className="p-4 rounded-lg border border-border bg-card space-y-2">
+            <strong className="text-foreground font-bold block">
               3. Copper IUCD Options (Cu-IUCD 380A & Cu-IUCD 375)
             </strong>
             <p className="text-xs text-muted-foreground leading-relaxed">
@@ -67,8 +67,8 @@ export const indiaMecWheelEntry: ToolEntry = {
             </p>
           </div>
 
-          <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 space-y-2">
-            <strong className="text-emerald-700 dark:text-emerald-400 font-bold block">
+          <div className="p-4 rounded-lg border border-border bg-card space-y-2">
+            <strong className="text-foreground font-bold block">
               4. Surgical Sterilization Classification (A, C, D, S)
             </strong>
             <p className="text-xs text-muted-foreground leading-relaxed">
@@ -81,7 +81,7 @@ export const indiaMecWheelEntry: ToolEntry = {
       <section className="space-y-4">
         <h3 className="text-xl font-semibold font-heading">Frequently Asked Questions (FAQs)</h3>
         <div className="space-y-3">
-          <details className="bg-card p-4 rounded-xl border border-border/60">
+          <details className="bg-card p-4 rounded-lg border border-border/60">
             <summary className="font-semibold cursor-pointer text-sm">
               How is Centchroman (Chhaya) initiated and dosed?
             </summary>
@@ -90,7 +90,7 @@ export const indiaMecWheelEntry: ToolEntry = {
             </p>
           </details>
 
-          <details className="bg-card p-4 rounded-xl border border-border/60">
+          <details className="bg-card p-4 rounded-lg border border-border/60">
             <summary className="font-semibold cursor-pointer text-sm">
               Can Centchroman cause a delay in menstrual periods?
             </summary>
@@ -99,7 +99,7 @@ export const indiaMecWheelEntry: ToolEntry = {
             </p>
           </details>
 
-          <details className="bg-card p-4 rounded-xl border border-border/60">
+          <details className="bg-card p-4 rounded-lg border border-border/60">
             <summary className="font-semibold cursor-pointer text-sm">
               When can a postpartum mother have a PPIUCD inserted?
             </summary>
@@ -108,7 +108,7 @@ export const indiaMecWheelEntry: ToolEntry = {
             </p>
           </details>
 
-          <details className="bg-card p-4 rounded-xl border border-border/60">
+          <details className="bg-card p-4 rounded-lg border border-border/60">
             <summary className="font-semibold cursor-pointer text-sm">
               Which contraceptive methods are best for anemic women in India?
             </summary>

@@ -30,21 +30,21 @@ export const pregnancyTimelineEntry: ToolEntry = {
       <h3 className="text-xl font-semibold font-heading mt-6">Frequently Asked Questions (FAQs)</h3>
       
       <div className="space-y-4">
-        <details className="bg-card p-4 rounded-xl border border-border/60">
+        <details className="bg-card p-4 rounded-lg border border-border/60">
           <summary className="font-semibold cursor-pointer">When is the optimal time for the routine anatomical survey?</summary>
           <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
             International consensus guidelines (ISUOG, ACOG, RCOG) recommend performing the detailed second-trimester anatomical survey between 18w0d and 22w0d gestation. During this window, amniotic fluid volume and fetal organ maturation allow optimal acoustic visualization of cardiac outflow tracts, central nervous system structures, and spinal integrity.
           </p>
         </details>
 
-        <details className="bg-card p-4 rounded-xl border border-border/60">
+        <details className="bg-card p-4 rounded-lg border border-border/60">
           <summary className="font-semibold cursor-pointer">Why is Tdap vaccination recommended in every pregnancy?</summary>
           <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
             The CDC and ACOG recommend administering the Tdap (Tetanus, Diphtheria, and Pertussis) vaccine between 27 and 36 weeks of gestation in every individual pregnancy, regardless of prior immunization history. This timing maximizes transplacental transfer of maternal pertussis antibodies to protect the newborn during the vulnerable first months of life before primary infant immunization begins.
           </p>
         </details>
 
-        <details className="bg-card p-4 rounded-xl border border-border/60">
+        <details className="bg-card p-4 rounded-lg border border-border/60">
           <summary className="font-semibold cursor-pointer">What is the recommended screening window for Gestational Diabetes?</summary>
           <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
             Universal screening for Gestational Diabetes Mellitus (GDM) is performed between 24w0d and 28w6d gestation using either the 75g 2-hour Oral Glucose Tolerance Test (OGTT) or the two-step 50g Glucose Challenge Test (GCT). Women with high-risk factors (prior GDM, obesity BMI &gt;= 30, strong family history) should be screened at their initial first-trimester prenatal visit.

@@ -29,15 +29,15 @@ export function EDDReverseCalculator() {
   return (
     <div className="space-y-3 max-w-4xl mx-auto">
       {/* COMPACT TOP ACTION BAR */}
-      <div className="flex items-center justify-between gap-2 bg-card p-2 rounded-xl border shadow-2xs">
-        <span className="font-extrabold text-xs text-foreground px-2">⚡ Reverse EDD & Conception Calculator</span>
-        <Button size="sm" onClick={handleNextPatient} className="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold h-8 px-3 text-xs shadow-xs ml-auto">
+      <div className="flex items-center justify-between gap-2 bg-card p-2 rounded-lg border shadow-2xs">
+        <span className="font-extrabold text-xs text-foreground px-2">Reverse EDD & Conception Calculator</span>
+        <Button size="sm" onClick={handleNextPatient} className="font-semibold h-8 px-3 text-xs ml-auto">
           <RefreshCw className="w-3 h-3 mr-1" /> Next Patient
         </Button>
       </div>
 
       {/* COMPACT MAIN VIEWPORT (ZERO SCROLLING) */}
-      <div className="grid md:grid-cols-12 gap-3 items-center bg-card p-4 rounded-2xl border shadow-sm">
+      <div className="grid md:grid-cols-12 gap-3 items-center bg-card p-4 rounded-lg border shadow-sm">
         {/* Left: Input Box (6 Cols) */}
         <div className="md:col-span-6 space-y-2 border-b md:border-b-0 md:border-r pb-3 md:pb-0 md:pr-4">
           <Label htmlFor="edd" className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
@@ -48,7 +48,7 @@ export function EDDReverseCalculator() {
             type="date"
             value={targetEDD}
             onChange={(e) => setTargetEDD(e.target.value)}
-            className="h-10 text-lg font-extrabold rounded-lg border-2 bg-background shadow-inner"
+            className="h-10 text-lg font-extrabold rounded-lg border-2 bg-background"
           />
           <div className="space-y-1 pt-1">
             <span className="text-[10px] font-bold uppercase text-muted-foreground block">Quick Target Delivery Presets:</span>
@@ -64,10 +64,10 @@ export function EDDReverseCalculator() {
         {/* Right: Instant Results (6 Cols) */}
         <div className="md:col-span-6 md:pl-2">
           {result ? (
-            <div className="bg-gradient-to-br from-purple-500/15 via-purple-500/5 to-background p-4 rounded-xl border-2 border-purple-500/40 space-y-2 text-left">
+            <div className="bg-card p-4 rounded-lg border-2 border-foreground/20 space-y-2 text-left">
               <div className="flex justify-between items-center border-b pb-1.5">
                 <span className="text-xs font-semibold text-muted-foreground">Est. Conception / IUI:</span>
-                <span className="text-base font-black text-purple-600 dark:text-purple-400">{ObstetricsDatingEngine.formatDate(result.conceptionDate, "MMM dd, yyyy")}</span>
+                <span className="text-base font-black text-foreground">{ObstetricsDatingEngine.formatDate(result.conceptionDate, "MMM dd, yyyy")}</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-xs font-semibold text-muted-foreground">LMP Equivalent:</span>
@@ -83,7 +83,7 @@ export function EDDReverseCalculator() {
               </div>
             </div>
           ) : (
-            <div className="p-6 text-center text-xs text-muted-foreground font-semibold border-2 border-dashed rounded-xl">
+            <div className="p-6 text-center text-xs text-muted-foreground font-semibold border-2 border-dashed rounded-lg">
               Select target EDD to view reverse calculations.
             </div>
           )}
