@@ -70,7 +70,7 @@ export function ClinicalNotesDrawer({
             <div className="space-y-4">
               <div className="p-4 bg-primary/10 border border-primary/20 rounded-lg space-y-2">
                 <div className="flex items-center justify-between">
-                  <Badge className="font-mono text-sm font-bold bg-primary text-white">
+                  <Badge className="font-mono text-sm font-bold bg-primary text-primary-foreground">
                     Footnote [{activeNote.code}]
                   </Badge>
                   {activeNote.title && (
