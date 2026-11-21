@@ -4,7 +4,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import ReactCrop, { type Crop, type PixelCrop } from 'react-image-crop';
 import 'react-image-crop/dist/ReactCrop.css'; // CRITICAL: Fixes missing crop handles and preview
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState } from "react";
 import { Requirement } from "../presets";
 import { ImageFile, ImageCropData } from "../engine";
 

@@ -4,7 +4,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Settings2, CheckCircle2, Share } from "lucide-react";
 import { PRESETS, Requirement } from "../presets";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 interface RequirementSelectorProps {
   presetId: string | null;

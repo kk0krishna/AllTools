@@ -14,8 +14,14 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  Compass, Search, BookOpen, Stethoscope, HelpCircle, FileText, CheckCircle2,
-  AlertTriangle, XCircle, ShieldAlert, LayoutGrid, X, Globe, Printer, Download
+  Compass,
+  Search,
+  BookOpen,
+  Stethoscope,
+  FileText,
+  LayoutGrid,
+  X,
+  Download,
 } from "lucide-react";
 
 export function WhoMecWheelTool() {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Activity, ZoomIn, ZoomOut } from "lucide-react";
 import { AudioAnalysisResult, ColorPalette, getPaletteColor } from "../analyzer";

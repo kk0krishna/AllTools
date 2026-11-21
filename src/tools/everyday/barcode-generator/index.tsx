@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useId, useTransition } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Barcode from "react-barcode";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -19,17 +19,12 @@ import {
   Asterisk,
   Sliders,
   Palette,
-  Eye,
-  EyeOff,
   AlertCircle,
   FileCode,
-  Image as ImageIcon,
   Scan,
-  RotateCcw,
   Smartphone,
-  ExternalLink,
   ChevronDown,
-  Info
+  Info,
 } from "lucide-react";
 
 type BarcodeFormat =

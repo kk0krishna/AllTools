@@ -14,8 +14,14 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  Compass, Search, BookOpen, Stethoscope, FileText, CheckCircle2,
-  AlertTriangle, XCircle, X, HeartHandshake, ShieldCheck, Printer, Download
+  Compass,
+  Search,
+  BookOpen,
+  Stethoscope,
+  FileText,
+  X,
+  HeartHandshake,
+  Download,
 } from "lucide-react";
 
 export function IndiaMecWheelTool() {

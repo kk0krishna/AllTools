@@ -6,8 +6,8 @@ import { getDb } from "@/lib/firebase";
 import { createLogger } from "@/lib/logger";
 
 const log = createLogger("mood-tracker");
-import { collection, addDoc, query, where, orderBy, getDocs, Timestamp } from "firebase/firestore";
-import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
+import { collection, addDoc, query, orderBy, getDocs, Timestamp } from "firebase/firestore";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

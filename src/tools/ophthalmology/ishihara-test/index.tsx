@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ToolComponentProps } from "@/tools/registry";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Activity, Eye, ArrowRight, Check, X } from "lucide-react";
+import { Eye, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

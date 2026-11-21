@@ -9,7 +9,6 @@ import {
   Square,
   SkipBack,
   SkipForward,
-  Activity,
   Asterisk,
 } from "lucide-react";
 

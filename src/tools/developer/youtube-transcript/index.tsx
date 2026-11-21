@@ -5,7 +5,7 @@ import { ToolComponentProps } from "@/tools/registry";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, Video, Loader2, AlertCircle } from "lucide-react";
+import { Video, Loader2, AlertCircle } from "lucide-react";
 import { TranscriptDocument, TranscriptTrackInfo } from "./lib/providers/types";
 import { formatters } from "./lib/formatters";
 import { TranscriptViewer } from "./components/TranscriptViewer";

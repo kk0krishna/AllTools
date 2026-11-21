@@ -3,9 +3,9 @@
 import React, { useState } from "react";
 import { MecDataset } from "./types";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./Tabs";
-import { CheckCircle2, AlertCircle, Clock, ShieldCheck, Pill, Syringe, HeartHandshake, Baby, BadgeCheck, Download, FileText } from "lucide-react";
+import { CheckCircle2, AlertCircle, Clock, ShieldCheck, Pill, HeartHandshake, Baby, BadgeCheck, Download } from "lucide-react";
 
 interface AdditionalInfoViewProps {
   dataset: MecDataset;

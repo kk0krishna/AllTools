@@ -1,7 +1,6 @@
 import React from "react";
 import { ToolEntry } from "@/tools/registry";
 import { EmotionCompassTool } from ".";
-import { Button } from "@/components/ui/button";
 
 export const emotionCompassEntry: ToolEntry = {
   metadata: {

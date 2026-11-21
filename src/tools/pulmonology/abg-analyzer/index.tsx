@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { ToolComponentProps } from "@/tools/registry";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -19,7 +19,6 @@ export function AbgAnalyzer({ metadata }: ToolComponentProps) {
   const vHco3 = parseFloat(hco3);
   const vNa = parseFloat(na);
   const vCl = parseFloat(cl);
-
 
   let result = null;
 

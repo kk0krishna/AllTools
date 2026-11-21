@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ToolComponentProps } from "@/tools/registry";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Activity, Baby, ArrowRight } from "lucide-react";
+import { Activity, Baby } from "lucide-react";
 
 const DILATION_OPTS = [
   { val: "0", label: "< 4 cm", score: 0 },

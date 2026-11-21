@@ -15,9 +15,9 @@ import { VoiceSelector } from "./components/VoiceSelector";
 import { VoiceAcoustics } from "./components/VoiceAcoustics";
 import { AudioVisualizer } from "./components/AudioVisualizer";
 import { AudioExportSection } from "./components/AudioExportSection";
-import { Card, CardContent } from "@/components/ui/card";
+
 import { Badge } from "@/components/ui/badge";
-import { Asterisk, ShieldCheck, Zap, Headphones, Volume2, Info } from "lucide-react";
+import { ShieldCheck, Zap, Headphones } from "lucide-react";
 
 // Browser voices are an external store: they arrive asynchronously via `voiceschanged`.
 const NO_VOICES: SpeechSynthesisVoice[] = [];

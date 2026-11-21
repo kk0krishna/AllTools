@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
-import { TranscriptDocument, TranscriptSegment } from "../lib/providers/types";
+import { TranscriptDocument } from "../lib/providers/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, Copy, Clock, AlignLeft, Check, ChevronLeft, ChevronRight } from "lucide-react";

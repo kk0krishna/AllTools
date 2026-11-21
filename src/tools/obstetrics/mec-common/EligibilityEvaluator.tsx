@@ -1,14 +1,20 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { MecDataset, MecSectorData, MecMethodDefinition } from "./types";
+import { MecDataset } from "./types";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  CheckCircle2, AlertTriangle, XCircle, Search, X, Filter, ShieldCheck, HeartHandshake, Stethoscope
+  CheckCircle2,
+  AlertTriangle,
+  XCircle,
+  Search,
+  X,
+  Filter,
+  Stethoscope,
 } from "lucide-react";
 
 interface EligibilityEvaluatorProps {

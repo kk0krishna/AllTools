@@ -1,4 +1,4 @@
-import { TranscriptProvider, TranscriptSegment, VideoMetadata, TranscriptTrackInfo, TranscriptTrack } from './types';
+import { TranscriptProvider, VideoMetadata, TranscriptTrackInfo, TranscriptTrack } from './types';
 
 /** One caption line as the transcript backend returns it (times in ms). */
 interface BackendTranscriptItem {

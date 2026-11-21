@@ -1,14 +1,11 @@
 import { ToolEntry } from "@/tools/registry";
 import { TextToSpeechStudio } from "./index";
-import { Card, CardContent } from "@/components/ui/card";
+
 import {
   BookOpen,
   ChevronDown,
   ShieldCheck,
-  Headphones,
   FileAudio,
-  Zap,
-  Mic,
   Sliders,
   Asterisk,
 } from "lucide-react";

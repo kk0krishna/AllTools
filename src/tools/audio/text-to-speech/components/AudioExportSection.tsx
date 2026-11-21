@@ -5,7 +5,7 @@ import { AudioExportItem } from "../types";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { formatBytes, formatDuration, synthesizeAcousticWav } from "../utils/wav-synthesizer";
+import { formatBytes, synthesizeAcousticWav } from "../utils/wav-synthesizer";
 import { isDisplayAudioCaptureSupported } from "../utils/audio-recorder";
 import {
   Download,
@@ -16,11 +16,9 @@ import {
   Trash2,
   Play,
   Pause,
-  AlertCircle,
   HelpCircle,
   CheckCircle2,
   Loader2,
-  ExternalLink,
 } from "lucide-react";
 
 interface AudioExportSectionProps {

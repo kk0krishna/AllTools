@@ -1,24 +1,24 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback, useSyncExternalStore } from "react";
-import { 
-  Download, 
-  Upload, 
-  Check, 
-  Copy, 
-  RefreshCw, 
-  Wifi, 
-  WifiOff, 
-  Volume2, 
-  VolumeX, 
-  Trash2, 
-  Archive, 
-  ShieldCheck, 
-  ArrowRight, 
-  Share2, 
-  X, 
-  Zap, 
-  ScanLine, 
+import {
+  Download,
+  Upload,
+  Check,
+  Copy,
+  RefreshCw,
+  Wifi,
+  WifiOff,
+  Volume2,
+  VolumeX,
+  Trash2,
+  Archive,
+  ShieldCheck,
+  ArrowRight,
+  Share2,
+  X,
+  Zap,
+  ScanLine,
   Layers,
   FileText,
   File as FileIcon,
@@ -28,7 +28,6 @@ import {
   ArrowRightLeft,
   Globe,
   Radio,
-  HardDrive
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import JSZip from "jszip";
@@ -37,25 +36,25 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 
-import { 
-  TransferItem, 
-  TransferProgress, 
-  RoleType, 
-  ConnectionStatus, 
+import {
+  TransferItem,
+  TransferProgress,
+  RoleType,
+  ConnectionStatus,
   ConnectedPeerInfo,
-  QueueItem
+  QueueItem,
 } from "./types";
 import { CHUNK_SIZE, BUFFER_THRESHOLD, HEARTBEAT_INTERVAL_MS, PEER_CONFIG } from "./constants";
-import { 
-  playChimeSound, 
-  triggerVibrate, 
-  parseQrSessionId, 
-  formatSpeed, 
-  formatDuration, 
-  downloadBlob, 
-  shareFileNative, 
+import {
+  playChimeSound,
+  triggerVibrate,
+  parseQrSessionId,
+  formatSpeed,
+  formatDuration,
+  downloadBlob,
+  shareFileNative,
   detectConnectionType,
-  detectDeviceName
+  detectDeviceName,
 } from "./utils";
 import { QrScannerModal } from "./components/QrScannerModal";
 import { ImageLightbox } from "./components/ImageLightbox";

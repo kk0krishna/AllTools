@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { MecDataset, MecMethodDefinition } from "./types";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { MecDataset } from "./types";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Pill, Syringe, Clock, Check, X, ShieldAlert, ChevronDown, ChevronUp } from "lucide-react";
+
+import { Clock, Check, X, ShieldAlert, ChevronDown, ChevronUp } from "lucide-react";
 
 interface ContraceptiveChoicesViewProps {
   dataset: MecDataset;
