@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react";
 import { ToolComponentProps } from "@/tools/registry";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Activity, Syringe, Calendar, CheckCircle2, Circle } from "lucide-react";
+import { Calendar, CheckCircle2, Circle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -138,14 +138,16 @@ export function ImmunizationSchedule({ metadata }: ToolComponentProps) {
                         const id = `${idx}-${vidx}`;
                         const isChecked = checkedVaccines[id] || false;
                         return (
-                          <div 
-                            key={vidx} 
+                          <button
+                            type="button"
+                            key={vidx}
+                            aria-pressed={isChecked}
                             onClick={() => toggleVaccine(id)}
-                            className={`flex items-center gap-3 p-3 rounded-lg border text-sm font-medium cursor-pointer transition-all hover:bg-muted/50 ${isChecked ? 'bg-primary/5 border-primary/30 text-primary' : 'bg-card'}`}
+                            className={`w-full text-left flex items-center gap-3 p-3 rounded-lg border text-sm font-medium cursor-pointer transition-all hover:bg-muted/50 ${isChecked ? 'bg-primary/5 border-primary/30 text-primary' : 'bg-card'}`}
                           >
-                            {isChecked ? <CheckCircle2 className="w-5 h-5 text-primary shrink-0" /> : <Circle className="w-5 h-5 text-muted-foreground shrink-0" />}
+                            {isChecked ? <CheckCircle2 className="w-5 h-5 text-primary shrink-0" aria-hidden="true" /> : <Circle className="w-5 h-5 text-muted-foreground shrink-0" aria-hidden="true" />}
                             <span className={isChecked ? 'line-through opacity-70' : ''}>{vax}</span>
-                          </div>
+                          </button>
                         );
                       })}
                     </div>
