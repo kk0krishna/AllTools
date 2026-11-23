@@ -35,6 +35,7 @@ import {
 import { PillarId, ShareConfig } from "./types";
 import { VennDiagram } from "./components/VennDiagram";
 import { ShareStudioPanel } from "./components/ShareStudioPanel";
+import { QuoteCalculator } from "./components/QuoteCalculator";
 
 const DEFAULT_PILLARS: PillarId[] = ["fast", "cheap", "quality"];
 
@@ -88,6 +89,7 @@ export function ProjectRealityMatrixTool() {
   const [budgetNotice, setBudgetNotice] = useState<string | null>(null);
   const [copiedScript, setCopiedScript] = useState(false);
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const matrixRef = useRef<HTMLDivElement | null>(null);
 
   // Keep URL query synchronized quietly as user explores
   useEffect(() => {
@@ -130,9 +132,18 @@ export function ProjectRealityMatrixTool() {
   };
 
   const handleCopyScript = async () => {
-    await navigator.clipboard.writeText(activeOutcome.clientScript);
-    setCopiedScript(true);
-    setTimeout(() => setCopiedScript(false), 2200);
+    try {
+      await navigator.clipboard.writeText(activeOutcome.clientScript);
+      setCopiedScript(true);
+      setTimeout(() => setCopiedScript(false), 2200);
+    } catch {
+      // clipboard blocked (insecure context / permissions): the script stays visible to copy by hand
+    }
+  };
+
+  const showOnMatrix = (pillars: PillarId[]) => {
+    handleSelectPreset(pillars);
+    matrixRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const updateShareConfig = (patch: Partial<ShareConfig>) => {
@@ -199,7 +210,7 @@ export function ProjectRealityMatrixTool() {
       </div>
 
       {/* Main 2-Column Interactive Workspace */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div ref={matrixRef} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start scroll-mt-24">
         {/* Left: Pillar Toggles + Interactive SVG Venn Diagram */}
         <div className="lg:col-span-7 space-y-4">
           {/* 4 Constraint Toggle Buttons */}
@@ -419,6 +430,9 @@ export function ProjectRealityMatrixTool() {
           </Card>
         </div>
       </div>
+
+      {/* Practical pricing: turns a real request into numbers and offers */}
+      <QuoteCalculator onShowOnMatrix={showOnMatrix} />
 
       {/* Shareable Card & Custom Link Studio */}
       <ShareStudioPanel

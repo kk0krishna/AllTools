@@ -38,6 +38,7 @@ export function TextToSpeechStudio() {
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const [activeSentenceIndex, setActiveSentenceIndex] = useState<number | null>(null);
+  const [speechError, setSpeechError] = useState("");
 
   // Preview voice state
   const [isPreviewing, setIsPreviewing] = useState<boolean>(false);
@@ -45,7 +46,12 @@ export function TextToSpeechStudio() {
 
   // Audio capture state
   const [isRecording, setIsRecording] = useState<boolean>(false);
+  // Read from callbacks queued by older renders (utterance onend → stopPlayback)
+  const isRecordingRef = useRef(false);
+  isRecordingRef.current = isRecording;
   const [exportedItems, setExportedItems] = useState<AudioExportItem[]>([]);
+  const exportedRef = useRef(exportedItems);
+  exportedRef.current = exportedItems;
   const recorderRef = useRef<TabAudioRecorder | null>(null);
 
   // Speech tracking refs
@@ -86,6 +92,10 @@ export function TextToSpeechStudio() {
       if (recorderRef.current) {
         recorderRef.current.cancel();
       }
+      // Stop queued sentence timers from speaking after the page is gone
+      isPlayingRef.current = false;
+      playTokenRef.current++;
+      exportedRef.current.forEach((item) => item.url && URL.revokeObjectURL(item.url));
     };
   }, [loadVoices]);
 
@@ -93,10 +103,18 @@ export function TextToSpeechStudio() {
   const sentences = splitIntoSentences(text);
   sentencesRef.current = sentences;
 
-  // Speak a single sentence
-  const speakSentence = (index: number) => {
+  // Latest settings for utterances queued from old closures (onend → next sentence)
+  const settingsRef = useRef({ selectedVoice, rate, pitch, volume });
+  settingsRef.current = { selectedVoice, rate, pitch, volume };
+  // Every (re)start bumps the token; events from cancelled chains are ignored
+  const playTokenRef = useRef(0);
+  // Chrome garbage-collects unreferenced utterances and then never fires onend
+  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+
+  const speakSentence = (index: number, token: number) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    if (index >= sentencesRef.current.length || !isPlayingRef.current) {
+    if (token !== playTokenRef.current || !isPlayingRef.current) return;
+    if (index >= sentencesRef.current.length) {
       stopPlayback();
       return;
     }
@@ -104,58 +122,58 @@ export function TextToSpeechStudio() {
     sentenceIndexRef.current = index;
     setActiveSentenceIndex(index);
 
-    const span = sentencesRef.current[index];
-    const utterance = new SpeechSynthesisUtterance(span.text);
-
-    if (selectedVoice) {
-      utterance.voice = selectedVoice.voice;
-      utterance.lang = selectedVoice.lang;
+    const { selectedVoice: v, rate: r, pitch: p, volume: vol } = settingsRef.current;
+    const utterance = new SpeechSynthesisUtterance(sentencesRef.current[index].text);
+    if (v) {
+      utterance.voice = v.voice;
+      utterance.lang = v.lang;
     }
-    utterance.rate = rate;
-    utterance.pitch = pitch;
-    utterance.volume = volume;
+    utterance.rate = r;
+    utterance.pitch = p;
+    utterance.volume = vol;
+    utteranceRef.current = utterance;
 
-    utterance.onend = () => {
-      if (!isPlayingRef.current) return;
-      const nextIdx = index + 1;
-      if (nextIdx < sentencesRef.current.length) {
-        // Small breathing gap between sentences
-        setTimeout(() => {
-          if (isPlayingRef.current) speakSentence(nextIdx);
-        }, 120);
-      } else {
-        stopPlayback();
-      }
+    const next = () => {
+      if (token !== playTokenRef.current || !isPlayingRef.current) return;
+      if (index + 1 < sentencesRef.current.length) setTimeout(() => speakSentence(index + 1, token), 120);
+      else stopPlayback();
     };
-
+    utterance.onend = next;
     utterance.onerror = (e) => {
-      console.warn("Speech synthesis utterance error:", e);
-      if (isPlayingRef.current) {
-        const nextIdx = index + 1;
-        if (nextIdx < sentencesRef.current.length) {
-          speakSentence(nextIdx);
-        } else {
-          stopPlayback();
-        }
+      // "interrupted"/"canceled" come from our own cancel(): not a failure
+      if (e.error === "interrupted" || e.error === "canceled") return;
+      console.warn("Speech synthesis error:", e.error);
+      if (e.error === "not-allowed") {
+        setSpeechError("The browser blocked speech. Click Play again to allow audio.");
+        stopPlayback();
+        return;
       }
+      next();
     };
 
+    window.speechSynthesis.resume(); // clears a stuck paused state left by a previous session
     window.speechSynthesis.speak(utterance);
   };
 
-  const startPlayback = (startIndex: number = 0) => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      alert("Speech Synthesis is not supported in this browser.");
-      return;
-    }
-    if (!text.trim()) return;
-
+  /** Cancel whatever is speaking and start a fresh chain at `index`. */
+  const restartAt = (index: number) => {
+    const token = ++playTokenRef.current;
     window.speechSynthesis.cancel();
     isPlayingRef.current = true;
     setIsPlaying(true);
     setIsPaused(false);
-    sentenceIndexRef.current = startIndex;
-    speakSentence(startIndex);
+    // Chrome can drop a speak() issued in the same tick as cancel()
+    setTimeout(() => speakSentence(index, token), 60);
+  };
+
+  const startPlayback = (startIndex: number = 0) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      setSpeechError("This browser has no speech engine. Try Chrome, Edge or Safari.");
+      return;
+    }
+    if (!text.trim()) return;
+    setSpeechError("");
+    restartAt(startIndex);
   };
 
   const pausePlayback = () => {
@@ -173,13 +191,14 @@ export function TextToSpeechStudio() {
   const stopPlayback = async () => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     isPlayingRef.current = false;
+    playTokenRef.current++;
     window.speechSynthesis.cancel();
     setIsPlaying(false);
     setIsPaused(false);
     setActiveSentenceIndex(null);
 
     // Stop recorder if active
-    if (recorderRef.current && isRecording) {
+    if (recorderRef.current && isRecordingRef.current) {
       try {
         const recorded = await recorderRef.current.stop();
         recorderRef.current = null;
@@ -207,23 +226,18 @@ export function TextToSpeechStudio() {
   // Skip sentence navigation
   const handlePrevSentence = () => {
     const current = sentenceIndexRef.current;
-    if (current > 0) {
-      window.speechSynthesis.cancel();
-      speakSentence(current - 1);
-    }
+    if (current > 0) restartAt(current - 1);
   };
 
   const handleNextSentence = () => {
     const current = sentenceIndexRef.current;
-    if (current < sentencesRef.current.length - 1) {
-      window.speechSynthesis.cancel();
-      speakSentence(current + 1);
-    }
+    if (current < sentencesRef.current.length - 1) restartAt(current + 1);
   };
 
   // Preview single voice
   const handlePreviewVoice = (v: VoiceOption) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    if (isPlayingRef.current) stopPlayback();
     window.speechSynthesis.cancel();
     setIsPreviewing(true);
     setPreviewVoiceURI(v.voice.voiceURI);
@@ -337,6 +351,15 @@ export function TextToSpeechStudio() {
         </div>
       </div>
 
+      {voices.length === 0 && (
+        <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+          <Info className="size-3.5" /> No browser voices detected yet. Playback uses the system default voice; the Neural Voice Generator below works regardless.
+        </p>
+      )}
+      {speechError && (
+        <p role="alert" className="text-sm text-destructive">{speechError}</p>
+      )}
+
       {/* Script Text Editor */}
       <ScriptEditor
         text={text}
@@ -344,10 +367,7 @@ export function TextToSpeechStudio() {
         isPlaying={isPlaying}
         activeSentenceIndex={activeSentenceIndex}
         sentences={sentences}
-        onSelectSentence={(idx) => {
-          window.speechSynthesis.cancel();
-          speakSentence(idx);
-        }}
+        onSelectSentence={(idx) => startPlayback(idx)}
         onApplyPreset={handleApplyPreset}
         rate={rate}
       />
@@ -375,10 +395,8 @@ export function TextToSpeechStudio() {
             selectedVoice={selectedVoice}
             onSelectVoice={(v) => {
               setSelectedVoice(v);
-              if (isPlaying) {
-                window.speechSynthesis.cancel();
-                speakSentence(sentenceIndexRef.current);
-              }
+              settingsRef.current = { ...settingsRef.current, selectedVoice: v };
+              if (isPlayingRef.current) restartAt(sentenceIndexRef.current);
             }}
             onPreviewVoice={handlePreviewVoice}
             isPreviewing={isPreviewing}

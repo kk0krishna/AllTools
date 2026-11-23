@@ -13,7 +13,21 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
-  turbopack: {},
+  // The neural TTS phonemizer (emscripten) has a Node-only branch that requires these;
+  // the browser bundle never runs it, so resolve them to an empty module.
+  turbopack: {
+    resolveAlias: {
+      fs: { browser: "./src/lib/empty-module.ts" },
+      path: { browser: "./src/lib/empty-module.ts" },
+      crypto: { browser: "./src/lib/empty-module.ts" },
+    },
+  },
+  webpack: (config, { isServer }) => {
+    if (!isServer) {
+      config.resolve.fallback = { ...config.resolve.fallback, fs: false, path: false, crypto: false };
+    }
+    return config;
+  },
 };
 
 export default withSerwist(nextConfig);

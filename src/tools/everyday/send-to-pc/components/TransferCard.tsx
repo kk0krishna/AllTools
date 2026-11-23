@@ -33,6 +33,8 @@ interface TransferCardProps {
   onShareNative?: (item: TransferItem) => void;
   onCopyContent: (item: TransferItem) => void;
   isCopied: boolean;
+  /** true when this device sent the item; shows a Sent / Received chip */
+  isOutgoing?: boolean;
 }
 
 export function TransferCard({
@@ -44,6 +46,7 @@ export function TransferCard({
   onShareNative,
   onCopyContent,
   isCopied,
+  isOutgoing,
 }: TransferCardProps) {
   const [downloadSuccess, setDownloadSuccess] = useState<boolean>(false);
 
@@ -66,7 +69,18 @@ export function TransferCard({
   };
 
   return (
-    <div className="group bg-card/50 hover:bg-card border border-border/60 hover:border-border rounded-2xl overflow-hidden shadow-xs hover:shadow-sm transition-all flex flex-col justify-between">
+    <div className="group relative bg-card/50 hover:bg-card border border-border/60 hover:border-border rounded-2xl overflow-hidden shadow-xs hover:shadow-sm transition-all flex flex-col justify-between">
+      {isOutgoing !== undefined && (
+        <span
+          className={`absolute top-2 right-2 z-10 rounded-full px-2 py-0.5 text-[10px] font-semibold border backdrop-blur-sm ${
+            isOutgoing
+              ? "bg-background/80 text-muted-foreground border-border/60"
+              : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+          }`}
+        >
+          {isOutgoing ? "Sent" : "Received"}
+        </span>
+      )}
       {/* Photo card */}
       {isImage ? (
         <div>

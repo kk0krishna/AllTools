@@ -12,12 +12,10 @@ interface DownloadMenuProps {
 export function DownloadMenu({ onDownload }: DownloadMenuProps) {
   return (
     <DropdownMenu>
-      {/* @ts-expect-error: asChild is a valid Radix property but missing in the local types */}
-      <DropdownMenuTrigger asChild>
-        <Button variant="default" className="min-w-[140px]">
-          <Download className="w-4 h-4 mr-2" />
-          Download
-        </Button>
+      {/* Base UI composes via `render`, not Radix's asChild (which nested two <button>s) */}
+      <DropdownMenuTrigger render={<Button variant="default" className="min-w-[140px]" />}>
+        <Download className="w-4 h-4 mr-2" />
+        Download
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
         <DropdownMenuItem onClick={() => onDownload("txt")} className="cursor-pointer">

@@ -19,6 +19,7 @@ import { qrCodeGeneratorEntry } from "./everyday/qr-code-generator/metadata";
 import { barcodeGeneratorEntry } from "./everyday/barcode-generator/metadata";
 import { imageConverterEntry } from "./everyday/image-converter/metadata";
 import { pdfCompressorEntry } from "./everyday/pdf-compressor/metadata";
+import { pdfToolkitEntry } from "./everyday/pdf-toolkit/metadata";
 import { tempoRoutineEntry } from "./everyday/tempo-routine/metadata";
 import { sendToPcEntry } from "./everyday/send-to-pc/metadata";
 import { audioSpectrumAnalyzerEntry } from "./audio/audio-spectrum-analyzer/metadata";
@@ -73,6 +74,7 @@ export const toolsRegistry: ToolEntry[] = [
   barcodeGeneratorEntry,
   imageConverterEntry,
   pdfCompressorEntry,
+  pdfToolkitEntry,
   tempoRoutineEntry,
   sendToPcEntry,
   audioSpectrumAnalyzerEntry,

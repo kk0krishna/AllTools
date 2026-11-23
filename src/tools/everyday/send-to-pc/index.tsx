@@ -20,15 +20,10 @@ import {
   Zap, 
   ScanLine, 
   Layers,
-  FileText,
-  File as FileIcon,
-  Lock,
-  Link2,
   Activity,
   ArrowRightLeft,
   Globe,
-  Radio,
-  HardDrive
+  Radio
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import JSZip from "jszip";
@@ -45,7 +40,7 @@ import {
   ConnectedPeerInfo,
   QueueItem
 } from "./types";
-import { CHUNK_SIZE, BUFFER_THRESHOLD, HEARTBEAT_INTERVAL_MS, PEER_CONFIG } from "./constants";
+import { CHUNK_SIZE, BUFFER_THRESHOLD, HEARTBEAT_INTERVAL_MS, PEER_CONFIG, CONNECT_TIMEOUT_MS, MAX_RECONNECTS, PIN_STORAGE_KEY } from "./constants";
 import { 
   playChimeSound, 
   triggerVibrate, 
@@ -137,6 +132,18 @@ export function SendToPcTool() {
 
   // Heartbeat keepalive timer
   const heartbeatTimerRef = useRef<NodeJS.Timeout | null>(null);
+  // Bumped on every peer (re)init so stale async inits and stale peer events are ignored
+  const initGenRef = useRef<number>(0);
+  const connectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const lastRecvUiUpdateRef = useRef<number>(0);
+  const sendingFileIdRef = useRef<string | null>(null);
+  const lastPeerSeenRef = useRef<number>(0);
+  // Sender auto-reconnect: where we were paired, whether the user chose to leave, retries used
+  const lastTargetRef = useRef<string | null>(null);
+  const userDisconnectRef = useRef<boolean>(false);
+  const reconnectAttemptsRef = useRef<number>(0);
+  const reconnectRef = useRef<(() => void) | null>(null);
+  const reconnectTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   // Hidden native file & camera inputs
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -269,6 +276,7 @@ export function SendToPcTool() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleIncomingData = useCallback((data: any) => {
     if (!data) return;
+    lastPeerSeenRef.current = Date.now(); // any traffic proves the link is alive
 
     // 1. Raw Binary Chunk (Direct ArrayBuffer transmission for maximum throughput)
     if (data instanceof ArrayBuffer || (data.byteLength !== undefined && !(data.type))) {
@@ -285,6 +293,8 @@ export function SendToPcTool() {
           const remainingBytes = Math.max(0, fileData.size - fileData.receivedBytes);
           const remainingSeconds = speedBytesPerSec > 0 ? remainingBytes / speedBytesPerSec : 0;
           const progress = Math.min(100, Math.round((fileData.receivedBytes / fileData.size) * 100));
+          if (now - lastRecvUiUpdateRef.current < 150 && progress < 100) return;
+          lastRecvUiUpdateRef.current = now;
 
           setActiveTransfer({
             fileId: activeFileId,
@@ -418,6 +428,9 @@ export function SendToPcTool() {
         const remainingBytes = Math.max(0, fileData.size - fileData.receivedBytes);
         const remainingSeconds = speedBytesPerSec > 0 ? remainingBytes / speedBytesPerSec : 0;
         const progress = Math.min(100, Math.round((fileData.receivedBytes / fileData.size) * 100));
+        // Re-rendering per 64 KB chunk stalls the main thread on fast links
+        if (now - lastRecvUiUpdateRef.current < 150 && progress < 100) return;
+        lastRecvUiUpdateRef.current = now;
 
         setActiveTransfer({
           fileId: data.fileId,
@@ -436,6 +449,13 @@ export function SendToPcTool() {
     // 8. File End Envelope
     if (data.type === "file-end") {
       const fileData = incomingFilesRef.current[data.fileId];
+      if (fileData && fileData.receivedBytes !== fileData.size) {
+        // Never hand the user a silently truncated file
+        delete incomingFilesRef.current[data.fileId];
+        setActiveTransfer(null);
+        setErrorMessage(`"${fileData.name}" arrived incomplete (${fileData.receivedBytes} of ${fileData.size} bytes). Ask the sender to resend it.`);
+        return;
+      }
       if (fileData) {
         const blob = new Blob(fileData.chunks, { type: fileData.mimeType });
         const url = URL.createObjectURL(blob);
@@ -475,6 +495,11 @@ export function SendToPcTool() {
       if (data.fileId && incomingFilesRef.current[data.fileId]) {
         delete incomingFilesRef.current[data.fileId];
       }
+      // The other side cancelled a file we are still sending
+      if (data.fileId && data.fileId === sendingFileIdRef.current) {
+        cancelTransferRef.current = true;
+        setErrorMessage("The receiver cancelled the transfer.");
+      }
       setActiveTransfer(null);
     }
   }, [playSound, copyToClipboard, updateConnectionNetworkStats]);
@@ -482,11 +507,52 @@ export function SendToPcTool() {
   // Setup connection handlers
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const setupConnection = useCallback((conn: any) => {
+    // A new sender (e.g. the phone reloaded) replaces the old link instead of fighting it
+    const previous = connectionRef.current;
+    if (previous && previous !== conn) {
+      // Anyone who guesses the PIN could otherwise evict a healthy pairing; only replace a dead link
+      const alive = previous.open && Date.now() - lastPeerSeenRef.current < HEARTBEAT_INTERVAL_MS * 2.5;
+      if (alive) {
+        try {
+          conn.on("open", () => conn.close());
+        } catch {
+          // ignore
+        }
+        return;
+      }
+      try {
+        previous.close();
+      } catch {
+        // already closed
+      }
+      incomingFilesRef.current = {}; // drop partial files from the dead link
+    }
     connectionRef.current = conn;
+    lastPeerSeenRef.current = Date.now();
+
+    const resetLink = () => {
+      // Ignore events from a connection that has already been replaced
+      if (connectionRef.current !== conn) return;
+      connectionRef.current = null;
+      cancelTransferRef.current = true;
+      sendQueueRef.current = [];
+      incomingFilesRef.current = {};
+      setQueueCount(0);
+      setActiveTransfer(null);
+      setConnectedPeerInfo(null);
+      setConnectionStatus("ready");
+      stopHeartbeat();
+    };
 
     conn.on("open", () => {
+      if (connectTimeoutRef.current) {
+        clearTimeout(connectTimeoutRef.current);
+        connectTimeoutRef.current = null;
+      }
       setConnectionStatus("connected");
       setErrorMessage("");
+      reconnectAttemptsRef.current = 0;
+      userDisconnectRef.current = false;
       conn.send({
         type: "handshake",
         device: detectDeviceName(),
@@ -503,125 +569,242 @@ export function SendToPcTool() {
       handleIncomingData(data);
     });
 
-    conn.on("close", () => {
-      setConnectionStatus("ready");
-      setConnectedPeerInfo(null);
-      connectionRef.current = null;
-      stopHeartbeat();
-    });
+    const onLinkLost = () => {
+      if (connectionRef.current !== conn) return;
+      resetLink();
+      // A phone locking its screen or switching Wi-Fi drops the link: senders retry on their own
+      if (roleRef.current === "sender" && lastTargetRef.current && !userDisconnectRef.current && reconnectAttemptsRef.current < MAX_RECONNECTS) {
+        reconnectAttemptsRef.current += 1;
+        setConnectionStatus("connecting");
+        setErrorMessage(`Connection dropped. Reconnecting (attempt ${reconnectAttemptsRef.current} of ${MAX_RECONNECTS})...`);
+        reconnectTimerRef.current = setTimeout(() => reconnectRef.current?.(), 1500 * reconnectAttemptsRef.current);
+        return;
+      }
+      setErrorMessage("The other device disconnected. Pair again to keep sharing.");
+    };
+
+    conn.on("close", onLinkLost);
 
     conn.on("error", (err: unknown) => {
       console.warn("DataConnection error:", err);
-      setConnectionStatus("ready");
-      stopHeartbeat();
+      onLinkLost();
     });
   }, [handleIncomingData, playSound, startHeartbeat, stopHeartbeat, updateConnectionNetworkStats]);
 
   // Initialize Receiver
-  const initReceiver = useCallback(async () => {
+  // Tear down the current peer and invalidate any in-flight init / pending timeout
+  const destroyPeer = useCallback(() => {
+    initGenRef.current += 1;
+    if (connectTimeoutRef.current) {
+      clearTimeout(connectTimeoutRef.current);
+      connectTimeoutRef.current = null;
+    }
+    if (peerInstanceRef.current) {
+      try {
+        peerInstanceRef.current.destroy();
+      } catch {
+        // already destroyed
+      }
+      peerInstanceRef.current = null;
+    }
+  }, []);
+
+  const initReceiver = useCallback(async (attempt: number = 0, forceNew: boolean = false) => {
+    destroyPeer();
+    const gen = initGenRef.current;
     setConnectionStatus("initializing");
     setErrorMessage("");
     try {
       const { Peer } = await import("peerjs");
-      const pin = Math.floor(100000 + Math.random() * 900000).toString();
-      const generatedId = `tvpc-${pin}`;
-      setPinCode(pin);
-      setReceiverPeerId(generatedId);
-
-      if (peerInstanceRef.current) {
-        try {
-          peerInstanceRef.current.destroy();
-        } catch {
-          // Safe ignore
-        }
+      if (gen !== initGenRef.current) return; // superseded while loading
+      // Reuse this tab's PIN after a reload so the paired sender can reconnect on its own
+      let saved: string | null = null;
+      try {
+        saved = forceNew ? null : sessionStorage.getItem(PIN_STORAGE_KEY);
+      } catch {
+        // storage blocked (private mode): fall back to a fresh PIN
       }
+      const reusing = Boolean(saved && /^\d{6}$/.test(saved) && attempt < 3);
+      const pin = reusing ? saved! : Math.floor(100000 + Math.random() * 900000).toString();
+      const generatedId = `tvpc-${pin}`;
 
       const peer = new Peer(generatedId, PEER_CONFIG);
+      peerInstanceRef.current = peer;
 
       peer.on("open", () => {
-        setConnectionStatus("ready");
+        if (gen !== initGenRef.current) return;
+        // Only publish the PIN once the signalling server has actually registered it
+        setPinCode(pin);
+        setReceiverPeerId(generatedId);
+        try {
+          sessionStorage.setItem(PIN_STORAGE_KEY, pin);
+        } catch {
+          // not persisted; harmless
+        }
+        setConnectionStatus((s) => (s === "connected" ? s : "ready"));
         setErrorMessage("");
       });
 
       peer.on("disconnected", () => {
         try {
-          if (!peer.destroyed) peer.reconnect();
+          if (gen === initGenRef.current && !peer.destroyed) peer.reconnect();
         } catch {
-          // Safe catch
+          // reconnect failure surfaces through the error handler
         }
       });
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       peer.on("connection", (conn: any) => {
+        if (gen !== initGenRef.current) return;
         setupConnection(conn);
       });
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       peer.on("error", (err: any) => {
+        if (gen !== initGenRef.current) return;
         console.warn("Peer receiver error:", err);
-        if (err.type === "unavailable-id") {
-          initReceiver();
-        } else {
-          setConnectionStatus("ready");
+        if (err?.type === "unavailable-id" && attempt < 5) {
+          // Right after a reload the server still holds our old ID for a few seconds: wait, then
+          // retry it; after 3 tries (or for a fresh PIN) it's a real collision, so roll a new one
+          if (reusing) setTimeout(() => initReceiver(attempt + 1), 2500);
+          else initReceiver(attempt + 1, true);
+          return;
+        }
+        if (["network", "server-error", "socket-error", "socket-closed", "unavailable-id", "browser-incompatible"].includes(err?.type)) {
+          setConnectionStatus("error");
+          setErrorMessage(
+            err?.type === "browser-incompatible"
+              ? "This browser does not support WebRTC. Try Chrome, Edge, Firefox or Safari."
+              : "Lost the pairing server. Check your internet connection and tap New PIN."
+          );
         }
       });
-
-      peerInstanceRef.current = peer;
     } catch (err) {
       console.error("Peer initialization failed:", err);
       setConnectionStatus("error");
-      setErrorMessage("Could not start wireless peer engine. Please refresh.");
+      setErrorMessage("Could not start the wireless engine. Check your connection and tap New PIN.");
     }
-  }, [setupConnection]);
+  }, [setupConnection, destroyPeer]);
 
   // Initialize Sender
   const initSender = useCallback(async (targetPeerId: string) => {
+    destroyPeer();
+    lastTargetRef.current = targetPeerId;
+    const gen = initGenRef.current;
+    setReceiverPeerId("");
+    setPinCode("");
     setConnectionStatus("connecting");
     setErrorMessage("");
     try {
       const { Peer } = await import("peerjs");
-
-      if (peerInstanceRef.current) {
-        try {
-          peerInstanceRef.current.destroy();
-        } catch {
-          // Safe ignore
-        }
-      }
+      if (gen !== initGenRef.current) return;
 
       const senderPeer = new Peer(PEER_CONFIG);
+      peerInstanceRef.current = senderPeer;
+
+      // Without this, an unreachable receiver (strict NAT, closed tab) spins forever
+      connectTimeoutRef.current = setTimeout(() => {
+        if (gen !== initGenRef.current) return;
+        destroyPeer();
+        setConnectionStatus("ready");
+        setErrorMessage("Connection timed out. Make sure the receiver page is open, then try again.");
+      }, CONNECT_TIMEOUT_MS);
 
       senderPeer.on("open", () => {
+        if (gen !== initGenRef.current) return;
         const conn = senderPeer.connect(targetPeerId, { reliable: true });
         setupConnection(conn);
       });
 
       senderPeer.on("disconnected", () => {
         try {
-          if (!senderPeer.destroyed) senderPeer.reconnect();
+          if (gen === initGenRef.current && !senderPeer.destroyed) senderPeer.reconnect();
         } catch {
-          // Safe catch
+          // reconnect failure surfaces through the error handler
         }
       });
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       senderPeer.on("error", (err: any) => {
+        if (gen !== initGenRef.current) return;
         console.warn("Peer sender error:", err);
-        setConnectionStatus("ready");
-        if (err.type === "peer-unavailable") {
-          setErrorMessage("Receiver with this PIN was not found. Please verify the PIN shown on the receiver screen.");
-        } else {
-          setErrorMessage("Could not connect to receiver. Verify PIN or QR code.");
+        if (connectionRef.current?.open) return; // non-fatal while linked
+        destroyPeer();
+        // Mid-reconnect the receiver may still be reloading: keep trying before giving up
+        if (reconnectAttemptsRef.current > 0 && reconnectAttemptsRef.current < MAX_RECONNECTS && !userDisconnectRef.current) {
+          reconnectAttemptsRef.current += 1;
+          setConnectionStatus("connecting");
+          setErrorMessage(`Receiver not reachable yet. Reconnecting (attempt ${reconnectAttemptsRef.current} of ${MAX_RECONNECTS})...`);
+          reconnectTimerRef.current = setTimeout(() => reconnectRef.current?.(), 2000 * reconnectAttemptsRef.current);
+          return;
         }
+        reconnectAttemptsRef.current = 0;
+        setConnectionStatus("ready");
+        setErrorMessage(
+          err?.type === "peer-unavailable"
+            ? "No receiver found for this PIN. Check the PIN on the receiver screen (it changes on reload)."
+            : "Could not reach the receiver. Check both devices are online and try again."
+        );
       });
-
-      peerInstanceRef.current = senderPeer;
     } catch (err) {
       console.error("Sender initialization failed:", err);
       setConnectionStatus("error");
       setErrorMessage("Could not start sender engine. Please check network connection.");
     }
-  }, [setupConnection]);
+  }, [setupConnection, destroyPeer]);
+
+  useEffect(() => {
+    reconnectRef.current = () => {
+      if (lastTargetRef.current && !userDisconnectRef.current) initSender(lastTargetRef.current);
+    };
+  }, [initSender]);
+
+  // Keep the screen awake while bytes are moving (phones drop WebRTC when they sleep)
+  // and warn before closing the tab mid-transfer.
+  const transferring = activeTransfer !== null || queueCount > 0;
+  useEffect(() => {
+    if (!transferring) return;
+    let lock: { release: () => Promise<void> } | null = null;
+    let cancelled = false;
+    const nav = navigator as Navigator & { wakeLock?: { request: (t: "screen") => Promise<{ release: () => Promise<void> }> } };
+    nav.wakeLock
+      ?.request("screen")
+      .then((l) => {
+        if (cancelled) l.release().catch(() => {}); // transfer already finished
+        else lock = l;
+      })
+      .catch(() => {});
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+      cancelled = true;
+      lock?.release().catch(() => {});
+    };
+  }, [transferring]);
+
+  const handleDisconnect = useCallback(() => {
+    userDisconnectRef.current = true; // no auto-reconnect after a deliberate disconnect
+    reconnectAttemptsRef.current = 0;
+    const conn = connectionRef.current;
+    connectionRef.current = null; // detach first so the close event is treated as ours
+    cancelTransferRef.current = true;
+    sendQueueRef.current = [];
+    incomingFilesRef.current = {};
+    setQueueCount(0);
+    setActiveTransfer(null);
+    setConnectedPeerInfo(null);
+    stopHeartbeat();
+    try {
+      conn?.close();
+    } catch {
+      // already closed
+    }
+    setConnectionStatus("ready");
+  }, [stopHeartbeat]);
 
   // QR scan handler
   const handleQrDetected = useCallback((rawQrData: string) => {
@@ -652,39 +835,42 @@ export function SendToPcTool() {
     }
 
     return () => {
+      // Leaving the page: no auto-reconnect may fire later and create an orphan peer
+      userDisconnectRef.current = true;
+      if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
       stopHeartbeat();
-      if (peerInstanceRef.current) {
-        try {
-          peerInstanceRef.current.destroy();
-        } catch {
-          // Safe ignore
-        }
-      }
+      destroyPeer();
     };
-  }, [initReceiver, initSender, stopHeartbeat]);
+  }, [initReceiver, initSender, stopHeartbeat, destroyPeer]);
 
   // =========================================================================
   // HIGH-SPEED RESILIENT FILE TRANSMISSION ENGINE (Event-Driven Backpressure)
   // =========================================================================
 
   // Helper: Wait for RTCDataChannel buffer to drain below threshold
-  const waitForBufferDrain = (dataChannel: RTCDataChannel): Promise<void> => {
-    return new Promise((resolve) => {
-      if (dataChannel.bufferedAmount <= BUFFER_THRESHOLD) {
-        resolve();
-        return;
-      }
+  // PeerJS keeps its own queue (conn.bufferSize) on top of the channel buffer; both must drain,
+  // otherwise a slow link queues the whole file in RAM.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const isCongested = (conn: any, dataChannel?: RTCDataChannel) =>
+    (conn.bufferSize ?? 0) > 0 || (dataChannel?.bufferedAmount ?? 0) > BUFFER_THRESHOLD;
 
-      dataChannel.bufferedAmountLowThreshold = BUFFER_THRESHOLD;
-      const onLow = () => {
-        dataChannel.removeEventListener("bufferedamountlow", onLow);
-        resolve();
-      };
-
-      dataChannel.addEventListener("bufferedamountlow", onLow);
-      // Failsafe timeout to prevent deadlocks
-      setTimeout(onLow, 120);
-    });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const waitForBufferDrain = async (conn: any, dataChannel?: RTCDataChannel): Promise<void> => {
+    while (conn.open && !cancelTransferRef.current && isCongested(conn, dataChannel)) {
+      await new Promise<void>((resolve) => {
+        if (!dataChannel) {
+          setTimeout(resolve, 20);
+          return;
+        }
+        dataChannel.bufferedAmountLowThreshold = BUFFER_THRESHOLD;
+        const done = () => {
+          dataChannel.removeEventListener("bufferedamountlow", done);
+          resolve();
+        };
+        dataChannel.addEventListener("bufferedamountlow", done);
+        setTimeout(done, 50); // re-check periodically; PeerJS queue has no drain event
+      });
+    }
   };
 
   // Transmit a single file with adaptive chunking and real-time telemetry
@@ -697,6 +883,7 @@ export function SendToPcTool() {
     const dataChannel: RTCDataChannel | undefined = conn.dataChannel;
 
     cancelTransferRef.current = false;
+    sendingFileIdRef.current = fileId;
 
     // Send header envelope
     conn.send({
@@ -726,28 +913,30 @@ export function SendToPcTool() {
     let lastProgressUpdate = 0;
 
     while (offset < file.size) {
-      if (cancelTransferRef.current || !conn.open) {
-        conn.send({ type: "file-cancel", fileId });
+      // Backpressure: wait for both PeerJS and the data channel to drain
+      await waitForBufferDrain(conn, dataChannel);
+
+      if (cancelTransferRef.current || !conn.open || connectionRef.current !== conn) {
+        try {
+          if (conn.open) conn.send({ type: "file-cancel", fileId });
+        } catch {
+          // link already gone
+        }
         setActiveTransfer(null);
         return false;
       }
 
-      // Backpressure: if socket buffer is filled, wait for it to drain
-      if (dataChannel && dataChannel.bufferedAmount > BUFFER_THRESHOLD) {
-        await waitForBufferDrain(dataChannel);
-      }
-
       const end = Math.min(offset + CHUNK_SIZE, file.size);
-      const slice = file.slice(offset, end);
-      const arrayBuffer = await slice.arrayBuffer();
+      const arrayBuffer = await file.slice(offset, end).arrayBuffer();
 
-      // Send chunk directly
-      conn.send({
-        type: "file-chunk",
-        fileId,
-        chunkIndex,
-        data: arrayBuffer,
-      });
+      try {
+        conn.send({ type: "file-chunk", fileId, chunkIndex, data: arrayBuffer });
+      } catch (err) {
+        console.warn("Chunk send failed:", err);
+        setActiveTransfer(null);
+        setErrorMessage(`Sending "${file.name}" failed: the connection dropped.`);
+        return false;
+      }
 
       offset = end;
       chunkIndex++;
@@ -856,6 +1045,17 @@ export function SendToPcTool() {
   }, [connectionStatus, processSendQueue]);
 
   const handleCancelActiveTransfer = () => {
+    if (activeTransfer?.direction === "receiving") {
+      // Tell the sender to stop instead of silently dropping the bytes
+      delete incomingFilesRef.current[activeTransfer.fileId];
+      try {
+        connectionRef.current?.send({ type: "file-cancel", fileId: activeTransfer.fileId });
+      } catch {
+        // link gone
+      }
+      setActiveTransfer(null);
+      return;
+    }
     cancelTransferRef.current = true;
     setActiveTransfer(null);
     sendQueueRef.current = [];
@@ -1099,10 +1299,18 @@ export function SendToPcTool() {
     setIsZipping(true);
     try {
       const zip = new JSZip();
+      const usedNames = new Set<string>();
       fileItems.forEach((item) => {
-        if (item.blob) {
-          zip.file(item.name || `file-${item.id}`, item.blob);
+        if (!item.blob) return;
+        // Same-named files (e.g. two "image.jpg" from a phone) would overwrite each other
+        const base = item.name || `file-${item.id}`;
+        let name = base;
+        for (let n = 2; usedNames.has(name.toLowerCase()); n++) {
+          const dot = base.lastIndexOf(".");
+          name = dot > 0 ? `${base.slice(0, dot)} (${n})${base.slice(dot)}` : `${base} (${n})`;
         }
+        usedNames.add(name.toLowerCase());
+        zip.file(name, item.blob);
       });
 
       const textItems = items.filter((item) => item.type === "text" && item.text);
@@ -1115,10 +1323,21 @@ export function SendToPcTool() {
 
       const content = await zip.generateAsync({ type: "blob" });
       const dateStr = new Date().toISOString().slice(0, 10);
-      saveAs(content, `SendToPC_${dateStr}.zip`);
+      saveAs(content, `OmniDrop_${dateStr}.zip`);
+    } catch (err) {
+      console.error("ZIP export failed:", err);
+      setErrorMessage("Could not build the ZIP (the files may be too large for this device). Download them one by one.");
     } finally {
       setIsZipping(false);
     }
+  };
+
+  const handleClearFeed = () => {
+    items.forEach((item) => {
+      if (item.url) URL.revokeObjectURL(item.url); // free the in-memory copies
+    });
+    setItems([]);
+    setRevealedPasswords({});
   };
 
   const openImageModal = (item: TransferItem) => {
@@ -1369,10 +1588,22 @@ export function SendToPcTool() {
               {/* Crisp High-Contrast QR Code Container */}
               <div className="flex flex-col items-center justify-center">
                 <div className="p-4 bg-white rounded-2xl shadow-md transition-all inline-block">
-                  {connectionStatus === "initializing" ? (
-                    <div className="w-52 h-52 flex flex-col items-center justify-center text-muted-foreground gap-2">
-                      <RefreshCw className="h-6 w-6 animate-spin text-primary" />
-                      <span className="text-xs">Generating Pairing QR...</span>
+                  {connectionStatus === "error" || !receiverPeerId ? (
+                    <div className="w-52 h-52 flex flex-col items-center justify-center text-muted-foreground gap-3">
+                      {connectionStatus === "error" ? (
+                        <>
+                          <WifiOff className="h-6 w-6 text-amber-500" />
+                          <span className="text-xs text-neutral-600">Pairing server unreachable</span>
+                          <Button size="sm" onClick={() => initReceiver()} className="rounded-xl text-xs h-8">
+                            <RefreshCw className="h-3.5 w-3.5 mr-1" /> Try again
+                          </Button>
+                        </>
+                      ) : (
+                        <>
+                          <RefreshCw className="h-6 w-6 animate-spin text-primary" />
+                          <span className="text-xs text-neutral-600">Generating Pairing QR...</span>
+                        </>
+                      )}
                     </div>
                   ) : (
                     <QRCodeSVG
@@ -1417,6 +1648,17 @@ export function SendToPcTool() {
                         <Share2 className="h-3.5 w-3.5 mr-1" /> Copy Link
                       </>
                     )}
+                  </Button>
+
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => initReceiver(0, true)}
+                    disabled={connectionStatus === "initializing"}
+                    className="rounded-xl text-xs h-8 font-medium text-muted-foreground"
+                    title="Generate a new PIN and QR code"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5 mr-1" /> New PIN
                   </Button>
                 </div>
               </div>
@@ -1507,10 +1749,7 @@ export function SendToPcTool() {
                     size="sm"
                     variant="ghost"
                     className="rounded-xl text-xs text-muted-foreground hover:text-destructive h-8 px-2.5"
-                    onClick={() => {
-                      connectionRef.current?.close();
-                      setConnectionStatus("ready");
-                    }}
+                    onClick={handleDisconnect}
                   >
                     <WifiOff className="h-3.5 w-3.5 mr-1" /> Disconnect
                   </Button>
@@ -1562,7 +1801,7 @@ export function SendToPcTool() {
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => setItems([])}
+                      onClick={handleClearFeed}
                       className="rounded-xl text-xs h-7.5 px-2.5 text-muted-foreground hover:text-destructive border-border/60"
                       title="Clear feed"
                     >
@@ -1587,6 +1826,7 @@ export function SendToPcTool() {
                     <TransferCard
                       key={item.id}
                       item={item}
+                      isOutgoing={item.sender === role}
                       isPasswordRevealed={Boolean(revealedPasswords[item.id])}
                       onToggleRevealPassword={toggleRevealPassword}
                       onOpenImageModal={openImageModal}
@@ -1725,10 +1965,7 @@ export function SendToPcTool() {
                   size="sm"
                   variant="ghost"
                   className="text-xs text-muted-foreground hover:text-destructive h-7 px-2.5 rounded-xl"
-                  onClick={() => {
-                    connectionRef.current?.close();
-                    setConnectionStatus("ready");
-                  }}
+                  onClick={handleDisconnect}
                 >
                   Disconnect
                 </Button>
@@ -1744,61 +1981,51 @@ export function SendToPcTool() {
                 onSendLink={sendLinkMessage}
               />
 
-              {/* Sent items feed */}
+              {/* Activity feed (both directions: the receiver can send back) */}
               {items.length > 0 && (
                 <div className="space-y-2 pt-1">
                   <div className="flex items-center justify-between">
                     <h4 className="font-semibold text-[11px] text-muted-foreground uppercase tracking-wider">
                       Recent Activity ({items.length})
                     </h4>
-                    {items.some((i) => i.type === "file") && (
+                    <div className="flex items-center gap-1.5">
+                      {items.some((i) => i.type === "file") && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={handleDownloadAllZip}
+                          disabled={isZipping}
+                          className="text-[11px] h-7 px-2 rounded-lg border-border/60"
+                        >
+                          <Archive className="h-3 w-3 mr-1" /> {isZipping ? "Packaging..." : "ZIP All"}
+                        </Button>
+                      )}
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={handleDownloadAllZip}
-                        className="text-[11px] h-6 px-2 rounded-lg border-border/60"
+                        onClick={handleClearFeed}
+                        className="h-7 px-2 rounded-lg text-muted-foreground hover:text-destructive border-border/60"
+                        title="Clear feed"
+                        aria-label="Clear feed"
                       >
-                        <Archive className="h-3 w-3 mr-1" /> ZIP All
+                        <Trash2 className="h-3 w-3" />
                       </Button>
-                    )}
+                    </div>
                   </div>
-                  <div className="space-y-1.5">
-                    {items.slice(0, 6).map((item) => (
-                      <div
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {items.map((item) => (
+                      <TransferCard
                         key={item.id}
-                        className="p-2.5 bg-muted/30 border border-border/40 rounded-xl flex items-center justify-between text-xs"
-                      >
-                        <div className="flex items-center gap-2 truncate">
-                          {item.type === "file" ? (
-                            <FileIcon className="h-3.5 w-3.5 text-primary shrink-0" />
-                          ) : item.type === "password" ? (
-                            <Lock className="h-3.5 w-3.5 text-amber-500 shrink-0" />
-                          ) : item.type === "link" ? (
-                            <Link2 className="h-3.5 w-3.5 text-primary shrink-0" />
-                          ) : (
-                            <FileText className="h-3.5 w-3.5 text-primary shrink-0" />
-                          )}
-                          <span className="truncate font-medium">
-                            {item.name || (item.type === "password" ? "••••••••••••" : item.text)}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-1 shrink-0 ml-2">
-                          {item.type === "file" && (
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => handleDownloadItem(item)}
-                              className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground"
-                              title="Download"
-                            >
-                              <Download className="h-3 w-3" />
-                            </Button>
-                          )}
-                          <Badge variant="outline" className="text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">
-                            Sent
-                          </Badge>
-                        </div>
-                      </div>
+                        item={item}
+                        isOutgoing={item.sender === role}
+                        isPasswordRevealed={Boolean(revealedPasswords[item.id])}
+                        onToggleRevealPassword={toggleRevealPassword}
+                        onOpenImageModal={openImageModal}
+                        onDownloadItem={handleDownloadItem}
+                        onShareNative={handleShareNative}
+                        onCopyContent={handleCopyContent}
+                        isCopied={copiedItemId === item.id}
+                      />
                     ))}
                   </div>
                 </div>
