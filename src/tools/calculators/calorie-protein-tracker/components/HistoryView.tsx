@@ -32,6 +32,7 @@ import type {
   MetabolicPlan,
   UserProfile,
 } from "../types";
+import { CloudSyncCard, type CloudSyncProps } from "./CloudSyncCard";
 
 interface HistoryViewProps {
   profile: UserProfile;
@@ -40,6 +41,7 @@ interface HistoryViewProps {
   logsMap: Record<string, DailyLog>;
   customFields: CustomFieldDef[];
   calibration: AdaptiveCalibration;
+  cloudSync: CloudSyncProps;
   onJumpToDate: (dateKey: string) => void;
   onDeleteDay: (dateKey: string) => void;
   onApplyCalorieTarget: (targetKcal: number) => void;
@@ -61,6 +63,7 @@ export function HistoryView({
   logsMap,
   customFields,
   calibration,
+  cloudSync,
   onJumpToDate,
   onDeleteDay,
   onApplyCalorieTarget,
@@ -202,6 +205,8 @@ export function HistoryView({
 
   return (
     <div className="space-y-5 min-w-0">
+      <CloudSyncCard mode="panel" {...cloudSync} onNotify={onNotify} />
+
       {/* Adaptive 2-3 Week Calibration Card */}
       <section className="rounded-[var(--radius)] border border-border bg-card p-4 sm:p-5 space-y-4 min-w-0">
         <div className="flex flex-wrap items-start justify-between gap-3">

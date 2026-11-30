@@ -8,8 +8,10 @@ import {
   computeMetabolicPlan,
   computeRollingWeightAverage,
   computeStreaksAndMotivation,
+  createInitialTrackerState,
   DEFAULT_CUSTOM_FIELDS,
   DEFAULT_PROFILE,
+  mergeTrackerStates,
   recommendPalFromRoutine,
   sanitizeTrackerState,
 } from "../src/tools/calculators/calorie-protein-tracker/engine.ts";
@@ -138,5 +140,46 @@ assert.equal(veganChicken.length, 0);
 const mot = computeStreaksAndMotivation(logsMap, "2026-11-14", notePlan, sumBase);
 assert.equal(mot.loggingStreak, 14);
 assert.equal(mot.weeklyLoggedDays, 7);
+
+// 10. Cloud merge preserves foods logged on different devices on the same day & recovers empty device
+const emptyLocal = createInitialTrackerState();
+const cloudState = {
+  ...emptyLocal,
+  onboardingCompleted: true,
+  logsByProfile: {
+    [DEFAULT_PROFILE.id]: {
+      "2026-11-20": {
+        date: "2026-11-20",
+        foods: [{ id: "f-cloud", name: "Oats", meal: "breakfast", calories: 300, protein: 12, createdAt: 10 }],
+        activities: [],
+        weightKg: 64.8,
+        customValues: {},
+      },
+    },
+  },
+};
+const recovered = mergeTrackerStates(emptyLocal, cloudState, 0, 1000);
+assert.equal(recovered.onboardingCompleted, true);
+assert.equal(recovered.logsByProfile[DEFAULT_PROFILE.id]["2026-11-20"].foods.length, 1);
+
+const phoneLocal = {
+  ...emptyLocal,
+  onboardingCompleted: true,
+  logsByProfile: {
+    [DEFAULT_PROFILE.id]: {
+      "2026-11-20": {
+        date: "2026-11-20",
+        foods: [{ id: "f-phone", name: "Whey", meal: "snack", calories: 120, protein: 24, createdAt: 20 }],
+        activities: [],
+        steps: 8500,
+        customValues: {},
+      },
+    },
+  },
+};
+const mergedBoth = mergeTrackerStates(phoneLocal, cloudState, 2000, 1000);
+assert.equal(mergedBoth.logsByProfile[DEFAULT_PROFILE.id]["2026-11-20"].foods.length, 2);
+assert.equal(mergedBoth.logsByProfile[DEFAULT_PROFILE.id]["2026-11-20"].steps, 8500);
+assert.equal(mergedBoth.logsByProfile[DEFAULT_PROFILE.id]["2026-11-20"].weightKg, 64.8);
 
 console.log("calorie-protein-tracker engine: all checks passed");

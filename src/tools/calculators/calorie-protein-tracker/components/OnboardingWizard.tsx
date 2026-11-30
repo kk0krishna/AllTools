@@ -32,6 +32,7 @@ import type {
   GoalMode,
   UserProfile,
 } from "../types";
+import { CloudSyncCard, type CloudSyncProps } from "./CloudSyncCard";
 
 interface OnboardingWizardProps {
   initialProfile: UserProfile;
@@ -39,10 +40,12 @@ interface OnboardingWizardProps {
   isStandalone: boolean;
   isIos: boolean;
   notificationPermission: NotificationPermission | "unsupported";
+  cloudSync: CloudSyncProps;
   onTriggerInstall: () => Promise<"accepted" | "dismissed" | "manual">;
   onRequestNotifications: () => Promise<NotificationPermission | "unsupported">;
   onComplete: (profilePatch: Partial<UserProfile>) => void;
   onSkipWithExample: () => void;
+  onNotify: (msg: string) => void;
 }
 
 const STEP_TITLES = [
@@ -58,10 +61,12 @@ export function OnboardingWizard({
   isStandalone,
   isIos,
   notificationPermission,
+  cloudSync,
   onTriggerInstall,
   onRequestNotifications,
   onComplete,
   onSkipWithExample,
+  onNotify,
 }: OnboardingWizardProps) {
   const [step, setStep] = useState(0);
   const [name, setName] = useState(
@@ -197,6 +202,14 @@ export function OnboardingWizard({
       </div>
 
       {/* Step Card */}
+      {step === 0 && (
+        <CloudSyncCard
+          mode="compact"
+          {...cloudSync}
+          onNotify={onNotify}
+        />
+      )}
+
       <div className="rounded-[var(--radius)] border border-border bg-card p-5 space-y-5">
         {step === 0 && (
           <>

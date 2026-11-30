@@ -1,6 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useAuth } from "@/components/providers/AuthProvider";
+import {
+  fetchCloudTrackerState,
+  saveCloudTrackerState,
+  subscribeCloudTrackerState,
+} from "@/services/calorie-sync.service";
 import {
   buildHistoryCsv,
   computeAdaptiveCalibration,
@@ -14,6 +20,7 @@ import {
   DEFAULT_QUICK_FOODS,
   DEFAULT_REMINDERS,
   getLocalDateKey,
+  mergeTrackerStates,
   sanitizeTrackerState,
   shiftDateKey,
 } from "./engine";
@@ -32,6 +39,7 @@ import type {
 } from "./types";
 
 const STORAGE_KEY = "clinikkit_calorie_protein_tracker_v1";
+const UPDATED_AT_KEY = "clinikkit_calorie_updated_at_v1";
 const NOTIFIED_KEY = "clinikkit_calorie_notified_slots_v1";
 const SERVER_SNAPSHOT: TrackerState = createInitialTrackerState();
 
@@ -42,6 +50,31 @@ const newId = (prefix = "id") =>
 
 const listeners = new Set<() => void>();
 let clientStateCache: TrackerState | null = null;
+let clientUpdatedAtCache = 0;
+
+function readUpdatedAt(): number {
+  if (clientUpdatedAtCache > 0) return clientUpdatedAtCache;
+  try {
+    const raw = window.localStorage.getItem(UPDATED_AT_KEY);
+    const num = Number(raw);
+    if (Number.isFinite(num) && num > 0) {
+      clientUpdatedAtCache = num;
+      return num;
+    }
+  } catch {
+    // ignore
+  }
+  return 0;
+}
+
+function writeUpdatedAt(ts: number) {
+  clientUpdatedAtCache = ts;
+  try {
+    window.localStorage.setItem(UPDATED_AT_KEY, String(ts));
+  } catch {
+    // ignore
+  }
+}
 
 function readClientState(): TrackerState {
   if (clientStateCache) return clientStateCache;
@@ -51,6 +84,7 @@ function readClientState(): TrackerState {
       const parsed = sanitizeTrackerState(JSON.parse(saved));
       if (parsed) {
         clientStateCache = parsed;
+        readUpdatedAt();
         return clientStateCache;
       }
     }
@@ -61,10 +95,16 @@ function readClientState(): TrackerState {
   return clientStateCache;
 }
 
-function updateTrackerStore(updater: (prev: TrackerState) => TrackerState) {
+function updateTrackerStore(
+  updater: (prev: TrackerState) => TrackerState,
+  options?: { updatedAt?: number; skipTimestamp?: boolean },
+) {
   const prev = readClientState();
   const next = updater(prev);
   clientStateCache = next;
+  if (!options?.skipTimestamp) {
+    writeUpdatedAt(options?.updatedAt ?? Date.now());
+  }
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   } catch {
@@ -78,6 +118,7 @@ function subscribeStore(listener: () => void) {
   const onStorage = (e: StorageEvent) => {
     if (e.key === STORAGE_KEY) {
       clientStateCache = null;
+      clientUpdatedAtCache = 0;
       listener();
     }
   };
@@ -184,7 +225,10 @@ async function deliverBrowserNotification(title: string, body: string, tag: stri
   }
 }
 
+export type CloudSyncStatus = "idle" | "syncing" | "synced" | "error";
+
 export function useCalorieTracker() {
+  const auth = useAuth();
   const isClient = useSyncExternalStore(subscribeNoop, getIsClient, getIsServer);
   const state = useSyncExternalStore(
     subscribeStore,
@@ -199,6 +243,14 @@ export function useCalorieTracker() {
   const [dueReminder, setDueReminder] = useState<ReminderSlot | null>(null);
   const notifiedSetRef = useRef<Set<string> | null>(null);
 
+  // Cloud sync state
+  const [syncStatus, setSyncStatus] = useState<CloudSyncStatus>("idle");
+  const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const lastCloudHandledAtRef = useRef<number>(0);
+  const debounceTimerRef = useRef<number | null>(null);
+  const initialHydratedUidRef = useRef<string | null>(null);
+
   const notificationPermission: NotificationPermission | "unsupported" = useMemo(() => {
     if (!isClient) return "default";
     if (!("Notification" in window)) return "unsupported";
@@ -208,6 +260,201 @@ export function useCalorieTracker() {
   const setSelectedDate = useCallback((dateKey: string) => {
     setPickedDate(dateKey);
   }, []);
+
+  const pushStateToCloud = useCallback(
+    async (uid: string, snapshot: TrackerState, ts: number) => {
+      setSyncStatus("syncing");
+      setSyncError(null);
+      lastCloudHandledAtRef.current = ts;
+      const res = await saveCloudTrackerState(uid, snapshot, ts);
+      if (!res.ok) {
+        setSyncStatus("error");
+        setSyncError(res.error.userMessage);
+        return false;
+      }
+      setSyncStatus("synced");
+      setLastSyncedAt(res.data);
+      return true;
+    },
+    [],
+  );
+
+  // Sync & subscribe when user signs in
+  useEffect(() => {
+    const uid = auth.user?.uid;
+    if (!isClient || !uid) {
+      initialHydratedUidRef.current = null;
+      return;
+    }
+
+    let active = true;
+
+    const bootstrapSync = async () => {
+      setSyncStatus("syncing");
+      setSyncError(null);
+      const remoteRes = await fetchCloudTrackerState(uid);
+      if (!active) return;
+
+      if (!remoteRes.ok) {
+        setSyncStatus("error");
+        setSyncError(remoteRes.error.userMessage);
+        return;
+      }
+
+      const localState = readClientState();
+      const localTs = readUpdatedAt();
+      const remoteSnap = remoteRes.data;
+
+      if (remoteSnap) {
+        const merged = mergeTrackerStates(
+          localState,
+          remoteSnap.state,
+          localTs,
+          remoteSnap.updatedAt,
+        );
+        const mergedTs = Math.max(localTs, remoteSnap.updatedAt, Date.now());
+        lastCloudHandledAtRef.current = mergedTs;
+        updateTrackerStore(() => merged, { updatedAt: mergedTs });
+
+        // Push merged result back if local held new data or different timestamp
+        const localHasData =
+          localState.onboardingCompleted ||
+          Object.values(localState.logsByProfile).some((m) => Object.keys(m).length > 0);
+        if (localHasData && localTs > remoteSnap.updatedAt) {
+          await pushStateToCloud(uid, merged, mergedTs);
+        } else {
+          setSyncStatus("synced");
+          setLastSyncedAt(remoteSnap.updatedAt);
+        }
+      } else {
+        // First time syncing this account: upload local progress if user has started
+        const localHasData =
+          localState.onboardingCompleted ||
+          Object.values(localState.logsByProfile).some((m) => Object.keys(m).length > 0);
+        if (localHasData) {
+          const ts = localTs || Date.now();
+          await pushStateToCloud(uid, localState, ts);
+        } else {
+          setSyncStatus("synced");
+          setLastSyncedAt(Date.now());
+        }
+      }
+
+      initialHydratedUidRef.current = uid;
+    };
+
+    void bootstrapSync();
+
+    const unsubscribe = subscribeCloudTrackerState(
+      uid,
+      (remoteSnap) => {
+        if (!active || !remoteSnap) return;
+        if (initialHydratedUidRef.current !== uid) return;
+        if (remoteSnap.updatedAt <= lastCloudHandledAtRef.current) return;
+
+        const localState = readClientState();
+        const localTs = readUpdatedAt();
+        if (remoteSnap.updatedAt <= localTs) return;
+
+        lastCloudHandledAtRef.current = remoteSnap.updatedAt;
+        const merged = mergeTrackerStates(
+          localState,
+          remoteSnap.state,
+          localTs,
+          remoteSnap.updatedAt,
+        );
+        updateTrackerStore(() => merged, { updatedAt: remoteSnap.updatedAt });
+        setSyncStatus("synced");
+        setLastSyncedAt(remoteSnap.updatedAt);
+      },
+      (msg) => {
+        if (!active) return;
+        setSyncStatus("error");
+        setSyncError(msg);
+      },
+    );
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [auth.user?.uid, isClient, pushStateToCloud]);
+
+  // Debounced background push whenever local state changes while signed in
+  const scheduleCloudPush = useCallback(
+    (nextState: TrackerState) => {
+      const uid = auth.user?.uid;
+      if (!uid) return;
+      if (debounceTimerRef.current) {
+        window.clearTimeout(debounceTimerRef.current);
+      }
+      debounceTimerRef.current = window.setTimeout(() => {
+        const ts = readUpdatedAt() || Date.now();
+        void pushStateToCloud(uid, nextState, ts);
+      }, 1200);
+    },
+    [auth.user?.uid, pushStateToCloud],
+  );
+
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) {
+        window.clearTimeout(debounceTimerRef.current);
+      }
+    };
+  }, []);
+
+  const mutateAndSync = useCallback(
+    (updater: (prev: TrackerState) => TrackerState) => {
+      updateTrackerStore(updater);
+      scheduleCloudPush(readClientState());
+    },
+    [scheduleCloudPush],
+  );
+
+  const syncNow = useCallback(async () => {
+    const uid = auth.user?.uid;
+    if (!uid) return false;
+    setSyncStatus("syncing");
+    setSyncError(null);
+    const remoteRes = await fetchCloudTrackerState(uid);
+    if (!remoteRes.ok) {
+      setSyncStatus("error");
+      setSyncError(remoteRes.error.userMessage);
+      return false;
+    }
+    const local = readClientState();
+    const localTs = readUpdatedAt() || Date.now();
+    const merged = remoteRes.data
+      ? mergeTrackerStates(local, remoteRes.data.state, localTs, remoteRes.data.updatedAt)
+      : local;
+    const ts = Date.now();
+    updateTrackerStore(() => merged, { updatedAt: ts });
+    return pushStateToCloud(uid, merged, ts);
+  }, [auth.user?.uid, pushStateToCloud]);
+
+  const restoreFromCloud = useCallback(async () => {
+    const uid = auth.user?.uid;
+    if (!uid) return { ok: false as const, message: "Sign in first to restore." };
+    setSyncStatus("syncing");
+    setSyncError(null);
+    const remoteRes = await fetchCloudTrackerState(uid);
+    if (!remoteRes.ok) {
+      setSyncStatus("error");
+      setSyncError(remoteRes.error.userMessage);
+      return { ok: false as const, message: remoteRes.error.userMessage };
+    }
+    if (!remoteRes.data) {
+      setSyncStatus("synced");
+      return { ok: false as const, message: "No cloud backup found for this account yet." };
+    }
+    const ts = remoteRes.data.updatedAt || Date.now();
+    lastCloudHandledAtRef.current = ts;
+    updateTrackerStore(() => remoteRes.data!.state, { updatedAt: ts });
+    setSyncStatus("synced");
+    setLastSyncedAt(ts);
+    return { ok: true as const, message: "Restored progress from your cloud account." };
+  }, [auth.user?.uid]);
 
   const activeProfile = useMemo(
     () => state.profiles.find((p) => p.id === state.activeProfileId) ?? state.profiles[0],
@@ -258,7 +505,7 @@ export function useCalorieTracker() {
 
   const reminders = state.reminders ?? DEFAULT_REMINDERS;
 
-  // Periodic reminder check (no synchronous setState inside effect body; fires in async timer/callback)
+  // Periodic reminder check
   useEffect(() => {
     if (!isClient || !reminders.enabled) return;
 
@@ -281,7 +528,6 @@ export function useCalorieTracker() {
         const [hh, mm] = slot.time.split(":").map(Number);
         const slotMins = (hh || 0) * 60 + (mm || 0);
         const diff = nowMins - slotMins;
-        // Trigger if within 0..45 minutes past scheduled time
         if (diff >= 0 && diff <= 45) {
           const key = `${dateKey}:${slot.id}`;
           if (notifiedSetRef.current?.has(key)) continue;
@@ -328,7 +574,7 @@ export function useCalorieTracker() {
       const result = await Notification.requestPermission();
       setPermissionOverride(result);
       if (result === "granted") {
-        updateTrackerStore((prev) => ({
+        mutateAndSync((prev) => ({
           ...prev,
           reminders: { ...(prev.reminders ?? DEFAULT_REMINDERS), enabled: true },
         }));
@@ -337,7 +583,7 @@ export function useCalorieTracker() {
     } catch {
       return "denied" as const;
     }
-  }, []);
+  }, [mutateAndSync]);
 
   const sendTestNotification = useCallback(async () => {
     return deliverBrowserNotification(
@@ -347,123 +593,150 @@ export function useCalorieTracker() {
     );
   }, [plan.targetCalories, plan.proteinGrams]);
 
-  const updateReminders = useCallback((patch: Partial<ReminderSettings>) => {
-    updateTrackerStore((prev) => ({
-      ...prev,
-      reminders: { ...(prev.reminders ?? DEFAULT_REMINDERS), ...patch },
-    }));
-  }, []);
-
-  const toggleReminderSlot = useCallback((slotId: ReminderSlotId) => {
-    updateTrackerStore((prev) => {
-      const current = prev.reminders ?? DEFAULT_REMINDERS;
-      return {
+  const updateReminders = useCallback(
+    (patch: Partial<ReminderSettings>) => {
+      mutateAndSync((prev) => ({
         ...prev,
-        reminders: {
-          ...current,
-          slots: current.slots.map((s) => (s.id === slotId ? { ...s, enabled: !s.enabled } : s)),
-        },
-      };
-    });
-  }, []);
+        reminders: { ...(prev.reminders ?? DEFAULT_REMINDERS), ...patch },
+      }));
+    },
+    [mutateAndSync],
+  );
 
-  const updateReminderSlotTime = useCallback((slotId: ReminderSlotId, time: string) => {
-    updateTrackerStore((prev) => {
-      const current = prev.reminders ?? DEFAULT_REMINDERS;
-      return {
-        ...prev,
-        reminders: {
-          ...current,
-          slots: current.slots.map((s) => (s.id === slotId ? { ...s, time } : s)),
-        },
-      };
-    });
-  }, []);
+  const toggleReminderSlot = useCallback(
+    (slotId: ReminderSlotId) => {
+      mutateAndSync((prev) => {
+        const current = prev.reminders ?? DEFAULT_REMINDERS;
+        return {
+          ...prev,
+          reminders: {
+            ...current,
+            slots: current.slots.map((s) => (s.id === slotId ? { ...s, enabled: !s.enabled } : s)),
+          },
+        };
+      });
+    },
+    [mutateAndSync],
+  );
+
+  const updateReminderSlotTime = useCallback(
+    (slotId: ReminderSlotId, time: string) => {
+      mutateAndSync((prev) => {
+        const current = prev.reminders ?? DEFAULT_REMINDERS;
+        return {
+          ...prev,
+          reminders: {
+            ...current,
+            slots: current.slots.map((s) => (s.id === slotId ? { ...s, time } : s)),
+          },
+        };
+      });
+    },
+    [mutateAndSync],
+  );
 
   const dismissInstallPrompt = useCallback(() => {
-    updateTrackerStore((prev) => ({ ...prev, installPromptDismissed: true }));
-  }, []);
+    mutateAndSync((prev) => ({ ...prev, installPromptDismissed: true }));
+  }, [mutateAndSync]);
 
-  const completeOnboarding = useCallback((patch?: Partial<UserProfile>) => {
-    updateTrackerStore((prev) => ({
-      ...prev,
-      onboardingCompleted: true,
-      profiles: patch
-        ? prev.profiles.map((p) => (p.id === prev.activeProfileId ? { ...p, ...patch } : p))
-        : prev.profiles,
-    }));
-  }, []);
+  const completeOnboarding = useCallback(
+    (patch?: Partial<UserProfile>) => {
+      mutateAndSync((prev) => ({
+        ...prev,
+        onboardingCompleted: true,
+        profiles: patch
+          ? prev.profiles.map((p) => (p.id === prev.activeProfileId ? { ...p, ...patch } : p))
+          : prev.profiles,
+      }));
+    },
+    [mutateAndSync],
+  );
 
   const reopenOnboarding = useCallback(() => {
-    updateTrackerStore((prev) => ({ ...prev, onboardingCompleted: false }));
-  }, []);
+    mutateAndSync((prev) => ({ ...prev, onboardingCompleted: false }));
+  }, [mutateAndSync]);
 
-  const updateActiveProfile = useCallback((patch: Partial<UserProfile>) => {
-    updateTrackerStore((prev) => ({
-      ...prev,
-      profiles: prev.profiles.map((p) => (p.id === prev.activeProfileId ? { ...p, ...patch } : p)),
-    }));
-  }, []);
-
-  const switchProfile = useCallback((profileId: string) => {
-    updateTrackerStore((prev) => {
-      if (!prev.profiles.some((p) => p.id === profileId)) return prev;
-      return { ...prev, activeProfileId: profileId };
-    });
-  }, []);
-
-  const createProfile = useCallback((name: string, patch?: Partial<UserProfile>) => {
-    const id = newId("prof");
-    const created: UserProfile = {
-      ...DEFAULT_PROFILE,
-      ...patch,
-      id,
-      name: name.trim() || "New Profile",
-    };
-    updateTrackerStore((prev) => ({
-      ...prev,
-      activeProfileId: id,
-      profiles: [...prev.profiles, created],
-      logsByProfile: { ...prev.logsByProfile, [id]: {} },
-    }));
-    return id;
-  }, []);
-
-  const deleteProfile = useCallback((profileId: string) => {
-    updateTrackerStore((prev) => {
-      if (prev.profiles.length <= 1) return prev;
-      const nextProfiles = prev.profiles.filter((p) => p.id !== profileId);
-      const nextLogs = { ...prev.logsByProfile };
-      delete nextLogs[profileId];
-      const nextActive =
-        prev.activeProfileId === profileId ? nextProfiles[0].id : prev.activeProfileId;
-      return {
+  const updateActiveProfile = useCallback(
+    (patch: Partial<UserProfile>) => {
+      mutateAndSync((prev) => ({
         ...prev,
-        activeProfileId: nextActive,
-        profiles: nextProfiles,
-        logsByProfile: nextLogs,
+        profiles: prev.profiles.map((p) => (p.id === prev.activeProfileId ? { ...p, ...patch } : p)),
+      }));
+    },
+    [mutateAndSync],
+  );
+
+  const switchProfile = useCallback(
+    (profileId: string) => {
+      mutateAndSync((prev) => {
+        if (!prev.profiles.some((p) => p.id === profileId)) return prev;
+        return { ...prev, activeProfileId: profileId };
+      });
+    },
+    [mutateAndSync],
+  );
+
+  const createProfile = useCallback(
+    (name: string, patch?: Partial<UserProfile>) => {
+      const id = newId("prof");
+      const created: UserProfile = {
+        ...DEFAULT_PROFILE,
+        ...patch,
+        id,
+        name: name.trim() || "New Profile",
       };
-    });
-  }, []);
-
-  const mutateLogForDate = useCallback((dateKey: string, updater: (current: DailyLog) => DailyLog) => {
-    updateTrackerStore((prev) => {
-      const pid = prev.activeProfileId;
-      const profileLogs = prev.logsByProfile[pid] ?? {};
-      const current = profileLogs[dateKey] ?? createEmptyDailyLog(dateKey);
-      const next = updater(current);
-      return {
+      mutateAndSync((prev) => ({
         ...prev,
-        logsByProfile: {
-          ...prev.logsByProfile,
-          [pid]: {
-            ...profileLogs,
-            [dateKey]: next,
+        activeProfileId: id,
+        profiles: [...prev.profiles, created],
+        logsByProfile: { ...prev.logsByProfile, [id]: {} },
+      }));
+      return id;
+    },
+    [mutateAndSync],
+  );
+
+  const deleteProfile = useCallback(
+    (profileId: string) => {
+      mutateAndSync((prev) => {
+        if (prev.profiles.length <= 1) return prev;
+        const nextProfiles = prev.profiles.filter((p) => p.id !== profileId);
+        const nextLogs = { ...prev.logsByProfile };
+        delete nextLogs[profileId];
+        const nextActive =
+          prev.activeProfileId === profileId ? nextProfiles[0].id : prev.activeProfileId;
+        return {
+          ...prev,
+          activeProfileId: nextActive,
+          profiles: nextProfiles,
+          logsByProfile: nextLogs,
+        };
+      });
+    },
+    [mutateAndSync],
+  );
+
+  const mutateLogForDate = useCallback(
+    (dateKey: string, updater: (current: DailyLog) => DailyLog) => {
+      mutateAndSync((prev) => {
+        const pid = prev.activeProfileId;
+        const profileLogs = prev.logsByProfile[pid] ?? {};
+        const current = profileLogs[dateKey] ?? createEmptyDailyLog(dateKey);
+        const next = updater(current);
+        return {
+          ...prev,
+          logsByProfile: {
+            ...prev.logsByProfile,
+            [pid]: {
+              ...profileLogs,
+              [dateKey]: next,
+            },
           },
-        },
-      };
-    });
-  }, []);
+        };
+      });
+    },
+    [mutateAndSync],
+  );
 
   const addFood = useCallback(
     (entry: Omit<FoodEntry, "id" | "createdAt">, dateKey = selectedDate) => {
@@ -582,38 +855,47 @@ export function useCalorieTracker() {
     [mutateLogForDate, selectedDate],
   );
 
-  const deleteDayLog = useCallback((dateKey: string) => {
-    updateTrackerStore((prev) => {
-      const pid = prev.activeProfileId;
-      const nextProfileLogs = { ...(prev.logsByProfile[pid] ?? {}) };
-      delete nextProfileLogs[dateKey];
-      return {
+  const deleteDayLog = useCallback(
+    (dateKey: string) => {
+      mutateAndSync((prev) => {
+        const pid = prev.activeProfileId;
+        const nextProfileLogs = { ...(prev.logsByProfile[pid] ?? {}) };
+        delete nextProfileLogs[dateKey];
+        return {
+          ...prev,
+          logsByProfile: {
+            ...prev.logsByProfile,
+            [pid]: nextProfileLogs,
+          },
+        };
+      });
+    },
+    [mutateAndSync],
+  );
+
+  const addQuickFood = useCallback(
+    (item: Omit<QuickFoodItem, "id">) => {
+      const created: QuickFoodItem = { ...item, id: newId("qf"), isDefault: false };
+      mutateAndSync((prev) => ({
         ...prev,
-        logsByProfile: {
-          ...prev.logsByProfile,
-          [pid]: nextProfileLogs,
-        },
-      };
-    });
-  }, []);
+        quickFoods: [created, ...prev.quickFoods],
+      }));
+    },
+    [mutateAndSync],
+  );
 
-  const addQuickFood = useCallback((item: Omit<QuickFoodItem, "id">) => {
-    const created: QuickFoodItem = { ...item, id: newId("qf"), isDefault: false };
-    updateTrackerStore((prev) => ({
-      ...prev,
-      quickFoods: [created, ...prev.quickFoods],
-    }));
-  }, []);
-
-  const removeQuickFood = useCallback((id: string) => {
-    updateTrackerStore((prev) => ({
-      ...prev,
-      quickFoods: prev.quickFoods.filter((q) => q.id !== id),
-    }));
-  }, []);
+  const removeQuickFood = useCallback(
+    (id: string) => {
+      mutateAndSync((prev) => ({
+        ...prev,
+        quickFoods: prev.quickFoods.filter((q) => q.id !== id),
+      }));
+    },
+    [mutateAndSync],
+  );
 
   const restoreDefaultQuickFoods = useCallback(() => {
-    updateTrackerStore((prev) => {
+    mutateAndSync((prev) => {
       const existingIds = new Set(prev.quickFoods.map((q) => q.id));
       const missing = DEFAULT_QUICK_FOODS.filter((q) => !existingIds.has(q.id));
       return {
@@ -621,22 +903,28 @@ export function useCalorieTracker() {
         quickFoods: [...prev.quickFoods, ...missing],
       };
     });
-  }, []);
+  }, [mutateAndSync]);
 
-  const addCustomField = useCallback((field: Omit<CustomFieldDef, "id">) => {
-    const created: CustomFieldDef = { ...field, id: newId("cf") };
-    updateTrackerStore((prev) => ({
-      ...prev,
-      customFields: [...prev.customFields, created],
-    }));
-  }, []);
+  const addCustomField = useCallback(
+    (field: Omit<CustomFieldDef, "id">) => {
+      const created: CustomFieldDef = { ...field, id: newId("cf") };
+      mutateAndSync((prev) => ({
+        ...prev,
+        customFields: [...prev.customFields, created],
+      }));
+    },
+    [mutateAndSync],
+  );
 
-  const removeCustomField = useCallback((fieldId: string) => {
-    updateTrackerStore((prev) => ({
-      ...prev,
-      customFields: prev.customFields.filter((f) => f.id !== fieldId),
-    }));
-  }, []);
+  const removeCustomField = useCallback(
+    (fieldId: string) => {
+      mutateAndSync((prev) => ({
+        ...prev,
+        customFields: prev.customFields.filter((f) => f.id !== fieldId),
+      }));
+    },
+    [mutateAndSync],
+  );
 
   const exportCsv = useCallback(() => {
     const csv = buildHistoryCsv(activeProfile, plan, activeLogsMap, state.customFields);
@@ -667,7 +955,7 @@ export function useCalorieTracker() {
           try {
             const parsed = sanitizeTrackerState(JSON.parse(String(e.target?.result)));
             if (!parsed) throw new Error("Invalid backup format");
-            updateTrackerStore(() => parsed);
+            mutateAndSync(() => parsed);
             const count = Object.keys(parsed.logsByProfile[parsed.activeProfileId] ?? {}).length;
             resolve(count);
           } catch {
@@ -677,7 +965,7 @@ export function useCalorieTracker() {
         reader.onerror = () => reject(new Error("Could not read the selected file."));
         reader.readAsText(file);
       }),
-    [],
+    [mutateAndSync],
   );
 
   const seedSampleHistory = useCallback(() => {
@@ -686,7 +974,7 @@ export function useCalorieTracker() {
     const isBulking = plan.effectiveDelta > 100;
     const weeklyTrend = isCutting ? -0.38 : isBulking ? 0.28 : 0.0;
 
-    updateTrackerStore((prev) => {
+    mutateAndSync((prev) => {
       const pid = prev.activeProfileId;
       const nextLogs: Record<string, DailyLog> = { ...(prev.logsByProfile[pid] ?? {}) };
       for (let i = 13; i >= 0; i -= 1) {
@@ -764,17 +1052,17 @@ export function useCalorieTracker() {
         },
       };
     });
-  }, [activeProfile.weightKg, activeProfile.baselineSteps, plan.effectiveDelta, plan.proteinGrams, plan.targetCalories, todayKey]);
+  }, [activeProfile.weightKg, activeProfile.baselineSteps, mutateAndSync, plan.effectiveDelta, plan.proteinGrams, plan.targetCalories, todayKey]);
 
   const clearActiveProfileHistory = useCallback(() => {
-    updateTrackerStore((prev) => ({
+    mutateAndSync((prev) => ({
       ...prev,
       logsByProfile: {
         ...prev.logsByProfile,
         [prev.activeProfileId]: {},
       },
     }));
-  }, []);
+  }, [mutateAndSync]);
 
   return {
     state,
@@ -826,5 +1114,18 @@ export function useCalorieTracker() {
     importBackupJson,
     seedSampleHistory,
     clearActiveProfileHistory,
+    cloudSync: {
+      isAvailable: auth.isAvailable,
+      user: auth.user,
+      authLoading: auth.loading,
+      authError: auth.authError,
+      syncStatus,
+      lastSyncedAt,
+      syncError,
+      signInWithGoogle: auth.signInWithGoogle,
+      signOut: auth.signOut,
+      syncNow,
+      restoreFromCloud,
+    },
   };
 }

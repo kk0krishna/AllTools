@@ -1032,6 +1032,91 @@ export function sanitizeTrackerState(raw: unknown): TrackerState | null {
   };
 }
 
+function unionById<T extends { id: string }>(primary: T[], secondary: T[]): T[] {
+  const seen = new Map<string, T>();
+  for (const item of secondary) seen.set(item.id, item);
+  for (const item of primary) seen.set(item.id, item);
+  return Array.from(seen.values());
+}
+
+/**
+ * Conflict-free merge between local browser state and Firestore cloud state.
+ * Preserves meals & workouts logged on different devices on the same day.
+ */
+export function mergeTrackerStates(
+  local: TrackerState,
+  remote: TrackerState,
+  localUpdatedAt: number,
+  remoteUpdatedAt: number,
+): TrackerState {
+  const localHasData =
+    local.onboardingCompleted ||
+    Object.values(local.logsByProfile).some((m) => Object.keys(m).length > 0);
+  const remoteHasData =
+    remote.onboardingCompleted ||
+    Object.values(remote.logsByProfile).some((m) => Object.keys(m).length > 0);
+
+  if (!localHasData && remoteHasData) return remote;
+  if (localHasData && !remoteHasData) return local;
+
+  const remoteNewer = remoteUpdatedAt >= localUpdatedAt;
+  const primary = remoteNewer ? remote : local;
+  const secondary = remoteNewer ? local : remote;
+
+  const profiles = unionById(primary.profiles, secondary.profiles);
+  const activeProfileId = profiles.some((p) => p.id === primary.activeProfileId)
+    ? primary.activeProfileId
+    : profiles[0].id;
+
+  const allProfileIds = new Set([
+    ...Object.keys(local.logsByProfile),
+    ...Object.keys(remote.logsByProfile),
+  ]);
+
+  const logsByProfile: Record<string, Record<string, DailyLog>> = {};
+  for (const pid of allProfileIds) {
+    const pMap = primary.logsByProfile[pid] ?? {};
+    const sMap = secondary.logsByProfile[pid] ?? {};
+    const allDates = new Set([...Object.keys(pMap), ...Object.keys(sMap)]);
+    logsByProfile[pid] = {};
+
+    for (const dateKey of allDates) {
+      const pDay = pMap[dateKey];
+      const sDay = sMap[dateKey];
+      if (!pDay && sDay) {
+        logsByProfile[pid][dateKey] = sDay;
+      } else if (pDay && !sDay) {
+        logsByProfile[pid][dateKey] = pDay;
+      } else if (pDay && sDay) {
+        logsByProfile[pid][dateKey] = {
+          date: dateKey,
+          foods: unionById(pDay.foods, sDay.foods).sort((a, b) => a.createdAt - b.createdAt),
+          activities: unionById(pDay.activities, sDay.activities).sort(
+            (a, b) => a.createdAt - b.createdAt,
+          ),
+          steps: pDay.steps ?? sDay.steps,
+          weightKg: pDay.weightKg ?? sDay.weightKg,
+          adherenceTag: pDay.adherenceTag ?? sDay.adherenceTag,
+          notes: pDay.notes || sDay.notes,
+          customValues: { ...sDay.customValues, ...pDay.customValues },
+        };
+      }
+    }
+  }
+
+  return {
+    version: 1,
+    onboardingCompleted: local.onboardingCompleted || remote.onboardingCompleted,
+    activeProfileId,
+    profiles,
+    logsByProfile,
+    quickFoods: unionById(primary.quickFoods, secondary.quickFoods),
+    customFields: unionById(primary.customFields, secondary.customFields),
+    reminders: primary.reminders,
+    installPromptDismissed: Boolean(local.installPromptDismissed || remote.installPromptDismissed),
+  };
+}
+
 export function buildHistoryCsv(
   profile: UserProfile,
   plan: MetabolicPlan,

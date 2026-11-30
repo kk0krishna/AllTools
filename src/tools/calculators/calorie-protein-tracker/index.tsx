@@ -5,6 +5,8 @@ import {
   Bell,
   BookOpen,
   CalendarCheck2,
+  Cloud,
+  CloudOff,
   Download,
   History,
   SlidersHorizontal,
@@ -17,6 +19,7 @@ import { TodayTracker } from "./components/TodayTracker";
 import { ProfilePlanner } from "./components/ProfilePlanner";
 import { HistoryView } from "./components/HistoryView";
 import { EnergyGuidePanel } from "./components/EnergyGuidePanel";
+import type { CloudSyncProps } from "./components/CloudSyncCard";
 
 type TabId = "today" | "history" | "planner" | "guide";
 
@@ -31,6 +34,20 @@ export function CalorieProteinTracker() {
     const id = setTimeout(() => setToast(""), 3500);
     return () => clearTimeout(id);
   }, [toast]);
+
+  const cloudSyncProps: CloudSyncProps = {
+    isAvailable: t.cloudSync.isAvailable,
+    user: t.cloudSync.user,
+    authLoading: t.cloudSync.authLoading,
+    authError: t.cloudSync.authError,
+    syncStatus: t.cloudSync.syncStatus,
+    lastSyncedAt: t.cloudSync.lastSyncedAt,
+    syncError: t.cloudSync.syncError,
+    onSignIn: t.cloudSync.signInWithGoogle,
+    onSignOut: t.cloudSync.signOut,
+    onSyncNow: t.cloudSync.syncNow,
+    onRestoreFromCloud: t.cloudSync.restoreFromCloud,
+  };
 
   if (!t.isClient) {
     return (
@@ -52,6 +69,7 @@ export function CalorieProteinTracker() {
           isStandalone={pwa.isStandalone}
           isIos={pwa.isIos}
           notificationPermission={t.notificationPermission}
+          cloudSync={cloudSyncProps}
           onTriggerInstall={pwa.triggerInstall}
           onRequestNotifications={t.requestNotificationPermission}
           onComplete={(patch) => {
@@ -63,6 +81,7 @@ export function CalorieProteinTracker() {
             t.completeOnboarding();
             setActiveTab("today");
           }}
+          onNotify={setToast}
         />
       </div>
     );
@@ -71,7 +90,7 @@ export function CalorieProteinTracker() {
   const tabs: { id: TabId; label: string; shortLabel: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: "today", label: "Today", shortLabel: "Today", icon: CalendarCheck2 },
     { id: "history", label: "History & Trends", shortLabel: "Trends", icon: History },
-    { id: "planner", label: "Plan & Reminders", shortLabel: "Plan", icon: SlidersHorizontal },
+    { id: "planner", label: "Plan & Sync", shortLabel: "Plan", icon: SlidersHorizontal },
     { id: "guide", label: "Energy Math", shortLabel: "Math", icon: BookOpen },
   ];
 
@@ -100,6 +119,39 @@ export function CalorieProteinTracker() {
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
+          {t.cloudSync.isAvailable && (
+            <button
+              type="button"
+              onClick={() => {
+                if (!t.cloudSync.user) {
+                  void t.cloudSync.signInWithGoogle();
+                } else {
+                  setActiveTab("planner");
+                }
+              }}
+              className="inline-flex h-9 items-center gap-1 rounded-[var(--radius)] border border-border bg-card px-2.5 text-xs font-medium hover:border-foreground/50 transition-colors"
+              title={
+                t.cloudSync.user
+                  ? `Synced (${t.cloudSync.user.email || t.cloudSync.user.displayName})`
+                  : "Sign in to sync & recover progress"
+              }
+            >
+              {t.cloudSync.user ? (
+                <>
+                  <Cloud className="h-3.5 w-3.5 text-emerald-600" />
+                  <span className="hidden sm:inline">
+                    {t.cloudSync.syncStatus === "syncing" ? "Syncing" : "Synced"}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <CloudOff className="h-3.5 w-3.5 text-muted-foreground" />
+                  <span>Sync</span>
+                </>
+              )}
+            </button>
+          )}
+
           {!pwa.isStandalone && (
             <button
               type="button"
@@ -118,7 +170,7 @@ export function CalorieProteinTracker() {
               title="Install Calorie & Protein Tracker as an app"
             >
               <Download className="h-3.5 w-3.5 text-signal" />
-              <span className="hidden xs:inline sm:inline">Install</span>
+              <span className="hidden sm:inline">Install</span>
             </button>
           )}
           <button
@@ -244,6 +296,7 @@ export function CalorieProteinTracker() {
           logsMap={t.activeLogsMap}
           customFields={t.state.customFields}
           calibration={t.calibration}
+          cloudSync={cloudSyncProps}
           onJumpToDate={(dateKey) => {
             t.setSelectedDate(dateKey);
             setActiveTab("today");
@@ -278,6 +331,7 @@ export function CalorieProteinTracker() {
           isIos={pwa.isIos}
           reminders={t.reminders}
           notificationPermission={t.notificationPermission}
+          cloudSync={cloudSyncProps}
           onTriggerInstall={pwa.triggerInstall}
           onRequestNotifications={t.requestNotificationPermission}
           onSendTestNotification={t.sendTestNotification}

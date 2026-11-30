@@ -31,6 +31,7 @@ import type {
   UserProfile,
 } from "../types";
 import { InstallAndRemindersCard } from "./InstallAndRemindersCard";
+import { CloudSyncCard, type CloudSyncProps } from "./CloudSyncCard";
 
 interface ProfilePlannerProps {
   profiles: UserProfile[];
@@ -41,6 +42,7 @@ interface ProfilePlannerProps {
   isIos: boolean;
   reminders: ReminderSettings;
   notificationPermission: NotificationPermission | "unsupported";
+  cloudSync: CloudSyncProps;
   onTriggerInstall: () => Promise<"accepted" | "dismissed" | "manual">;
   onRequestNotifications: () => Promise<NotificationPermission | "unsupported">;
   onSendTestNotification: () => Promise<boolean>;
@@ -65,6 +67,7 @@ export function ProfilePlanner({
   isIos,
   reminders,
   notificationPermission,
+  cloudSync,
   onTriggerInstall,
   onRequestNotifications,
   onSendTestNotification,
@@ -1075,6 +1078,8 @@ export function ProfilePlanner({
           </section>
         </div>
       </div>
+
+      <CloudSyncCard mode="panel" {...cloudSync} onNotify={onNotify} />
 
       <InstallAndRemindersCard
         mode="panel"
