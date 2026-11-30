@@ -7,11 +7,16 @@ import {
   computeDailySummary,
   computeMetabolicPlan,
   computeRollingWeightAverage,
+  computeStreaksAndMotivation,
   DEFAULT_CUSTOM_FIELDS,
   DEFAULT_PROFILE,
   recommendPalFromRoutine,
   sanitizeTrackerState,
 } from "../src/tools/calculators/calorie-protein-tracker/engine.ts";
+import {
+  scaleFoodPer100g,
+  searchLocalFoodDatabase,
+} from "../src/tools/calculators/calorie-protein-tracker/food-database.ts";
 
 // 1. Handwritten Note Profile: 28F, 65 kg, 166 cm, PAL 1.375, -500 deficit
 const notePlan = computeMetabolicPlan({
@@ -120,5 +125,18 @@ const csv = buildHistoryCsv(DEFAULT_PROFILE, notePlan, logsMap, DEFAULT_CUSTOM_F
 assert.ok(csv.includes("2026-11-14"));
 assert.ok(csv.includes("Water (L)"));
 assert.equal(sanitizeTrackerState({ invalid: true }), null);
+
+// 8. Offline food database search, dietary filtering, and portion scaling
+const paneerHits = searchLocalFoodDatabase("paneer", "vegetarian", 5);
+assert.ok(paneerHits.length >= 2);
+const scaled = scaleFoodPer100g(paneerHits[0], 150);
+assert.ok(scaled.calories > 0 && scaled.protein > 0);
+const veganChicken = searchLocalFoodDatabase("chicken", "vegan", 5);
+assert.equal(veganChicken.length, 0);
+
+// 9. Streaks & motivation summary
+const mot = computeStreaksAndMotivation(logsMap, "2026-11-14", notePlan, sumBase);
+assert.equal(mot.loggingStreak, 14);
+assert.equal(mot.weeklyLoggedDays, 7);
 
 console.log("calorie-protein-tracker engine: all checks passed");

@@ -22,6 +22,7 @@ export const calorieProteinTrackerEntry: ToolEntry = {
       "lean bulk calculator",
       "adaptive tdee tracker",
     ],
+    hideHeader: true,
   },
   component: CalorieProteinTracker,
   content: () => (

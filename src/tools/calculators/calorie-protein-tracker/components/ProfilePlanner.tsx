@@ -26,13 +26,28 @@ import type {
   GoalMode,
   MetabolicPlan,
   ProteinBasis,
+  ReminderSettings,
+  ReminderSlotId,
   UserProfile,
 } from "../types";
+import { InstallAndRemindersCard } from "./InstallAndRemindersCard";
 
 interface ProfilePlannerProps {
   profiles: UserProfile[];
   activeProfile: UserProfile;
   plan: MetabolicPlan;
+  canNativeInstall: boolean;
+  isStandalone: boolean;
+  isIos: boolean;
+  reminders: ReminderSettings;
+  notificationPermission: NotificationPermission | "unsupported";
+  onTriggerInstall: () => Promise<"accepted" | "dismissed" | "manual">;
+  onRequestNotifications: () => Promise<NotificationPermission | "unsupported">;
+  onSendTestNotification: () => Promise<boolean>;
+  onUpdateReminders: (patch: Partial<ReminderSettings>) => void;
+  onToggleSlot: (id: ReminderSlotId) => void;
+  onUpdateSlotTime: (id: ReminderSlotId, time: string) => void;
+  onReopenOnboarding: () => void;
   onUpdateProfile: (patch: Partial<UserProfile>) => void;
   onSwitchProfile: (id: string) => void;
   onCreateProfile: (name: string, patch?: Partial<UserProfile>) => void;
@@ -45,6 +60,18 @@ export function ProfilePlanner({
   profiles,
   activeProfile,
   plan,
+  canNativeInstall,
+  isStandalone,
+  isIos,
+  reminders,
+  notificationPermission,
+  onTriggerInstall,
+  onRequestNotifications,
+  onSendTestNotification,
+  onUpdateReminders,
+  onToggleSlot,
+  onUpdateSlotTime,
+  onReopenOnboarding,
   onUpdateProfile,
   onSwitchProfile,
   onCreateProfile,
@@ -1042,9 +1069,29 @@ export function ProfilePlanner({
             <Button type="button" className="w-full" onClick={onDoneToToday}>
               Track Today Against This Plan
             </Button>
+            <Button type="button" variant="outline" className="w-full" onClick={onReopenOnboarding}>
+              Run Guided 4-Step Setup Again
+            </Button>
           </section>
         </div>
       </div>
+
+      <InstallAndRemindersCard
+        mode="panel"
+        canNativeInstall={canNativeInstall}
+        isStandalone={isStandalone}
+        isIos={isIos}
+        reminders={reminders}
+        notificationPermission={notificationPermission}
+        onTriggerInstall={onTriggerInstall}
+        onDismissInstall={() => {}}
+        onRequestNotifications={onRequestNotifications}
+        onSendTestNotification={onSendTestNotification}
+        onUpdateReminders={onUpdateReminders}
+        onToggleSlot={onToggleSlot}
+        onUpdateSlotTime={onUpdateSlotTime}
+        onNotify={onNotify}
+      />
     </div>
   );
 }

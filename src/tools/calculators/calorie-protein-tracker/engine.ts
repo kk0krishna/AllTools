@@ -8,8 +8,11 @@ import type {
   DailySummary,
   DietaryPreference,
   GoalMode,
+  MealSlot,
   MetabolicPlan,
+  MotivationSummary,
   QuickFoodItem,
+  ReminderSettings,
   TrackerState,
   UserProfile,
 } from "./types";
@@ -840,14 +843,124 @@ export function computeAdaptiveCalibration(
   };
 }
 
+export const DEFAULT_REMINDERS: ReminderSettings = {
+  enabled: false,
+  slots: [
+    {
+      id: "morning_weight",
+      label: "Morning Weigh-In",
+      time: "07:30",
+      enabled: true,
+      body: "Step on the scale and check today's calorie and protein target.",
+    },
+    {
+      id: "lunch_log",
+      label: "Midday Meal Check",
+      time: "13:30",
+      enabled: true,
+      body: "Log breakfast and lunch in 10 seconds to stay ahead of the evening.",
+    },
+    {
+      id: "dinner_protein",
+      label: "Evening Protein Nudge",
+      time: "19:30",
+      enabled: true,
+      body: "Check remaining protein before dinner so you hit your optimal target.",
+    },
+    {
+      id: "evening_wrap",
+      label: "Steps & Day Wrap-Up",
+      time: "21:30",
+      enabled: false,
+      body: "Log today's steps and close out your daily check-in.",
+    },
+  ],
+};
+
+export function getDefaultMealSlotByHour(hour = new Date().getHours()): MealSlot {
+  if (hour < 11) return "breakfast";
+  if (hour < 15) return "lunch";
+  if (hour < 18) return "snack";
+  return "dinner";
+}
+
+function hasDayActivity(log: DailyLog | undefined): boolean {
+  if (!log) return false;
+  return log.foods.length > 0 || log.weightKg !== undefined || log.steps !== undefined || log.activities.length > 0;
+}
+
+export function computeStreaksAndMotivation(
+  logsMap: Record<string, DailyLog>,
+  todayKey: string,
+  plan: MetabolicPlan,
+  todaySummary: DailySummary,
+): MotivationSummary {
+  // Streak counts consecutive active days ending today (or yesterday if today isn't logged yet)
+  let loggingStreak = 0;
+  const startOffset = hasDayActivity(logsMap[todayKey]) ? 0 : -1;
+  for (let i = 0; i < 365; i += 1) {
+    const key = shiftDateKey(todayKey, startOffset - i);
+    if (hasDayActivity(logsMap[key])) loggingStreak += 1;
+    else break;
+  }
+
+  // Consecutive logged food days hitting optimal protein minimum
+  let proteinStreak = 0;
+  const todayHasFood = (logsMap[todayKey]?.foods?.length ?? 0) > 0;
+  const protOffset = todayHasFood ? 0 : -1;
+  for (let i = 0; i < 365; i += 1) {
+    const key = shiftDateKey(todayKey, protOffset - i);
+    const log = logsMap[key];
+    if (!log || log.foods.length === 0) break;
+    const protein = log.foods.reduce((s, f) => s + (Number(f.protein) || 0), 0);
+    if (protein >= plan.proteinRange.min) proteinStreak += 1;
+    else break;
+  }
+
+  let weeklyLoggedDays = 0;
+  for (let i = 0; i < 7; i += 1) {
+    if (hasDayActivity(logsMap[shiftDateKey(todayKey, -i)])) weeklyLoggedDays += 1;
+  }
+
+  let nudge = "Log your first meal or morning weight — takes 5 seconds.";
+  let tone: MotivationSummary["tone"] = "neutral";
+
+  if (todaySummary.intakeCalories === 0) {
+    if (loggingStreak >= 2) {
+      nudge = `${loggingStreak}-day streak active. Log your first meal or weigh-in to keep it going.`;
+      tone = "good";
+    }
+  } else if (todaySummary.hitOptimalProtein && todaySummary.caloriesRemaining >= -80) {
+    nudge = `Optimal protein hit (${todaySummary.intakeProtein}g) with ${Math.max(0, todaySummary.caloriesRemaining)} kcal left — great control.`;
+    tone = "good";
+  } else if (todaySummary.caloriesRemaining < -150) {
+    nudge = `${Math.abs(todaySummary.caloriesRemaining)} kcal over target today — keep protein high and reset cleanly tomorrow.`;
+    tone = "action";
+  } else if (!todaySummary.hitRdaFloor && todaySummary.proteinRemaining > 0) {
+    nudge = `${Math.round(todaySummary.proteinRemaining)}g protein to target (${plan.rdaMinimumGrams}g is only the 0.8 g/kg survival floor).`;
+    tone = "action";
+  } else if (!todaySummary.hitOptimalProtein && todaySummary.proteinRemaining > 0) {
+    nudge = `Past the 0.8 g/kg floor! Add ~${Math.round(todaySummary.proteinRemaining)}g protein with ${Math.max(0, todaySummary.caloriesRemaining)} kcal left.`;
+    tone = "neutral";
+  } else {
+    nudge = `Steady day: ${todaySummary.intakeCalories} / ${todaySummary.targetCaloriesForDay} kcal logged.`;
+    tone = "good";
+  }
+
+  return { loggingStreak, proteinStreak, weeklyLoggedDays, nudge, tone };
+}
+
 export function createInitialTrackerState(): TrackerState {
   return {
     version: 1,
+    onboardingCompleted: false,
     activeProfileId: DEFAULT_PROFILE.id,
     profiles: [DEFAULT_PROFILE],
     logsByProfile: { [DEFAULT_PROFILE.id]: {} },
     quickFoods: DEFAULT_QUICK_FOODS,
     customFields: DEFAULT_CUSTOM_FIELDS,
+    reminders: DEFAULT_REMINDERS,
+    installPromptDismissed: false,
   };
 }
 
@@ -900,13 +1013,22 @@ export function sanitizeTrackerState(raw: unknown): TrackerState | null {
     }
   }
 
+  const hasAnyLogs = Object.values(logsByProfile).some((m) => Object.keys(m).length > 0);
+
   return {
     version: 1,
+    onboardingCompleted:
+      typeof obj.onboardingCompleted === "boolean" ? obj.onboardingCompleted : hasAnyLogs,
     activeProfileId,
     profiles,
     logsByProfile,
     quickFoods: Array.isArray(obj.quickFoods) && obj.quickFoods.length > 0 ? obj.quickFoods : DEFAULT_QUICK_FOODS,
     customFields: Array.isArray(obj.customFields) ? obj.customFields : DEFAULT_CUSTOM_FIELDS,
+    reminders:
+      obj.reminders && Array.isArray(obj.reminders.slots) && obj.reminders.slots.length > 0
+        ? obj.reminders
+        : DEFAULT_REMINDERS,
+    installPromptDismissed: Boolean(obj.installPromptDismissed),
   };
 }
 

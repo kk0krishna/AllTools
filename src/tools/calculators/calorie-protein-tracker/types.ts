@@ -105,13 +105,39 @@ export interface DailyLog {
   customValues: Record<string, number | boolean>;
 }
 
+export type ReminderSlotId = "morning_weight" | "lunch_log" | "dinner_protein" | "evening_wrap";
+
+export interface ReminderSlot {
+  id: ReminderSlotId;
+  label: string;
+  time: string; // HH:mm
+  enabled: boolean;
+  body: string;
+}
+
+export interface ReminderSettings {
+  enabled: boolean;
+  slots: ReminderSlot[];
+}
+
+export interface MotivationSummary {
+  loggingStreak: number;
+  proteinStreak: number;
+  weeklyLoggedDays: number;
+  nudge: string;
+  tone: "neutral" | "good" | "action";
+}
+
 export interface TrackerState {
   version: 1;
+  onboardingCompleted: boolean;
   activeProfileId: string;
   profiles: UserProfile[];
   logsByProfile: Record<string, Record<string, DailyLog>>;
   quickFoods: QuickFoodItem[];
   customFields: CustomFieldDef[];
+  reminders: ReminderSettings;
+  installPromptDismissed?: boolean;
 }
 
 export interface ActivityFactorSpec {

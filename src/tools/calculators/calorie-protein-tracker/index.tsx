@@ -1,18 +1,28 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BookOpen, CalendarCheck2, History, SlidersHorizontal } from "lucide-react";
+import {
+  Bell,
+  BookOpen,
+  CalendarCheck2,
+  Download,
+  History,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import { formatWeightValue } from "./engine";
-import { useCalorieTracker } from "./storage";
+import { useCalorieTracker, usePwaInstall } from "./storage";
+import { OnboardingWizard } from "./components/OnboardingWizard";
 import { TodayTracker } from "./components/TodayTracker";
 import { ProfilePlanner } from "./components/ProfilePlanner";
 import { HistoryView } from "./components/HistoryView";
 import { EnergyGuidePanel } from "./components/EnergyGuidePanel";
 
-type TabId = "today" | "planner" | "history" | "guide";
+type TabId = "today" | "history" | "planner" | "guide";
 
 export function CalorieProteinTracker() {
   const t = useCalorieTracker();
+  const pwa = usePwaInstall(t.isClient);
   const [activeTab, setActiveTab] = useState<TabId>("today");
   const [toast, setToast] = useState("");
 
@@ -24,70 +34,164 @@ export function CalorieProteinTracker() {
 
   if (!t.isClient) {
     return (
-      <div className="space-y-4" aria-busy="true">
-        <div className="h-12 w-full animate-pulse rounded-[var(--radius)] bg-muted" />
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="h-44 animate-pulse rounded-[var(--radius)] bg-muted" />
-          <div className="h-44 animate-pulse rounded-[var(--radius)] bg-muted" />
-        </div>
-        <div className="h-80 w-full animate-pulse rounded-[var(--radius)] bg-muted" />
+      <div className="space-y-4 -mt-4 sm:-mt-6" aria-busy="true">
+        <div className="h-14 w-full animate-pulse rounded-[var(--radius)] bg-muted" />
+        <div className="h-44 w-full animate-pulse rounded-[var(--radius)] bg-muted" />
+        <div className="h-72 w-full animate-pulse rounded-[var(--radius)] bg-muted" />
       </div>
     );
   }
 
-  const tabs: { id: TabId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { id: "today", label: "Daily Log", icon: CalendarCheck2 },
-    { id: "planner", label: "Plan & Targets", icon: SlidersHorizontal },
-    { id: "history", label: "History & Calibration", icon: History },
-    { id: "guide", label: "Energy Math", icon: BookOpen },
+  // First-run personalized intro & setup wizard
+  if (!t.state.onboardingCompleted) {
+    return (
+      <div className="-mt-4 sm:-mt-6">
+        <OnboardingWizard
+          initialProfile={t.activeProfile}
+          canNativeInstall={pwa.canNativeInstall}
+          isStandalone={pwa.isStandalone}
+          isIos={pwa.isIos}
+          notificationPermission={t.notificationPermission}
+          onTriggerInstall={pwa.triggerInstall}
+          onRequestNotifications={t.requestNotificationPermission}
+          onComplete={(patch) => {
+            t.completeOnboarding(patch);
+            setActiveTab("today");
+            setToast("Personal targets saved! Log your first meal anytime.");
+          }}
+          onSkipWithExample={() => {
+            t.completeOnboarding();
+            setActiveTab("today");
+          }}
+        />
+      </div>
+    );
+  }
+
+  const tabs: { id: TabId; label: string; shortLabel: string; icon: React.ComponentType<{ className?: string }> }[] = [
+    { id: "today", label: "Today", shortLabel: "Today", icon: CalendarCheck2 },
+    { id: "history", label: "History & Trends", shortLabel: "Trends", icon: History },
+    { id: "planner", label: "Plan & Reminders", shortLabel: "Plan", icon: SlidersHorizontal },
+    { id: "guide", label: "Energy Math", shortLabel: "Math", icon: BookOpen },
   ];
 
+  const greetingName =
+    t.activeProfile.name && t.activeProfile.name !== "My Daily Plan"
+      ? t.activeProfile.name
+      : "Daily Tracker";
+
   return (
-    <div className="space-y-6">
-      {/* Compact Active Plan Banner + Tab Navigation */}
-      <div className="flex flex-col gap-3 rounded-[var(--radius)] border border-border bg-card p-3 sm:p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-            <span className="font-heading text-sm font-semibold">{t.activeProfile.name}</span>
-            <span className="meta">
-              BMR {t.plan.bmr} · TDEE {t.plan.tdee} (×{t.plan.pal})
-            </span>
-            <span className="font-mono text-xs font-semibold tabular-nums text-foreground">
-              Target: {t.plan.targetCalories} kcal · {t.plan.proteinGrams}g P
-            </span>
-            <span className="meta">
-              Weight: {formatWeightValue(t.activeProfile.weightKg, t.activeProfile.unitWeight, 1)}
+    <div className="space-y-4 sm:space-y-5 -mt-4 sm:-mt-6 pb-24 md:pb-6">
+      {/* Compact Mobile-First Header */}
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <h1 className="font-heading text-lg sm:text-xl font-bold tracking-tight truncate">
+              {greetingName}
+            </h1>
+            <span className="meta hidden sm:inline">
+              · {t.plan.targetCalories} kcal · {t.plan.proteinGrams}g P
             </span>
           </div>
-          <span className="meta">Saved locally in browser</span>
+          <p className="meta truncate">
+            {formatWeightValue(t.activeProfile.weightKg, t.activeProfile.unitWeight, 1)} · TDEE{" "}
+            {t.plan.tdee} · PAL ×{t.plan.pal}
+          </p>
         </div>
 
-        <nav
-          aria-label="Calorie tracker sections"
-          className="flex flex-wrap gap-1.5 border-t border-border pt-3"
-        >
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 rounded-[var(--radius)] border px-3 py-1.5 text-xs font-medium transition-colors ${
-                  active
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-background text-muted-foreground hover:border-foreground/50 hover:text-foreground"
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                {tab.label}
-              </button>
-            );
-          })}
-        </nav>
-      </div>
+        <div className="flex items-center gap-1.5">
+          {!pwa.isStandalone && (
+            <button
+              type="button"
+              onClick={async () => {
+                const outcome = await pwa.triggerInstall();
+                if (outcome === "manual") {
+                  setActiveTab("planner");
+                  setToast(
+                    pwa.isIos
+                      ? "Tap Share → Add to Home Screen in Safari."
+                      : "Use browser menu (⋮) → Install App.",
+                  );
+                }
+              }}
+              className="inline-flex h-9 items-center gap-1 rounded-[var(--radius)] border border-border bg-card px-2.5 text-xs font-medium hover:border-foreground/50 transition-colors"
+              title="Install Calorie & Protein Tracker as an app"
+            >
+              <Download className="h-3.5 w-3.5 text-signal" />
+              <span className="hidden xs:inline sm:inline">Install</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setActiveTab("planner")}
+            className="inline-flex h-9 items-center gap-1 rounded-[var(--radius)] border border-border bg-card px-2.5 text-xs font-medium hover:border-foreground/50 transition-colors"
+            title="Daily reminders & plan settings"
+            aria-label="Open plan and reminder settings"
+          >
+            <Bell
+              className={`h-3.5 w-3.5 ${
+                t.reminders.enabled && t.notificationPermission === "granted"
+                  ? "text-emerald-600"
+                  : "text-muted-foreground"
+              }`}
+            />
+            <span className="hidden sm:inline">
+              {t.reminders.enabled && t.notificationPermission === "granted" ? "Reminders On" : "Remind"}
+            </span>
+          </button>
+        </div>
+      </header>
 
+      {/* Desktop / Tablet Segmented Tab Bar */}
+      <nav
+        aria-label="Tracker navigation"
+        className="hidden md:flex items-center gap-1.5"
+      >
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`inline-flex items-center gap-1.5 rounded-[var(--radius)] border px-3.5 py-2 text-xs font-medium transition-colors ${
+                active
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-card text-muted-foreground hover:border-foreground/50 hover:text-foreground"
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              {tab.label}
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* In-App Due Reminder Banner */}
+      {t.dueReminder && (
+        <div
+          role="status"
+          className="flex items-center justify-between gap-3 rounded-[var(--radius)] border border-signal/40 bg-signal/10 px-3.5 py-2.5 text-xs"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <Bell className="h-4 w-4 text-signal shrink-0" />
+            <p className="truncate">
+              <strong>{t.dueReminder.label}:</strong> {t.dueReminder.body}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={t.dismissDueReminder}
+            className="text-muted-foreground hover:text-foreground p-1 shrink-0"
+            aria-label="Dismiss reminder"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* Active Screen */}
       {activeTab === "today" && (
         <TodayTracker
           profile={t.activeProfile}
@@ -98,9 +202,23 @@ export function CalorieProteinTracker() {
           logsMap={t.activeLogsMap}
           log={t.selectedLog}
           summary={t.dailySummary}
+          motivation={t.motivation}
           rollingWeight7d={t.rollingWeight7d}
           quickFoods={t.state.quickFoods}
           customFields={t.state.customFields}
+          canNativeInstall={pwa.canNativeInstall}
+          isStandalone={pwa.isStandalone}
+          isIos={pwa.isIos}
+          installPromptDismissed={t.state.installPromptDismissed}
+          reminders={t.reminders}
+          notificationPermission={t.notificationPermission}
+          onTriggerInstall={pwa.triggerInstall}
+          onDismissInstall={t.dismissInstallPrompt}
+          onRequestNotifications={t.requestNotificationPermission}
+          onSendTestNotification={t.sendTestNotification}
+          onUpdateReminders={t.updateReminders}
+          onToggleSlot={t.toggleReminderSlot}
+          onUpdateSlotTime={t.updateReminderSlotTime}
           onAddFood={(entry) => t.addFood(entry)}
           onRemoveFood={(id) => t.removeFood(id)}
           onCopyYesterday={() => t.copyFoodsFromPreviousDay()}
@@ -111,26 +229,10 @@ export function CalorieProteinTracker() {
           onSetMeta={(patch) => t.setDailyMeta(patch)}
           onSetCustomFieldValue={(fid, val) => t.setCustomFieldValue(fid, val)}
           onAddQuickFood={t.addQuickFood}
-          onRemoveQuickFood={t.removeQuickFood}
-          onRestoreQuickFoods={t.restoreDefaultQuickFoods}
           onAddCustomField={t.addCustomField}
           onRemoveCustomField={t.removeCustomField}
           onNotify={setToast}
           onOpenPlanner={() => setActiveTab("planner")}
-        />
-      )}
-
-      {activeTab === "planner" && (
-        <ProfilePlanner
-          profiles={t.state.profiles}
-          activeProfile={t.activeProfile}
-          plan={t.plan}
-          onUpdateProfile={t.updateActiveProfile}
-          onSwitchProfile={t.switchProfile}
-          onCreateProfile={t.createProfile}
-          onDeleteProfile={t.deleteProfile}
-          onNotify={setToast}
-          onDoneToToday={() => setActiveTab("today")}
         />
       )}
 
@@ -166,15 +268,68 @@ export function CalorieProteinTracker() {
         />
       )}
 
+      {activeTab === "planner" && (
+        <ProfilePlanner
+          profiles={t.state.profiles}
+          activeProfile={t.activeProfile}
+          plan={t.plan}
+          canNativeInstall={pwa.canNativeInstall}
+          isStandalone={pwa.isStandalone}
+          isIos={pwa.isIos}
+          reminders={t.reminders}
+          notificationPermission={t.notificationPermission}
+          onTriggerInstall={pwa.triggerInstall}
+          onRequestNotifications={t.requestNotificationPermission}
+          onSendTestNotification={t.sendTestNotification}
+          onUpdateReminders={t.updateReminders}
+          onToggleSlot={t.toggleReminderSlot}
+          onUpdateSlotTime={t.updateReminderSlotTime}
+          onReopenOnboarding={t.reopenOnboarding}
+          onUpdateProfile={t.updateActiveProfile}
+          onSwitchProfile={t.switchProfile}
+          onCreateProfile={t.createProfile}
+          onDeleteProfile={t.deleteProfile}
+          onNotify={setToast}
+          onDoneToToday={() => setActiveTab("today")}
+        />
+      )}
+
       {activeTab === "guide" && (
         <EnergyGuidePanel profile={t.activeProfile} plan={t.plan} />
       )}
+
+      {/* Sticky Thumb-Zone Bottom Dock on Small Mobile Screens */}
+      <nav
+        aria-label="Mobile navigation"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-border bg-card/95 backdrop-blur md:hidden"
+      >
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`relative flex flex-col items-center justify-center gap-0.5 py-2.5 text-[11px] font-medium transition-colors ${
+                active ? "text-foreground" : "text-muted-foreground"
+              }`}
+            >
+              {active && (
+                <span aria-hidden className="absolute top-0 inset-x-4 h-0.5 bg-signal" />
+              )}
+              <Icon className={`h-4 w-4 ${active ? "text-signal" : ""}`} />
+              <span>{tab.shortLabel}</span>
+            </button>
+          );
+        })}
+      </nav>
 
       {toast && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 left-1/2 z-50 max-w-[90vw] -translate-x-1/2 rounded-full bg-foreground px-4 py-2 text-xs font-medium text-background shadow-lg"
+          className="fixed bottom-16 md:bottom-6 left-1/2 z-50 max-w-[90vw] -translate-x-1/2 rounded-full bg-foreground px-4 py-2 text-xs font-medium text-background shadow-lg"
         >
           {toast}
         </div>

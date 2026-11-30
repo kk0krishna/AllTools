@@ -1,16 +1,18 @@
 "use client";
 
-import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   buildHistoryCsv,
   computeAdaptiveCalibration,
   computeDailySummary,
   computeMetabolicPlan,
   computeRollingWeightAverage,
+  computeStreaksAndMotivation,
   createEmptyDailyLog,
   createInitialTrackerState,
   DEFAULT_PROFILE,
   DEFAULT_QUICK_FOODS,
+  DEFAULT_REMINDERS,
   getLocalDateKey,
   sanitizeTrackerState,
   shiftDateKey,
@@ -22,11 +24,15 @@ import type {
   DailyLog,
   FoodEntry,
   QuickFoodItem,
+  ReminderSettings,
+  ReminderSlot,
+  ReminderSlotId,
   TrackerState,
   UserProfile,
 } from "./types";
 
 const STORAGE_KEY = "clinikkit_calorie_protein_tracker_v1";
+const NOTIFIED_KEY = "clinikkit_calorie_notified_slots_v1";
 const SERVER_SNAPSHOT: TrackerState = createInitialTrackerState();
 
 const newId = (prefix = "id") =>
@@ -90,6 +96,94 @@ const subscribeNoop = () => () => {};
 const getIsClient = () => true;
 const getIsServer = () => false;
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+
+export function usePwaInstall(isClient: boolean) {
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [installedNow, setInstalledNow] = useState(false);
+
+  useEffect(() => {
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
+    };
+    const onAppInstalled = () => {
+      setDeferredPrompt(null);
+      setInstalledNow(true);
+    };
+    window.addEventListener("beforeinstallprompt", onBeforeInstall);
+    window.addEventListener("appinstalled", onAppInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+      window.removeEventListener("appinstalled", onAppInstalled);
+    };
+  }, []);
+
+  const isStandalone = useMemo(() => {
+    if (!isClient) return false;
+    return (
+      installedNow ||
+      window.matchMedia("(display-mode: standalone)").matches ||
+      (window.navigator as Navigator & { standalone?: boolean }).standalone === true
+    );
+  }, [isClient, installedNow]);
+
+  const isIos = useMemo(() => {
+    if (!isClient) return false;
+    return /iPad|iPhone|iPod/.test(window.navigator.userAgent);
+  }, [isClient]);
+
+  const triggerInstall = useCallback(async (): Promise<"accepted" | "dismissed" | "manual"> => {
+    if (!deferredPrompt) return "manual";
+    try {
+      await deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice;
+      setDeferredPrompt(null);
+      if (choice.outcome === "accepted") setInstalledNow(true);
+      return choice.outcome;
+    } catch {
+      return "manual";
+    }
+  }, [deferredPrompt]);
+
+  return {
+    canNativeInstall: Boolean(deferredPrompt),
+    isStandalone,
+    isIos,
+    triggerInstall,
+  };
+}
+
+async function deliverBrowserNotification(title: string, body: string, tag: string) {
+  if (typeof window === "undefined" || !("Notification" in window)) return false;
+  if (Notification.permission !== "granted") return false;
+  try {
+    if ("serviceWorker" in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg && "showNotification" in reg) {
+        await reg.showNotification(title, {
+          body,
+          tag,
+          icon: "/tools-icons/calorie-protein-tracker/icon-192x192.png",
+          badge: "/tools-icons/calorie-protein-tracker/icon-192x192.png",
+        });
+        return true;
+      }
+    }
+    new Notification(title, {
+      body,
+      tag,
+      icon: "/tools-icons/calorie-protein-tracker/icon-192x192.png",
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function useCalorieTracker() {
   const isClient = useSyncExternalStore(subscribeNoop, getIsClient, getIsServer);
   const state = useSyncExternalStore(
@@ -100,6 +194,16 @@ export function useCalorieTracker() {
   const todayKey = useMemo(() => (isClient ? getLocalDateKey() : "2026-01-01"), [isClient]);
   const [pickedDate, setPickedDate] = useState<string | null>(null);
   const selectedDate = pickedDate ?? todayKey;
+
+  const [permissionOverride, setPermissionOverride] = useState<NotificationPermission | null>(null);
+  const [dueReminder, setDueReminder] = useState<ReminderSlot | null>(null);
+  const notifiedSetRef = useRef<Set<string> | null>(null);
+
+  const notificationPermission: NotificationPermission | "unsupported" = useMemo(() => {
+    if (!isClient) return "default";
+    if (!("Notification" in window)) return "unsupported";
+    return permissionOverride ?? Notification.permission;
+  }, [isClient, permissionOverride]);
 
   const setSelectedDate = useCallback((dateKey: string) => {
     setPickedDate(dateKey);
@@ -122,9 +226,24 @@ export function useCalorieTracker() {
     [activeLogsMap, selectedDate],
   );
 
+  const todayLog = useMemo(
+    () => activeLogsMap[todayKey] ?? createEmptyDailyLog(todayKey),
+    [activeLogsMap, todayKey],
+  );
+
   const dailySummary = useMemo(
     () => computeDailySummary(activeProfile, plan, selectedLog),
     [activeProfile, plan, selectedLog],
+  );
+
+  const todaySummary = useMemo(
+    () => computeDailySummary(activeProfile, plan, todayLog),
+    [activeProfile, plan, todayLog],
+  );
+
+  const motivation = useMemo(
+    () => computeStreaksAndMotivation(activeLogsMap, todayKey, plan, todaySummary),
+    [activeLogsMap, todayKey, plan, todaySummary],
   );
 
   const rollingWeight7d = useMemo(
@@ -136,6 +255,148 @@ export function useCalorieTracker() {
     () => computeAdaptiveCalibration(activeLogsMap, plan),
     [activeLogsMap, plan],
   );
+
+  const reminders = state.reminders ?? DEFAULT_REMINDERS;
+
+  // Periodic reminder check (no synchronous setState inside effect body; fires in async timer/callback)
+  useEffect(() => {
+    if (!isClient || !reminders.enabled) return;
+
+    if (!notifiedSetRef.current) {
+      try {
+        const raw = window.localStorage.getItem(NOTIFIED_KEY);
+        notifiedSetRef.current = new Set(raw ? (JSON.parse(raw) as string[]) : []);
+      } catch {
+        notifiedSetRef.current = new Set();
+      }
+    }
+
+    const checkSlots = async () => {
+      const now = new Date();
+      const dateKey = getLocalDateKey(now);
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+
+      for (const slot of reminders.slots) {
+        if (!slot.enabled) continue;
+        const [hh, mm] = slot.time.split(":").map(Number);
+        const slotMins = (hh || 0) * 60 + (mm || 0);
+        const diff = nowMins - slotMins;
+        // Trigger if within 0..45 minutes past scheduled time
+        if (diff >= 0 && diff <= 45) {
+          const key = `${dateKey}:${slot.id}`;
+          if (notifiedSetRef.current?.has(key)) continue;
+          notifiedSetRef.current?.add(key);
+          try {
+            const recent = Array.from(notifiedSetRef.current ?? []).slice(-30);
+            window.localStorage.setItem(NOTIFIED_KEY, JSON.stringify(recent));
+          } catch {
+            // ignore
+          }
+          setDueReminder(slot);
+          await deliverBrowserNotification(
+            `${slot.label} · Calorie & Protein`,
+            slot.body,
+            key,
+          );
+        }
+      }
+    };
+
+    const timer = window.setInterval(() => {
+      void checkSlots();
+    }, 30_000);
+    const initialKick = window.setTimeout(() => {
+      void checkSlots();
+    }, 1200);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void checkSlots();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+
+    return () => {
+      window.clearInterval(timer);
+      window.clearTimeout(initialKick);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [isClient, reminders]);
+
+  const requestNotificationPermission = useCallback(async () => {
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      return "unsupported" as const;
+    }
+    try {
+      const result = await Notification.requestPermission();
+      setPermissionOverride(result);
+      if (result === "granted") {
+        updateTrackerStore((prev) => ({
+          ...prev,
+          reminders: { ...(prev.reminders ?? DEFAULT_REMINDERS), enabled: true },
+        }));
+      }
+      return result;
+    } catch {
+      return "denied" as const;
+    }
+  }, []);
+
+  const sendTestNotification = useCallback(async () => {
+    return deliverBrowserNotification(
+      "Calorie & Protein Tracker",
+      `Reminders active! Today's target: ${plan.targetCalories} kcal · ${plan.proteinGrams}g protein.`,
+      `test-${Date.now()}`,
+    );
+  }, [plan.targetCalories, plan.proteinGrams]);
+
+  const updateReminders = useCallback((patch: Partial<ReminderSettings>) => {
+    updateTrackerStore((prev) => ({
+      ...prev,
+      reminders: { ...(prev.reminders ?? DEFAULT_REMINDERS), ...patch },
+    }));
+  }, []);
+
+  const toggleReminderSlot = useCallback((slotId: ReminderSlotId) => {
+    updateTrackerStore((prev) => {
+      const current = prev.reminders ?? DEFAULT_REMINDERS;
+      return {
+        ...prev,
+        reminders: {
+          ...current,
+          slots: current.slots.map((s) => (s.id === slotId ? { ...s, enabled: !s.enabled } : s)),
+        },
+      };
+    });
+  }, []);
+
+  const updateReminderSlotTime = useCallback((slotId: ReminderSlotId, time: string) => {
+    updateTrackerStore((prev) => {
+      const current = prev.reminders ?? DEFAULT_REMINDERS;
+      return {
+        ...prev,
+        reminders: {
+          ...current,
+          slots: current.slots.map((s) => (s.id === slotId ? { ...s, time } : s)),
+        },
+      };
+    });
+  }, []);
+
+  const dismissInstallPrompt = useCallback(() => {
+    updateTrackerStore((prev) => ({ ...prev, installPromptDismissed: true }));
+  }, []);
+
+  const completeOnboarding = useCallback((patch?: Partial<UserProfile>) => {
+    updateTrackerStore((prev) => ({
+      ...prev,
+      onboardingCompleted: true,
+      profiles: patch
+        ? prev.profiles.map((p) => (p.id === prev.activeProfileId ? { ...p, ...patch } : p))
+        : prev.profiles,
+    }));
+  }, []);
+
+  const reopenOnboarding = useCallback(() => {
+    updateTrackerStore((prev) => ({ ...prev, onboardingCompleted: false }));
+  }, []);
 
   const updateActiveProfile = useCallback((patch: Partial<UserProfile>) => {
     updateTrackerStore((prev) => ({
@@ -526,8 +787,21 @@ export function useCalorieTracker() {
     activeLogsMap,
     selectedLog,
     dailySummary,
+    motivation,
     rollingWeight7d,
     calibration,
+    reminders,
+    notificationPermission,
+    dueReminder,
+    dismissDueReminder: () => setDueReminder(null),
+    requestNotificationPermission,
+    sendTestNotification,
+    updateReminders,
+    toggleReminderSlot,
+    updateReminderSlotTime,
+    dismissInstallPrompt,
+    completeOnboarding,
+    reopenOnboarding,
     updateActiveProfile,
     switchProfile,
     createProfile,
