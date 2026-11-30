@@ -12,6 +12,7 @@ export type { ToolComponentProps, ToolEntry, ToolMetadata } from "./types";
 
 import { ageCalculatorEntry } from "./calculators/age-calculator/metadata";
 import { bmiCalculatorEntry } from "./calculators/bmi-calculator/metadata";
+import { calorieProteinTrackerEntry } from "./calculators/calorie-protein-tracker/metadata";
 import { jsonFormatterEntry } from "./developer/json-formatter/metadata";
 import { faviconGeneratorEntry } from "./developer/favicon-generator/metadata";
 import { youtubeTranscriptToolEntry } from "./developer/youtube-transcript/metadata";
@@ -67,6 +68,7 @@ import { projectRealityMatrixEntry } from "./freelancing/project-reality-matrix/
 export const toolsRegistry: ToolEntry[] = [
   ageCalculatorEntry,
   bmiCalculatorEntry,
+  calorieProteinTrackerEntry,
   jsonFormatterEntry,
   faviconGeneratorEntry,
   youtubeTranscriptToolEntry,

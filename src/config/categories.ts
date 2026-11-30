@@ -86,7 +86,7 @@ export const CATEGORIES: Record<CategoryId, CategoryDefinition> = {
     id: "calculators",
     label: "Calculators",
     group: "utility",
-    summary: "Body mass index, ideal body weight and exact age between dates.",
+    summary: "Body mass index, daily calorie and protein targets, and exact age between dates.",
   },
   everyday: {
     id: "everyday",
