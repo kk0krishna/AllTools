@@ -30,9 +30,9 @@ export function EnergyGuidePanel({ profile, plan }: EnergyGuidePanelProps) {
   const netSimulatedBurn = plan.tdee + simMuscleBmrDelta + rawActivityAddition - compensationPenalty;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 min-w-0">
       {/* Why Standard Guidelines Confuse People (vs Your Numbers) */}
-      <section className="rounded-[var(--radius)] border border-border bg-card p-5 space-y-5">
+      <section className="rounded-[var(--radius)] border border-border bg-card p-4 sm:p-5 space-y-5 min-w-0">
         <div>
           <p className="meta uppercase tracking-wider flex items-center gap-1.5">
             <Info className="h-3.5 w-3.5 text-signal" />
@@ -43,9 +43,9 @@ export function EnergyGuidePanel({ profile, plan }: EnergyGuidePanelProps) {
           </h2>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2 min-w-0">
           {/* Calorie Confusion Box */}
-          <div className="rounded-[var(--radius)] border border-border bg-background p-4 space-y-3">
+          <div className="rounded-[var(--radius)] border border-border bg-background p-4 space-y-3 min-w-0">
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold">1. Generic Calorie Benchmark</span>
               <span className="font-mono text-xs text-muted-foreground">
@@ -115,8 +115,8 @@ export function EnergyGuidePanel({ profile, plan }: EnergyGuidePanelProps) {
           </p>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-12 items-start">
-          <div className="md:col-span-7 space-y-4">
+        <div className="grid gap-5 md:grid-cols-12 items-start min-w-0">
+          <div className="md:col-span-7 space-y-4 min-w-0">
             <div className="space-y-1.5">
               <div className="flex justify-between text-xs">
                 <span className="flex items-center gap-1.5 font-medium">
@@ -198,7 +198,7 @@ export function EnergyGuidePanel({ profile, plan }: EnergyGuidePanelProps) {
             </div>
           </div>
 
-          <div className="md:col-span-5 rounded-[var(--radius)] border border-border bg-background p-4 space-y-3 font-mono text-xs tabular-nums">
+          <div className="md:col-span-5 min-w-0 rounded-[var(--radius)] border border-border bg-background p-4 space-y-3 font-mono text-xs tabular-nums">
             <p className="meta uppercase">Simulated Daily Burn</p>
             <p className="text-3xl font-bold">{netSimulatedBurn.toLocaleString()} kcal</p>
             <div className="space-y-1.5 border-t border-border pt-2.5 text-muted-foreground">
@@ -232,8 +232,8 @@ export function EnergyGuidePanel({ profile, plan }: EnergyGuidePanelProps) {
       </section>
 
       {/* Reference Tables */}
-      <div className="grid gap-4 md:grid-cols-2">
-        <section className="rounded-[var(--radius)] border border-border bg-card p-5 space-y-3">
+      <div className="grid gap-4 md:grid-cols-2 min-w-0">
+        <section className="rounded-[var(--radius)] border border-border bg-card p-4 sm:p-5 space-y-3 min-w-0">
           <h3 className="font-heading text-base font-semibold flex items-center gap-2">
             <BookOpen className="h-4 w-4 text-signal" />
             Activity Factor Reference (PAL)
@@ -263,7 +263,7 @@ export function EnergyGuidePanel({ profile, plan }: EnergyGuidePanelProps) {
           </div>
         </section>
 
-        <section className="rounded-[var(--radius)] border border-border bg-card p-5 space-y-3">
+        <section className="rounded-[var(--radius)] border border-border bg-card p-4 sm:p-5 space-y-3 min-w-0">
           <h3 className="font-heading text-base font-semibold">
             Protein Targets for Your Reference Weight ({plan.proteinRefKg.toFixed(0)} kg)
           </h3>

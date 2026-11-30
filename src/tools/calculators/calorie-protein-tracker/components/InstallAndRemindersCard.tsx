@@ -209,13 +209,13 @@ export function InstallAndRemindersCard({
       </div>
 
       {/* 4 Configurable Reminder Slots */}
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid gap-2 sm:grid-cols-2 min-w-0">
         {reminders.slots.map((slot) => (
           <div
             key={slot.id}
-            className="flex items-center justify-between gap-2 rounded-[var(--radius)] border border-border bg-background px-3 py-2.5"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius)] border border-border bg-background px-3 py-2.5 min-w-0"
           >
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold truncate">{slot.label}</p>
               <p className="text-[11px] text-muted-foreground truncate">{slot.body}</p>
             </div>
@@ -224,7 +224,7 @@ export function InstallAndRemindersCard({
                 type="time"
                 value={slot.time}
                 onChange={(e) => onUpdateSlotTime(slot.id, e.target.value)}
-                className="h-8 w-[104px] font-mono text-xs"
+                className="h-8 w-[96px] font-mono text-xs"
                 aria-label={`${slot.label} time`}
               />
               <Switch

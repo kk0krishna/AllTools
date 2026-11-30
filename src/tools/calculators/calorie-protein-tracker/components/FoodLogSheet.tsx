@@ -236,10 +236,10 @@ export function FoodLogSheet({
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 min-w-0 w-full">
       {/* Primary Search + Custom Bar */}
-      <div className="flex gap-2">
-        <div className="relative flex-1">
+      <div className="flex gap-2 min-w-0">
+        <div className="relative flex-1 min-w-0">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="search"
@@ -285,7 +285,7 @@ export function FoodLogSheet({
 
       {/* 1-Tap Quick Staples (visible when search & drawers are closed) */}
       {!searchOpen && !selected && !customOpen && quickStaples.length > 0 && (
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
+        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
           {quickStaples.map((q) => (
             <button
               key={q.id}
@@ -301,10 +301,10 @@ export function FoodLogSheet({
                 });
                 onNotify(`Added ${q.name} (+${q.calories} kcal · +${q.protein}g P).`);
               }}
-              className="shrink-0 rounded-full border border-border bg-card px-3 py-1.5 text-xs hover:border-foreground transition-colors"
+              className="max-w-full rounded-full border border-border bg-card px-2.5 py-1 text-xs hover:border-foreground transition-colors truncate"
             >
               <span className="font-medium">+ {q.name.split(" (")[0]}</span>
-              <span className="meta ml-1.5">
+              <span className="meta ml-1">
                 {q.calories} · {q.protein}gP
               </span>
             </button>
@@ -443,8 +443,8 @@ export function FoodLogSheet({
 
           {/* Portion Multiplier + Exact Grams */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex gap-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {[0.5, 1, 1.5, 2].map((mult) => {
                   const targetG = Math.round(selected.servingGrams * mult);
                   return (

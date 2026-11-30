@@ -81,15 +81,15 @@ export function CalorieProteinTracker() {
       : "Daily Tracker";
 
   return (
-    <div className="space-y-4 sm:space-y-5 -mt-4 sm:-mt-6 pb-24 md:pb-6">
+    <div className="w-full max-w-full min-w-0 overflow-x-clip space-y-4 sm:space-y-5 -mt-4 sm:-mt-6 pb-24 md:pb-6">
       {/* Compact Mobile-First Header */}
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
+      <header className="flex items-center justify-between gap-2 border-b border-border pb-3 min-w-0">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2 min-w-0">
             <h1 className="font-heading text-lg sm:text-xl font-bold tracking-tight truncate">
               {greetingName}
             </h1>
-            <span className="meta hidden sm:inline">
+            <span className="meta hidden sm:inline shrink-0">
               · {t.plan.targetCalories} kcal · {t.plan.proteinGrams}g P
             </span>
           </div>
@@ -99,7 +99,7 @@ export function CalorieProteinTracker() {
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 shrink-0">
           {!pwa.isStandalone && (
             <button
               type="button"

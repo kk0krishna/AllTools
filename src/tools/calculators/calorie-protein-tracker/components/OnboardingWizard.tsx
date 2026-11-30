@@ -155,7 +155,7 @@ export function OnboardingWizard({
   };
 
   return (
-    <div className="mx-auto max-w-lg space-y-5 pb-10">
+    <div className="mx-auto w-full max-w-lg min-w-0 space-y-5 pb-10">
       {/* Progress Header */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
@@ -213,8 +213,8 @@ export function OnboardingWizard({
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5 min-w-0">
                 <Label className="text-xs font-medium">Biological Sex</Label>
                 <div className="grid grid-cols-2 rounded-[var(--radius)] border border-border bg-muted p-1">
                   {(["female", "male"] as const).map((s) => (
@@ -232,7 +232,7 @@ export function OnboardingWizard({
                 </div>
               </div>
 
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 min-w-0">
                 <Label htmlFor="ob-age" className="text-xs font-medium">
                   Age
                 </Label>
@@ -429,12 +429,12 @@ export function OnboardingWizard({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5 min-w-0">
                 <Label htmlFor="ob-days" className="text-xs font-medium">
                   Workouts / Week
                 </Label>
-                <div className="grid grid-cols-4 gap-1">
+                <div className="grid grid-cols-4 gap-1.5">
                   {[0, 2, 4, 6].map((d) => (
                     <button
                       key={d}

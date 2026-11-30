@@ -264,28 +264,28 @@ export function TodayTracker({
     plan.proteinGrams > 0 ? Math.min(95, Math.round((plan.rdaMinimumGrams / plan.proteinGrams) * 100)) : 45;
 
   return (
-    <div className="space-y-4 sm:space-y-5">
+    <div className="space-y-4 sm:space-y-5 min-w-0">
       {/* Compact Date + Streak Row */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+        <div className="flex flex-wrap items-center gap-1 min-w-0">
           <Button
             type="button"
             variant="outline"
             size="icon"
-            className="h-9 w-9"
+            className="h-9 w-9 shrink-0"
             onClick={() => onSelectDate(shiftDateKey(selectedDate, -1))}
             aria-label="Previous day"
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <div className="relative flex items-center">
+          <div className="relative flex items-center min-w-0">
             <Calendar className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-muted-foreground" />
             <Input
               type="date"
               value={selectedDate}
               max={shiftDateKey(todayKey, 7)}
               onChange={(e) => e.target.value && onSelectDate(e.target.value)}
-              className="h-9 w-[138px] pl-8 font-mono text-xs tabular-nums bg-card"
+              className="h-9 w-[132px] sm:w-[144px] pl-8 font-mono text-xs tabular-nums bg-card"
               aria-label="Select date"
             />
           </div>
@@ -293,7 +293,7 @@ export function TodayTracker({
             type="button"
             variant="outline"
             size="icon"
-            className="h-9 w-9"
+            className="h-9 w-9 shrink-0"
             onClick={() => onSelectDate(shiftDateKey(selectedDate, 1))}
             disabled={selectedDate >= todayKey}
             aria-label="Next day"
@@ -313,7 +313,7 @@ export function TodayTracker({
           )}
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 shrink-0">
           <span
             className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1 font-mono text-xs font-semibold tabular-nums"
             title={`${motivation.weeklyLoggedDays}/7 days logged this week`}
@@ -325,10 +325,10 @@ export function TodayTracker({
       </div>
 
       {/* Hero Daily Budget Card (Mobile-first focal point) */}
-      <section className="rounded-[var(--radius)] border border-border bg-card p-4 sm:p-5 space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+      <section className="rounded-[var(--radius)] border border-border bg-card p-3.5 sm:p-5 space-y-4 min-w-0">
+        <div className="grid gap-4 sm:grid-cols-2 min-w-0">
           {/* Calories */}
-          <div className="space-y-2">
+          <div className="space-y-2 min-w-0">
             <div className="flex items-baseline justify-between gap-2">
               <div>
                 <p className="meta uppercase">Calories</p>
@@ -430,30 +430,43 @@ export function TodayTracker({
             {motivation.nudge}
           </p>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex flex-wrap items-center gap-1.5 font-mono tabular-nums">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5 font-mono tabular-nums min-w-0">
               <button
                 type="button"
                 onClick={() => setActivityOpen((v) => !v)}
                 className="rounded-full border border-border bg-background px-2.5 py-1 hover:border-foreground/50 transition-colors"
               >
                 Steps: {log.steps !== undefined ? log.steps.toLocaleString() : `~${profile.baselineSteps.toLocaleString()}`}
+                {summary.loggedActivityMinutes > 0 ? ` · ${summary.loggedActivityMinutes}m` : ""}
               </button>
               <button
                 type="button"
                 onClick={() => setCheckInOpen((v) => !v)}
                 className="rounded-full border border-border bg-background px-2.5 py-1 hover:border-foreground/50 transition-colors"
               >
-                Weight: {log.weightKg !== undefined ? formatWeightValue(log.weightKg, profile.unitWeight, 1) : "--"}
+                Wt: {log.weightKg !== undefined ? formatWeightValue(log.weightKg, profile.unitWeight, 1) : "--"}
               </button>
               <span className="rounded-full bg-muted px-2.5 py-1 text-muted-foreground">
-                Burn: {summary.estimatedRealBurnToday} kcal
+                TDEE: {summary.estimatedRealBurnToday}
+              </span>
+              <span
+                className={`rounded-full px-2.5 py-1 ${
+                  summary.netBalanceVsRealBurn <= 0
+                    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
+                    : "bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                }`}
+                title="Intake minus Today's Estimated TDEE"
+              >
+                {summary.netBalanceVsRealBurn <= 0
+                  ? `Deficit: ${summary.netBalanceVsRealBurn}`
+                  : `Surplus: +${summary.netBalanceVsRealBurn}`}
               </span>
             </div>
             <button
               type="button"
               onClick={onOpenPlanner}
-              className="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+              className="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground shrink-0"
             >
               Edit plan
             </button>
@@ -481,9 +494,9 @@ export function TodayTracker({
       />
 
       {/* Main 2-Column Responsive Layout (Single stacked column on mobile, 7/5 on desktop) */}
-      <div className="grid gap-5 lg:grid-cols-12 items-start">
+      <div className="grid gap-5 lg:grid-cols-12 items-start min-w-0">
         {/* PRIMARY: Food Search + Today's Meals (7 cols on lg) */}
-        <div className="lg:col-span-7 space-y-4">
+        <div className="lg:col-span-7 space-y-4 min-w-0">
           <FoodLogSheet
             diet={profile.diet}
             quickFoods={quickFoods}
@@ -573,7 +586,7 @@ export function TodayTracker({
         </div>
 
         {/* SECONDARY: Collapsible Daily Check-Ins (5 cols on lg, clean accordions on mobile) */}
-        <div className="lg:col-span-5 space-y-3">
+        <div className="lg:col-span-5 space-y-3 min-w-0">
           {/* 1. Steps & Workouts Accordion */}
           <section className="rounded-[var(--radius)] border border-border bg-card overflow-hidden">
             <button

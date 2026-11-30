@@ -141,19 +141,19 @@ export function ProfilePlanner({
   const heightInchesRem = heightTotalIn % 12;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 min-w-0">
       {/* Top Profile & Presets Strip */}
-      <section className="rounded-[var(--radius)] border border-border bg-card p-4 sm:p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Label htmlFor="active-profile-select" className="meta uppercase">
+      <section className="rounded-[var(--radius)] border border-border bg-card p-3.5 sm:p-5 space-y-4 min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 min-w-0">
+          <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
+            <Label htmlFor="active-profile-select" className="meta uppercase shrink-0">
               Profile
             </Label>
             <select
               id="active-profile-select"
               value={activeProfile.id}
               onChange={(e) => onSwitchProfile(e.target.value)}
-              className="h-8 rounded-md border border-input bg-background px-2.5 text-sm font-medium"
+              className="h-8 max-w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-sm font-medium"
             >
               {profiles.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -240,9 +240,9 @@ export function ProfilePlanner({
         )}
 
         {/* Worked Reference Presets */}
-        <div className="border-t border-border pt-3">
+        <div className="border-t border-border pt-3 min-w-0">
           <p className="meta mb-2">Load Reference Example into Active Profile:</p>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 min-w-0">
             {REFERENCE_PRESETS.map((preset) => (
               <button
                 key={preset.id}
@@ -252,21 +252,21 @@ export function ProfilePlanner({
                   onUpdateProfile(preset.patch);
                   onNotify(`Loaded "${preset.label}".`);
                 }}
-                className="rounded-[var(--radius)] border border-border bg-background px-3 py-1.5 text-left text-xs hover:border-foreground transition-colors"
+                className="w-full sm:w-auto min-w-0 whitespace-normal break-words rounded-[var(--radius)] border border-border bg-background px-3 py-2 text-left text-xs hover:border-foreground transition-colors"
               >
                 <span className="font-medium block">{preset.label}</span>
-                <span className="meta text-[11px]">{preset.summary}</span>
+                <span className="meta text-[11px] block mt-0.5">{preset.summary}</span>
               </button>
             ))}
           </div>
         </div>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-12 items-start">
+      <div className="grid gap-6 lg:grid-cols-12 items-start min-w-0">
         {/* LEFT: Questionnaire / Parameters (7 cols) */}
-        <div className="lg:col-span-7 space-y-5">
+        <div className="lg:col-span-7 space-y-5 min-w-0">
           {/* Q1 & Q2: Body Metrics */}
-          <section className="rounded-[var(--radius)] border border-border bg-card p-5 space-y-4">
+          <section className="rounded-[var(--radius)] border border-border bg-card p-4 sm:p-5 space-y-4 min-w-0">
             <div className="flex items-center justify-between">
               <h2 className="font-heading text-base font-semibold flex items-center gap-2">
                 <ClipboardList className="h-4 w-4 text-signal" />
@@ -875,8 +875,8 @@ export function ProfilePlanner({
         </div>
 
         {/* RIGHT: Live Formula Output & Warnings (5 cols) */}
-        <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-20">
-          <section className="rounded-[var(--radius)] border border-border bg-card p-5 space-y-4">
+        <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-20 min-w-0">
+          <section className="rounded-[var(--radius)] border border-border bg-card p-4 sm:p-5 space-y-4 min-w-0">
             <div className="flex items-center justify-between">
               <h2 className="font-heading text-lg font-semibold flex items-center gap-2">
                 <Flame className="h-4 w-4 text-signal" />
