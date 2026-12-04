@@ -4,7 +4,7 @@ import React from "react";
 import { MecSectorData, MecDataset } from "./types";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Sparkles, ExternalLink, ShieldCheck, ShieldAlert, AlertCircle, Ban } from "lucide-react";
+import { ListChecks, ExternalLink, ShieldCheck, ShieldAlert, AlertCircle, Ban } from "lucide-react";
 
 interface MecActiveSectorCardProps {
   dataset: MecDataset;
@@ -24,7 +24,7 @@ export function MecActiveSectorCard({
     const rawNum = scoreStr.split(/[\^/, -]/)[0].trim();
     if (rawNum === "1") {
       return {
-        badgeStyle: "bg-emerald-600 text-white font-black shadow-sm ring-1 ring-emerald-700/50",
+        badgeStyle: "bg-emerald-700 text-white font-black shadow-sm ring-1 ring-emerald-700/50",
         label: "Cat 1: Safe",
         desc: "Use in any circumstance. No restrictions. (YES)",
         icon: <ShieldCheck className="w-3.5 h-3.5" />
@@ -60,7 +60,7 @@ export function MecActiveSectorCard({
   };
 
   return (
-    <Card className="border border-border/80 shadow-lg bg-card/95 backdrop-blur-md overflow-hidden">
+    <Card className="border border-border bg-card overflow-hidden">
       <CardHeader className="p-4 sm:p-5 border-b border-border/60 bg-muted/20">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Badge variant="outline" className="font-mono text-xs uppercase tracking-wider bg-background/90 font-bold text-primary border-primary/30">
@@ -83,7 +83,7 @@ export function MecActiveSectorCard({
       <CardContent className="p-4 sm:p-5 space-y-3">
         <div className="flex items-center justify-between pb-1">
           <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-primary" />
+            <ListChecks className="w-3.5 h-3.5 text-muted-foreground" />
             Contraceptive Method Ratings (Viewing Slot)
           </h4>
         </div>
@@ -97,7 +97,7 @@ export function MecActiveSectorCard({
             return (
               <div
                 key={scoreItem.methodId}
-                className="group p-3.5 rounded-xl border border-border/70 hover:border-primary/50 bg-card hover:bg-muted/20 transition-all duration-150 shadow-xs space-y-2.5"
+                className="group p-3.5 rounded-lg border border-border/70 hover:border-primary/50 bg-card hover:bg-muted/20 transition-all duration-150 shadow-xs space-y-2.5"
               >
                 {/* Top Row: Method Title & High-Contrast Score Badge */}
                 <div className="flex items-start justify-between gap-3">
@@ -117,7 +117,7 @@ export function MecActiveSectorCard({
                     </div>
 
                     {methodDef.indiaBrandNames && methodDef.indiaBrandNames.length > 0 && (
-                      <div className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold mt-1">
+                      <div className="text-xs text-muted-foreground font-semibold mt-1">
                         National Basket: {methodDef.indiaBrandNames.join(", ")}
                       </div>
                     )}

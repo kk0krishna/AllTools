@@ -24,11 +24,10 @@ import {
   Trash2,
   Play,
   Pause,
-  AlertCircle,
   HelpCircle,
+  AlertCircle,
   CheckCircle2,
-  Sparkles,
-  ExternalLink,
+  Loader2,
 } from "lucide-react";
 
 interface AudioExportSectionProps {
@@ -156,7 +155,7 @@ export const AudioExportSection: React.FC<AudioExportSectionProps> = ({
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <div className="size-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500 font-bold">
+            <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground font-bold">
               <Download className="size-4" />
             </div>
             <div>
@@ -164,7 +163,7 @@ export const AudioExportSection: React.FC<AudioExportSectionProps> = ({
                 <h3 className="font-heading font-semibold text-base text-foreground">
                   Audio Files Generation & Export
                 </h3>
-                <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[10px]">
+                <Badge className="bg-muted text-foreground border border-border text-[10px]">
                   Lossless WAV / WebM / MP3
                 </Badge>
               </div>
@@ -178,7 +177,7 @@ export const AudioExportSection: React.FC<AudioExportSectionProps> = ({
         {/* Action Generation Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Option 1: Tab Audio Capture (Natural Voice) */}
-          <div className="p-4 rounded-xl border border-primary/30 bg-primary/5 flex flex-col justify-between space-y-3">
+          <div className="p-4 rounded-lg border border-primary/30 bg-primary/5 flex flex-col justify-between space-y-3">
             <div>
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-1.5 text-xs font-semibold text-primary">
@@ -234,11 +233,11 @@ export const AudioExportSection: React.FC<AudioExportSectionProps> = ({
           </div>
 
           {/* Option 2: Neural voice file generator (real speech, no screen-share prompt) */}
-          <div className="p-4 rounded-xl border border-border/40 bg-muted/20 flex flex-col justify-between space-y-3">
+          <div className="p-4 rounded-lg border border-border/40 bg-muted/20 flex flex-col justify-between space-y-3">
             <div>
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-                  <Zap className="size-3.5 text-amber-500" />
+                  <Zap className="size-3.5 text-muted-foreground" />
                   <span>Neural Voice Generator</span>
                 </span>
                 <Badge variant="secondary" className="text-[10px]">
@@ -275,7 +274,7 @@ export const AudioExportSection: React.FC<AudioExportSectionProps> = ({
               >
                 {isSynthesizingWav ? (
                   <span className="flex items-center gap-1.5 text-xs">
-                    <Sparkles className="size-3.5 animate-spin text-amber-500" />
+                    <Loader2 className="size-3.5 animate-spin text-muted-foreground" />
                     <span>{neuralStatus || "Working..."}</span>
                   </span>
                 ) : (
@@ -286,7 +285,7 @@ export const AudioExportSection: React.FC<AudioExportSectionProps> = ({
                 )}
               </Button>
               {tooLong && (
-                <p className="text-[11px] text-amber-600">Max {MAX_NEURAL_CHARS.toLocaleString()} characters per file.</p>
+                <p className="text-[11px] text-caution">Max {MAX_NEURAL_CHARS.toLocaleString()} characters per file.</p>
               )}
               {neuralError && (
                 <p role="alert" className="text-[11px] text-destructive flex items-start gap-1">
@@ -299,7 +298,7 @@ export const AudioExportSection: React.FC<AudioExportSectionProps> = ({
 
         {/* Capture Guide Accordion / Banner */}
         {showCaptureGuide && (
-          <div className="p-3.5 rounded-xl border border-primary/30 bg-primary/5 text-xs text-muted-foreground space-y-2">
+          <div className="p-3.5 rounded-lg border border-primary/30 bg-primary/5 text-xs text-muted-foreground space-y-2">
             <div className="flex items-center justify-between font-semibold text-foreground">
               <span className="flex items-center gap-1.5 text-primary">
                 <CheckCircle2 className="size-4" />
@@ -329,9 +328,9 @@ export const AudioExportSection: React.FC<AudioExportSectionProps> = ({
 
         {/* Cloud MP3 Quick Stream & Download Box */}
         {text.trim() && (
-          <div className="p-3.5 rounded-xl border border-border/40 bg-card/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="p-3.5 rounded-lg border border-border/40 bg-card/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2.5">
-              <Globe className="size-4 text-sky-500 shrink-0" />
+              <Globe className="size-4 text-muted-foreground shrink-0" />
               <div>
                 <span className="font-semibold text-foreground">
                   Direct Multi-Lingual MP3 Audio Stream
@@ -374,7 +373,7 @@ export const AudioExportSection: React.FC<AudioExportSectionProps> = ({
           </div>
 
           {exportedItems.length === 0 ? (
-            <div className="py-7 text-center rounded-xl border border-dashed border-border/60 bg-muted/10 text-xs text-muted-foreground">
+            <div className="py-7 text-center rounded-lg border border-dashed border-border/60 bg-muted/10 text-xs text-muted-foreground">
               No audio files generated yet. Record natural voice or click &quot;Instant WAV Download&quot; above!
             </div>
           ) : (
@@ -384,7 +383,7 @@ export const AudioExportSection: React.FC<AudioExportSectionProps> = ({
                 return (
                   <div
                     key={item.id}
-                    className="p-3 rounded-xl border border-border/40 bg-card hover:border-primary/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shadow-2xs"
+                    className="p-3 rounded-lg border border-border/40 bg-card hover:border-primary/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shadow-2xs"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <button

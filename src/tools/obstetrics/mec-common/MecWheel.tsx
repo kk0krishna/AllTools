@@ -1,11 +1,21 @@
 "use client";
 
-import React, { useRef, useEffect, useState, useCallback, useMemo } from "react";
+import React, { useRef, useEffect, useLayoutEffect, useState, useCallback, useMemo, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { MecDataset, MecSectorData } from "./types";
-import { Volume2, VolumeX, RotateCcw, ZoomIn, ZoomOut, Maximize2, Minimize2, ChevronLeft, ChevronRight, Compass, Scan, Sparkles, Image as ImageIcon } from "lucide-react";
+import { Volume2, VolumeX, RotateCcw, ZoomIn, ZoomOut, Maximize2, Minimize2, ChevronLeft, ChevronRight, Compass, Scan, Shapes, Image as ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MecSvgWheel } from "./MecSvgWheel";
+
+// Full 360° wheel on desktop, focused top arc on smaller screens.
+const WIDE_QUERY = "(min-width: 1024px)";
+function subscribeWide(onChange: () => void) {
+  const media = window.matchMedia(WIDE_QUERY);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+const getWide = () => window.matchMedia(WIDE_QUERY).matches;
+const getWideOnServer = () => false;
 
 interface MecWheelProps {
   dataset: MecDataset;
@@ -31,18 +41,10 @@ export function MecWheel({
   const [renderMode, setRenderMode] = useState<"svg" | "image">("svg");
 
   // View Mode: 'semicircle' (focused top half with large fonts for small screens) or 'full' (full 360 circle)
-  const [viewMode, setViewMode] = useState<"semicircle" | "full">("semicircle");
-
-  // Automatically adapt view mode based on screen width
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      if (window.innerWidth >= 1024) {
-        setViewMode("full");
-      } else {
-        setViewMode("semicircle");
-      }
-    }
-  }, []);
+  // Follows the screen width until the visitor picks one with the toggle.
+  const isWide = useSyncExternalStore(subscribeWide, getWide, getWideOnServer);
+  const [viewModeChoice, setViewModeChoice] = useState<"semicircle" | "full" | null>(null);
+  const viewMode = viewModeChoice ?? (isWide ? "full" : "semicircle");
 
   // Sound effects toggle
   const [soundEnabled, setSoundEnabled] = useState(false);
@@ -117,6 +119,14 @@ export function MecWheel({
       }
     }
   }, [dataset.sectors, onSectorSelect, playTickSound]);
+
+  // Rotation lives in a ref and is written to the DOM directly (60fps drag).
+  // When the vector or scanned disc mounts, give it the current angle before paint.
+  useLayoutEffect(() => {
+    const transform = `rotate(${currentRotationRef.current}deg)`;
+    if (wheelGroupRef.current) wheelGroupRef.current.style.transform = transform;
+    if (svgWheelGroupRef.current) svgWheelGroupRef.current.style.transform = transform;
+  }, [renderMode]);
 
   // Smooth animate to specific sector center
   const spinToSector = useCallback((sectorIndex: number) => {
@@ -317,11 +327,11 @@ export function MecWheel({
     <div
       ref={containerRef}
       className={`relative w-full flex flex-col items-center justify-center p-1 sm:p-3 select-none touch-none ${
-        isFullscreen ? "fixed inset-0 z-50 bg-background/95 backdrop-blur-xl p-4 overflow-y-auto" : ""
+        isFullscreen ? "fixed inset-0 z-50 bg-background p-4 overflow-y-auto" : ""
       }`}
     >
       {/* Clean Toolbar Header ABOVE the wheel - Completely unobstructed */}
-      <div className="w-full max-w-[580px] flex items-center justify-between gap-1.5 sm:gap-2 mb-2 p-1.5 sm:p-2 rounded-2xl bg-card/90 backdrop-blur-md border border-border/70 shadow-xs z-20">
+      <div className="w-full max-w-[580px] flex items-center justify-between gap-1.5 sm:gap-2 mb-2 p-1.5 sm:p-2 rounded-lg bg-card border border-border z-20">
         {/* Left: Previous / Next Sector Stepper */}
         <div className="flex items-center gap-1">
           <Button
@@ -364,12 +374,12 @@ export function MecWheel({
           >
             {renderMode === "svg" ? (
               <>
-                <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+                <Shapes className="h-3.5 w-3.5 text-muted-foreground" />
                 <span className="hidden xs:inline">Vector</span>
               </>
             ) : (
               <>
-                <ImageIcon className="h-3.5 w-3.5 text-sky-500" />
+                <ImageIcon className="h-3.5 w-3.5 text-muted-foreground" />
                 <span className="hidden xs:inline">Scan</span>
               </>
             )}
@@ -379,7 +389,7 @@ export function MecWheel({
             variant={viewMode === "semicircle" ? "secondary" : "ghost"}
             size="sm"
             className="h-8 px-2 text-xs font-semibold rounded-lg flex items-center gap-1 text-foreground"
-            onClick={() => setViewMode((prev) => (prev === "semicircle" ? "full" : "semicircle"))}
+            onClick={() => setViewModeChoice(viewMode === "semicircle" ? "full" : "semicircle")}
             title={
               viewMode === "semicircle"
                 ? "Show full 360° wheel"
@@ -400,7 +410,7 @@ export function MecWheel({
             title={soundEnabled ? "Mute audio ticks" : "Enable rotation click sound"}
           >
             {soundEnabled ? (
-              <Volume2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              <Volume2 className="h-4 w-4 text-foreground" />
             ) : (
               <VolumeX className="h-4 w-4 text-muted-foreground" />
             )}
@@ -449,11 +459,11 @@ export function MecWheel({
 
       {/* Viewing Slot Top Alignment Indicator at 12 o'clock */}
       <div className="relative z-10 flex flex-col items-center pointer-events-none mb-1">
-        <div className="flex items-center gap-1.5 px-3 py-1 bg-sky-600 dark:bg-sky-500 text-white text-[11px] sm:text-xs font-black rounded-full shadow-md border border-sky-400/50 uppercase tracking-wider">
+        <div className="flex items-center gap-1.5 px-3 py-1 bg-foreground text-background text-[11px] sm:text-xs font-semibold font-mono rounded-full uppercase tracking-wider">
           <Compass className="w-3.5 h-3.5" />
           <span>Active Viewing Window</span>
         </div>
-        <div className="w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-t-[8px] border-t-sky-600 dark:border-t-sky-500 -mt-[1px]" />
+        <div className="w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-t-[8px] border-t-foreground -mt-[1px]" />
       </div>
 
       {/* Main Wheel Responsive Scaled Container with Physics Rotation */}
@@ -479,11 +489,9 @@ export function MecWheel({
           {renderMode === "svg" ? (
             <MecSvgWheel
               dataset={dataset}
-              currentRotation={currentRotationRef.current}
               activeSectorIndex={activeSectorIndex}
               highlightedSectorIndex={highlightedSectorIndex}
               onSectorClick={spinToSector}
-              isDragging={isDragging.current}
               wheelGroupRef={svgWheelGroupRef}
             />
           ) : (
@@ -491,11 +499,7 @@ export function MecWheel({
               {/* ROTATING BASE WHEEL (Lower disc with conditions & concentric scores) */}
               <div
                 ref={wheelGroupRef}
-                className="absolute inset-0 w-full h-full will-change-transform rounded-full shadow-2xl overflow-hidden"
-                style={{
-                  transform: `rotate(${currentRotationRef.current}deg)`,
-                  transition: isDragging.current ? "none" : undefined
-                }}
+                className="absolute inset-0 w-full h-full will-change-transform rounded-full overflow-hidden"
               >
                 <Image
                   src={dataset.lowerWheelImage}
@@ -523,7 +527,7 @@ export function MecWheel({
                           isSelected
                             ? "fill-primary/25 stroke-primary stroke-[3]"
                             : isHighlighted
-                            ? "fill-amber-400/35 stroke-amber-400 stroke-[3] animate-pulse"
+                            ? "fill-foreground/15 stroke-foreground stroke-[3] animate-pulse"
                             : "fill-transparent hover:fill-primary/10 stroke-transparent"
                         }`}
                         onClick={(e) => {
@@ -551,8 +555,8 @@ export function MecWheel({
               </div>
 
               {/* Center Pivot Pin Graphic */}
-              <div className="absolute w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-gradient-to-tr from-slate-800 via-slate-600 to-slate-200 border-2 border-white shadow-xl flex items-center justify-center pointer-events-none z-10">
-                <div className="w-2.5 h-2.5 rounded-full bg-primary ring-2 ring-white/50" />
+              <div className="absolute w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-foreground border-2 border-background flex items-center justify-center pointer-events-none z-10">
+                <div className="w-2.5 h-2.5 rounded-full bg-signal" />
               </div>
             </>
           )}
@@ -561,7 +565,6 @@ export function MecWheel({
 
       {/* User Guidance Micro-text */}
       <div className="mt-2 flex items-center justify-center gap-2 text-[11px] sm:text-xs text-muted-foreground text-center">
-        <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
         <span>Drag or flick to spin &bull; Click sector to center &bull; Step with Prev/Next</span>
       </div>
     </div>

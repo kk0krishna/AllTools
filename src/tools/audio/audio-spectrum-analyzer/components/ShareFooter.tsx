@@ -71,7 +71,7 @@ export function ShareFooter({ result, generateBrandedImageBlob }: ShareFooterPro
   };
 
   return (
-    <div className="pt-5 border-t space-y-4 bg-gradient-to-b from-transparent to-muted/20 -mx-5 -mb-5 p-5 rounded-b-3xl min-w-0">
+    <div className="pt-5 border-t space-y-4 bg-card -mx-5 -mb-5 p-5 rounded-b-3xl min-w-0">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs font-semibold text-foreground min-w-0">
         <span className="flex items-center gap-2 text-sm truncate font-heading font-bold text-foreground">
           <Share2 className="size-4 text-primary shrink-0" />
@@ -87,7 +87,7 @@ export function ShareFooter({ result, generateBrandedImageBlob }: ShareFooterPro
         <Button
           size="sm"
           onClick={handleShare}
-          className="w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-blue-600 hover:opacity-95 text-white gap-2 font-bold shadow-md h-10 text-xs sm:text-sm shrink-0 rounded-xl"
+          className="w-full gap-2 font-bold h-10 text-xs sm:text-sm shrink-0 rounded-lg"
         >
           <Share2 className="size-4 shrink-0" />
           <span className="truncate">Share Report & Image</span>
@@ -97,7 +97,7 @@ export function ShareFooter({ result, generateBrandedImageBlob }: ShareFooterPro
           size="sm"
           variant="outline"
           onClick={handleDownloadImage}
-          className="w-full border-primary/40 hover:bg-primary/10 text-primary gap-2 font-bold h-10 text-xs sm:text-sm shrink-0 rounded-xl shadow-xs"
+          className="w-full border-primary/40 hover:bg-primary/10 text-primary gap-2 font-bold h-10 text-xs sm:text-sm shrink-0 rounded-lg shadow-xs"
         >
           <Download className="size-4 shrink-0" />
           <span className="truncate">Download PNG Image</span>
@@ -107,7 +107,7 @@ export function ShareFooter({ result, generateBrandedImageBlob }: ShareFooterPro
           size="sm"
           variant="secondary"
           onClick={handleCopyText}
-          className="w-full gap-2 font-bold h-10 text-xs sm:text-sm shrink-0 rounded-xl hover:bg-secondary/80"
+          className="w-full gap-2 font-bold h-10 text-xs sm:text-sm shrink-0 rounded-lg hover:bg-secondary/80"
         >
           <Copy className="size-4 shrink-0" />
           <span className="truncate">Copy Report Text</span>
@@ -123,7 +123,7 @@ export function ShareFooter({ result, generateBrandedImageBlob }: ShareFooterPro
           <Button
             size="sm"
             variant="outline"
-            className="border-border/60 hover:border-[#1da1f2] hover:text-[#1da1f2] hover:bg-[#1da1f2]/5 gap-1.5 text-xs font-semibold h-7 px-2.5 rounded-lg shrink-0 transition-colors"
+            className="border-border/60 hover:border-foreground/40 hover:text-foreground hover:bg-muted gap-1.5 text-xs font-semibold h-7 px-2.5 rounded-lg shrink-0 transition-colors"
             onClick={() => {
               const text = `🏆 Clinikkit AUDIO QUALITY AUDIT 🏆\n🎵 Track: ${result.metadata?.title || result.fileName}\n⭐ Quality Grade: GRADE ${result.qualityGrade} (${result.qualityGradeLabel})\n📈 Cutoff: ${(result.cutoffFreq / 1000).toFixed(1)} kHz | Dynamics: DR${result.dynamicRangeScore || 10}\n\nVerify yours free in browser:\nhttps://alltools.web.app/tools/audio/audio-spectrum-analyzer`;
               window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, "_blank");
@@ -138,7 +138,7 @@ export function ShareFooter({ result, generateBrandedImageBlob }: ShareFooterPro
           <Button
             size="sm"
             variant="outline"
-            className="border-border/60 hover:border-emerald-500 hover:text-emerald-500 hover:bg-emerald-500/5 gap-1.5 text-xs font-semibold h-7 px-2.5 rounded-lg shrink-0 transition-colors"
+            className="border-border/60 hover:border-foreground/40 hover:text-foreground hover:bg-muted gap-1.5 text-xs font-semibold h-7 px-2.5 rounded-lg shrink-0 transition-colors"
             onClick={() => {
               const text = `🏆 Clinikkit AUDIO AUDIT 🏆\n🎵 Track: ${result.metadata?.title || result.fileName}\n⭐ Grade: GRADE ${result.qualityGrade} (${result.qualityGradeLabel})\n📈 Cutoff: ${(result.cutoffFreq / 1000).toFixed(1)} kHz | DR${result.dynamicRangeScore || 10}\n\nVerify free in browser: https://alltools.web.app/tools/audio/audio-spectrum-analyzer`;
               window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, "_blank");
@@ -151,7 +151,7 @@ export function ShareFooter({ result, generateBrandedImageBlob }: ShareFooterPro
           <Button
             size="sm"
             variant="outline"
-            className="border-border/60 hover:border-[#0088cc] hover:text-[#0088cc] hover:bg-[#0088cc]/5 gap-1.5 text-xs font-semibold h-7 px-2.5 rounded-lg shrink-0 transition-colors"
+            className="border-border/60 hover:border-foreground/40 hover:text-foreground hover:bg-muted gap-1.5 text-xs font-semibold h-7 px-2.5 rounded-lg shrink-0 transition-colors"
             onClick={() => {
               const text = `🏆 AUDIO AUDIT: ${result.metadata?.title || result.fileName} -> GRADE ${result.qualityGrade} | DR${result.dynamicRangeScore || 10}. Check yours at https://alltools.web.app/tools/audio/audio-spectrum-analyzer`;
               window.open(`https://t.me/share/url?url=${encodeURIComponent("https://alltools.web.app/tools/audio/audio-spectrum-analyzer")}&text=${encodeURIComponent(text)}`, "_blank");
@@ -164,7 +164,7 @@ export function ShareFooter({ result, generateBrandedImageBlob }: ShareFooterPro
           <Button
             size="sm"
             variant="outline"
-            className="border-border/60 hover:border-[#ff4500] hover:text-[#ff4500] hover:bg-[#ff4500]/5 gap-1.5 text-xs font-semibold h-7 px-2.5 rounded-lg shrink-0 transition-colors"
+            className="border-border/60 hover:border-foreground/40 hover:text-foreground hover:bg-muted gap-1.5 text-xs font-semibold h-7 px-2.5 rounded-lg shrink-0 transition-colors"
             onClick={() => {
               const title = `Audio Quality Audit Report: ${result.metadata?.title || result.fileName} -> Grade ${result.qualityGrade} (${result.qualityGradeLabel}) | DR${result.dynamicRangeScore || 10}`;
               window.open(`https://www.reddit.com/submit?title=${encodeURIComponent(title)}&url=${encodeURIComponent("https://alltools.web.app/tools/audio/audio-spectrum-analyzer")}`, "_blank");

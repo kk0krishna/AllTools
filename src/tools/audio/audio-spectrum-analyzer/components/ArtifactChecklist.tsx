@@ -11,10 +11,10 @@ export function ArtifactChecklist({ result }: ArtifactChecklistProps) {
   return (
     <div className="space-y-4">
       {/* 🛡️ PRIORITY 7 – ARTIFACT DETECTION CHECKLIST */}
-      <div className="rounded-2xl bg-card p-5 border-2 space-y-4 shadow-sm">
+      <div className="rounded-lg bg-card p-5 border-2 space-y-4 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
           <h4 className="text-xs font-mono uppercase font-bold tracking-wider text-muted-foreground flex items-center gap-2">
-            <CheckCircle2 className="size-4 text-emerald-500" /> Acoustic Forensics Artifact Checklist
+            <CheckCircle2 className="size-4 text-muted-foreground" /> Acoustic Forensics Artifact Checklist
           </h4>
           <span className="text-[11px] font-mono text-muted-foreground">
             Why this track received Grade {result.qualityGrade || "A"}
@@ -25,16 +25,16 @@ export function ArtifactChecklist({ result }: ArtifactChecklistProps) {
           {(result.artifactChecklist || []).map((chk, idx) => (
             <div
               key={idx}
-              className={`p-3.5 rounded-xl border flex items-start gap-3 transition-all ${
+              className={`p-3.5 rounded-lg border flex items-start gap-3 transition-all ${
                 chk.passed
-                  ? "bg-emerald-500/5 border-emerald-500/25 text-foreground"
-                  : "bg-rose-500/5 border-rose-500/25 text-foreground"
+                  ? "bg-ok/5 border-ok/25 text-foreground"
+                  : "bg-alarm/5 border-alarm/25 text-foreground"
               }`}
             >
               {chk.passed ? (
-                <CheckCircle2 className="size-4 text-emerald-500 shrink-0 mt-0.5" />
+                <CheckCircle2 className="size-4 text-ok shrink-0 mt-0.5" />
               ) : (
-                <XCircle className="size-4 text-rose-500 shrink-0 mt-0.5" />
+                <XCircle className="size-4 text-alarm shrink-0 mt-0.5" />
               )}
               <div className="space-y-0.5 text-xs min-w-0">
                 <p className="font-bold font-mono text-foreground break-words">{chk.label}</p>
@@ -46,7 +46,7 @@ export function ArtifactChecklist({ result }: ArtifactChecklistProps) {
       </div>
 
       {/* Executive Audit Notes */}
-      <div className="rounded-xl bg-background/80 p-4 border text-xs text-muted-foreground space-y-1.5 font-mono">
+      <div className="rounded-lg bg-background/80 p-4 border text-xs text-muted-foreground space-y-1.5 font-mono">
         <div className="flex items-start gap-2">
           <span className="text-primary font-bold shrink-0">▶ Bandwidth Audit:</span>
           <span>{result.assessmentReport?.bandwidthComment}</span>

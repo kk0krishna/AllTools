@@ -3,9 +3,9 @@
 import React, { useState } from "react";
 import { MecDataset } from "./types";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./Tabs";
-import { CheckCircle2, AlertCircle, Clock, ShieldCheck, Pill, Syringe, HeartHandshake, Baby, Sparkles, Download, FileText } from "lucide-react";
+import { CheckCircle2, AlertCircle, Clock, ShieldCheck, Pill, HeartHandshake, Baby, BadgeCheck, Download } from "lucide-react";
 
 interface AdditionalInfoViewProps {
   dataset: MecDataset;
@@ -25,7 +25,7 @@ export function AdditionalInfoView({ dataset }: AdditionalInfoViewProps) {
   return (
     <div className="space-y-4">
       {/* Official Guidelines & Reference Document Download Banner */}
-      <div className="p-4 rounded-2xl border border-primary/20 bg-primary/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+      <div className="p-4 rounded-lg border border-primary/20 bg-primary/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
         <div className="space-y-0.5">
           <div className="flex items-center gap-1.5 text-xs font-bold text-primary">
             <ShieldCheck className="w-4 h-4" />
@@ -47,7 +47,7 @@ export function AdditionalInfoView({ dataset }: AdditionalInfoViewProps) {
           download={dataset.wheelId === "india-mec-2022" ? "India-Adapted-WHO-MEC-Reference-Guide.pdf" : "WHO-MEC-Wheel-5th-Edition-Official.pdf"}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-1.5 text-xs font-bold px-4 py-2.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shrink-0 shadow-sm"
+          className="inline-flex items-center justify-center gap-1.5 text-xs font-bold px-4 py-2.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shrink-0 shadow-sm"
         >
           <Download className="w-4 h-4" />
           <span>Download Reference PDF</span>
@@ -93,9 +93,9 @@ export function AdditionalInfoView({ dataset }: AdditionalInfoViewProps) {
 
             <CardContent className="p-4 sm:p-5 space-y-4">
               {/* Highlight callout on Cu-IUD */}
-              <div className="p-4 rounded-xl bg-primary/10 border border-primary/20 space-y-1.5">
+              <div className="p-4 rounded-lg bg-primary/10 border border-primary/20 space-y-1.5">
                 <span className="font-bold text-sm text-primary flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4" /> Copper IUD / IUCD: The Gold Standard in Emergency Contraception
+                  <BadgeCheck className="w-4 h-4" /> Copper IUD / IUCD: The Gold Standard in Emergency Contraception
                 </span>
                 <p className="text-xs sm:text-sm text-foreground leading-relaxed">
                   The copper IUD can be inserted within <strong>5 days (120 hours)</strong> of unprotected intercourse and provides <strong>&gt;99% efficacy</strong> (failure rate &lt; 0.1%). It also provides continuous reversible contraception for up to <strong>10–12 years</strong> thereafter.
@@ -104,7 +104,7 @@ export function AdditionalInfoView({ dataset }: AdditionalInfoViewProps) {
 
               {/* EC Table */}
               {dataset.emergencyContraception && (
-                <div className="overflow-x-auto border border-border/60 rounded-xl">
+                <div className="overflow-x-auto border border-border/60 rounded-lg">
                   <table className="w-full text-xs text-left">
                     <thead className="bg-muted/50 uppercase font-mono text-[11px] text-muted-foreground border-b border-border/60">
                       <tr>
@@ -132,12 +132,12 @@ export function AdditionalInfoView({ dataset }: AdditionalInfoViewProps) {
                               <span className="px-2 py-0.5 rounded bg-muted">{item.coc}</span>
                             </td>
                           )}
-                          <td className="p-3 text-center font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                            <span className="px-2 py-0.5 rounded bg-emerald-500/15">{item.lng}</span>
+                          <td className="p-3 text-center font-mono font-semibold">
+                            <span className="px-2 py-0.5 rounded bg-muted">{item.lng}</span>
                           </td>
                           {item.upa && (
-                            <td className="p-3 text-center font-mono font-bold text-blue-600 dark:text-blue-400">
-                              <span className="px-2 py-0.5 rounded bg-blue-500/15">{item.upa}</span>
+                            <td className="p-3 text-center font-mono font-semibold">
+                              <span className="px-2 py-0.5 rounded bg-muted">{item.upa}</span>
                             </td>
                           )}
                           <td className="p-3 text-muted-foreground text-[11px]">
@@ -174,7 +174,7 @@ export function AdditionalInfoView({ dataset }: AdditionalInfoViewProps) {
           <Card className="border border-border/70 shadow-sm bg-card">
             <CardHeader className="p-4 sm:p-5 border-b border-border/50">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-emerald-500" />
+                <ShieldCheck className="w-5 h-5 text-emerald-700" />
                 <CardTitle className="text-lg font-bold">
                   Conditions That Are Category 1 & 2 For ALL Methods
                 </CardTitle>
@@ -186,7 +186,7 @@ export function AdditionalInfoView({ dataset }: AdditionalInfoViewProps) {
 
             <CardContent className="p-4 sm:p-5 space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="p-4 rounded-xl bg-card border border-border/70 space-y-2">
+                <div className="p-4 rounded-lg bg-card border border-border/70 space-y-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-primary block">
                     Reproductive Conditions
                   </span>
@@ -199,7 +199,7 @@ export function AdditionalInfoView({ dataset }: AdditionalInfoViewProps) {
                   </ul>
                 </div>
 
-                <div className="p-4 rounded-xl bg-card border border-border/70 space-y-2">
+                <div className="p-4 rounded-lg bg-card border border-border/70 space-y-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-primary block">
                     Medical Conditions
                   </span>
@@ -212,7 +212,7 @@ export function AdditionalInfoView({ dataset }: AdditionalInfoViewProps) {
                   </ul>
                 </div>
 
-                <div className="p-4 rounded-xl bg-card border border-border/70 space-y-2">
+                <div className="p-4 rounded-lg bg-card border border-border/70 space-y-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-primary block">
                     Other Characteristics
                   </span>
@@ -249,7 +249,7 @@ export function AdditionalInfoView({ dataset }: AdditionalInfoViewProps) {
                 {/* Female Sterilization */}
                 <div className="space-y-3">
                   <h4 className="text-sm font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-foreground" />
                     Female Sterilization (Minilaparotomy / Laparoscopic Tubal Ligation)
                   </h4>
 
@@ -263,7 +263,7 @@ export function AdditionalInfoView({ dataset }: AdditionalInfoViewProps) {
                       }[item.category];
 
                       return (
-                        <div key={item.category} className={`p-3.5 rounded-xl border ${colors} space-y-2`}>
+                        <div key={item.category} className={`p-3.5 rounded-lg border ${colors} space-y-2`}>
                           <div className="flex items-center gap-2">
                             <span className="px-2 py-0.5 font-mono font-bold rounded bg-background text-sm">
                               Category {item.category}
@@ -287,7 +287,7 @@ export function AdditionalInfoView({ dataset }: AdditionalInfoViewProps) {
                 {/* Male Sterilization */}
                 <div className="space-y-3 pt-4 border-t border-border/50">
                   <h4 className="text-sm font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-foreground" />
                     Male Sterilization (Non-Scalpel Vasectomy - NSV)
                   </h4>
 
@@ -301,7 +301,7 @@ export function AdditionalInfoView({ dataset }: AdditionalInfoViewProps) {
                       }[item.category];
 
                       return (
-                        <div key={item.category} className={`p-3.5 rounded-xl border ${colors} space-y-2`}>
+                        <div key={item.category} className={`p-3.5 rounded-lg border ${colors} space-y-2`}>
                           <div className="flex items-center gap-2">
                             <span className="px-2 py-0.5 font-mono font-bold rounded bg-background text-sm">
                               Category {item.category}
@@ -321,7 +321,7 @@ export function AdditionalInfoView({ dataset }: AdditionalInfoViewProps) {
                     })}
                   </div>
 
-                  <div className="p-3 bg-muted/40 rounded-xl text-xs text-muted-foreground space-y-1">
+                  <div className="p-3 bg-muted/40 rounded-lg text-xs text-muted-foreground space-y-1">
                     <strong>Critical Vasectomy Follow-up Rule:</strong> Vasectomy is not immediately effective. Sperm remain stored in the ampulla. The client must use alternative contraceptive protection (e.g. condoms) for <strong>3 months</strong> or until semen analysis confirms azoospermia (zero sperm).
                   </div>
                 </div>
@@ -347,7 +347,7 @@ export function AdditionalInfoView({ dataset }: AdditionalInfoViewProps) {
               </CardHeader>
 
               <CardContent className="p-4 sm:p-5 space-y-4">
-                <div className="overflow-x-auto border border-border/60 rounded-xl">
+                <div className="overflow-x-auto border border-border/60 rounded-lg">
                   <table className="w-full text-xs text-left">
                     <thead className="bg-muted/50 uppercase font-mono text-[11px] text-muted-foreground border-b border-border/60">
                       <tr>
@@ -370,14 +370,14 @@ export function AdditionalInfoView({ dataset }: AdditionalInfoViewProps) {
                           </td>
                           <td className="p-3 text-center font-mono font-bold">{arv.chcScore}</td>
                           <td className="p-3 text-center font-mono font-bold">{arv.popScore}</td>
-                          <td className="p-3 text-center font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                          <td className="p-3 text-center font-mono font-bold text-emerald-700 dark:text-emerald-400">
                             {arv.dmpaScore}
                           </td>
                           <td className="p-3 text-center font-mono font-bold">{arv.implantsScore}</td>
-                          <td className="p-3 text-center font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                          <td className="p-3 text-center font-mono font-bold text-emerald-700 dark:text-emerald-400">
                             {arv.lngIudScore}
                           </td>
-                          <td className="p-3 text-center font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                          <td className="p-3 text-center font-mono font-bold text-emerald-700 dark:text-emerald-400">
                             {arv.cuIudScore}
                           </td>
                         </tr>
@@ -406,7 +406,7 @@ export function AdditionalInfoView({ dataset }: AdditionalInfoViewProps) {
             </CardHeader>
 
             <CardContent className="p-4 sm:p-5 space-y-5">
-              <div className="p-4 rounded-xl bg-muted/30 border border-border/60 space-y-3">
+              <div className="p-4 rounded-lg bg-muted/30 border border-border/60 space-y-3">
                 <span className="text-xs font-bold uppercase tracking-wider text-foreground block">
                   ALL THREE of the following criteria MUST be met:
                 </span>
@@ -468,16 +468,16 @@ export function AdditionalInfoView({ dataset }: AdditionalInfoViewProps) {
 
               {/* Validation Result Box */}
               <div
-                className={`p-4 rounded-xl border flex items-start gap-3 transition-colors ${
+                className={`p-4 rounded-lg border flex items-start gap-3 transition-colors ${
                   isLamEffective
-                    ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-300"
-                    : "bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-300"
+                    ? "bg-ok/10 border-ok/30 text-ok"
+                    : "bg-caution/10 border-caution/30 text-caution"
                 }`}
               >
                 {isLamEffective ? (
-                  <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-5 h-5 text-ok shrink-0 mt-0.5" />
                 ) : (
-                  <AlertCircle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+                  <AlertCircle className="w-5 h-5 text-caution shrink-0 mt-0.5" />
                 )}
                 <div className="space-y-1 text-xs sm:text-sm">
                   <strong>

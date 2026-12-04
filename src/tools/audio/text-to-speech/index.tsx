@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useMemo, useSyncExternalStore } from "react";
 import { VoiceOption, AudioExportItem } from "./types";
 import {
   parseVoice,
@@ -15,9 +15,36 @@ import { VoiceSelector } from "./components/VoiceSelector";
 import { VoiceAcoustics } from "./components/VoiceAcoustics";
 import { AudioVisualizer } from "./components/AudioVisualizer";
 import { AudioExportSection } from "./components/AudioExportSection";
-import { Card, CardContent } from "@/components/ui/card";
+
 import { Badge } from "@/components/ui/badge";
-import { Sparkles, ShieldCheck, Zap, Headphones, Volume2, Info } from "lucide-react";
+import { ShieldCheck, Zap, Headphones, Info } from "lucide-react";
+
+// Browser voices are an external store: they arrive asynchronously via `voiceschanged`.
+const NO_VOICES: SpeechSynthesisVoice[] = [];
+let voiceCacheKey = "";
+let voiceCache: SpeechSynthesisVoice[] = NO_VOICES;
+const hasSpeech = () => typeof window !== "undefined" && "speechSynthesis" in window;
+
+function subscribeVoices(onChange: () => void) {
+  if (!hasSpeech()) return () => {};
+  const synth = window.speechSynthesis;
+  synth.addEventListener("voiceschanged", onChange);
+  return () => synth.removeEventListener("voiceschanged", onChange);
+}
+
+// getVoices() returns a fresh array each call; hand React the same one until the list changes.
+function getVoicesSnapshot(): SpeechSynthesisVoice[] {
+  if (!hasSpeech()) return NO_VOICES;
+  const list = window.speechSynthesis.getVoices();
+  const key = list.map((v) => v.voiceURI).join("|");
+  if (key !== voiceCacheKey) {
+    voiceCacheKey = key;
+    voiceCache = list;
+  }
+  return voiceCache;
+}
+
+const getServerVoices = (): SpeechSynthesisVoice[] => NO_VOICES;
 
 export function TextToSpeechStudio() {
   // Script state
@@ -26,8 +53,20 @@ export function TextToSpeechStudio() {
   );
 
   // Voices state
-  const [voices, setVoices] = useState<VoiceOption[]>([]);
-  const [selectedVoice, setSelectedVoice] = useState<VoiceOption | null>(null);
+  const rawVoices = useSyncExternalStore(subscribeVoices, getVoicesSnapshot, getServerVoices);
+  const voices = useMemo<VoiceOption[]>(() => sortVoices(rawVoices.map(parseVoice)), [rawVoices]);
+
+  // Keep the visitor's pick while it exists; otherwise the best natural English voice, then the first.
+  const [pickedVoiceURI, setPickedVoiceURI] = useState<string | null>(null);
+  const selectedVoice = useMemo<VoiceOption | null>(
+    () =>
+      voices.find((v) => v.voice.voiceURI === pickedVoiceURI) ??
+      voices.find((v) => v.isNatural && v.lang.startsWith("en")) ??
+      voices[0] ??
+      null,
+    [voices, pickedVoiceURI]
+  );
+  const setSelectedVoice = (v: VoiceOption) => setPickedVoiceURI(v.voice.voiceURI);
 
   // Acoustics state
   const [rate, setRate] = useState<number>(1.0);
@@ -59,32 +98,9 @@ export function TextToSpeechStudio() {
   const sentenceIndexRef = useRef<number>(0);
   const isPlayingRef = useRef<boolean>(false);
 
-  // Load voices from browser
-  const loadVoices = useCallback(() => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    const rawVoices = window.speechSynthesis.getVoices();
-    if (rawVoices.length === 0) return;
-
-    const parsed = rawVoices.map(parseVoice);
-    const sorted = sortVoices(parsed);
-    setVoices(sorted);
-
-    setSelectedVoice((current) => {
-      if (current) {
-        const stillExists = sorted.find((v) => v.voice.voiceURI === current.voice.voiceURI);
-        if (stillExists) return stillExists;
-      }
-      // Pick best natural voice or first available
-      const natural = sorted.find((v) => v.isNatural && v.lang.startsWith("en"));
-      return natural || sorted[0] || null;
-    });
-  }, []);
-
+  // Stop speech and any capture when the studio unmounts.
   useEffect(() => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    loadVoices();
-    window.speechSynthesis.onvoiceschanged = loadVoices;
-
+    if (!hasSpeech()) return;
     return () => {
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
@@ -97,11 +113,13 @@ export function TextToSpeechStudio() {
       playTokenRef.current++;
       exportedRef.current.forEach((item) => item.url && URL.revokeObjectURL(item.url));
     };
-  }, [loadVoices]);
+  }, []);
 
-  // Update sentences breakdown
-  const sentences = splitIntoSentences(text);
-  sentencesRef.current = sentences;
+  // Update sentences breakdown; playback callbacks read the latest list through the ref.
+  const sentences = useMemo(() => splitIntoSentences(text), [text]);
+  useEffect(() => {
+    sentencesRef.current = sentences;
+  }, [sentences]);
 
   // Latest settings for utterances queued from old closures (onend → next sentence)
   const settingsRef = useRef({ selectedVoice, rate, pitch, volume });
@@ -318,9 +336,9 @@ export function TextToSpeechStudio() {
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
       {/* Studio Banner */}
-      <div className="p-4 sm:p-5 rounded-2xl border border-primary/20 bg-gradient-to-r from-primary/10 via-pink-500/5 to-indigo-500/10 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 rounded-lg border border-border bg-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="size-11 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary shadow-xs shrink-0">
+          <div className="size-11 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground shrink-0">
             <Headphones className="size-6" />
           </div>
           <div>
@@ -328,7 +346,7 @@ export function TextToSpeechStudio() {
               <h2 className="font-heading font-bold text-lg sm:text-xl text-foreground">
                 Instant Text to Natural Voice Studio
               </h2>
-              <Badge className="bg-pink-500/10 text-pink-600 dark:text-pink-400 border border-pink-500/20 text-[10px] hidden sm:inline-flex">
+              <Badge variant="outline" className="font-mono text-[10px] hidden sm:inline-flex">
                 Neural TTS Engine
               </Badge>
             </div>
@@ -339,7 +357,7 @@ export function TextToSpeechStudio() {
         </div>
 
         <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground shrink-0">
-          <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+          <span className="flex items-center gap-1 text-foreground">
             <ShieldCheck className="size-3.5" />
             <span>100% Local Privacy</span>
           </span>

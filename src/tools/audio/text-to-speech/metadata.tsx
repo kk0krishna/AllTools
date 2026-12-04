@@ -1,16 +1,13 @@
 import { ToolEntry } from "@/tools/registry";
 import { TextToSpeechStudio } from "./index";
-import { Card, CardContent } from "@/components/ui/card";
+
 import {
   BookOpen,
   ChevronDown,
   ShieldCheck,
-  Headphones,
   FileAudio,
-  Zap,
-  Mic,
   Sliders,
-  Sparkles,
+  Asterisk,
 } from "lucide-react";
 
 export const textToSpeechEntry: ToolEntry = {
@@ -60,10 +57,10 @@ export const textToSpeechEntry: ToolEntry = {
       {/* Accordions */}
       <div className="space-y-3">
         {/* Accordion 1: Natural Neural Voices vs Standard Formant Synthesis */}
-        <details className="group rounded-2xl border bg-card/60 overflow-hidden transition-all duration-300 shadow-xs">
+        <details className="group rounded-lg border bg-card/60 overflow-hidden transition-all duration-300 shadow-xs">
           <summary className="cursor-pointer p-4 sm:p-5 flex items-center justify-between font-heading font-bold text-base text-foreground hover:bg-muted/40 transition-colors list-none select-none">
             <span className="flex items-center gap-2.5">
-              <Sparkles className="size-5 text-primary shrink-0" />
+              <Asterisk className="size-5 text-primary shrink-0" />
               <span>What Makes Neural & Natural Voices Sound Human?</span>
             </span>
             <ChevronDown className="size-5 text-muted-foreground group-open:rotate-180 transition-transform duration-300 shrink-0 ml-2" />
@@ -75,17 +72,17 @@ export const textToSpeechEntry: ToolEntry = {
             <p>
               <strong>Neural and Natural Voices</strong> (such as Microsoft&apos;s Jenny, Guy, and Aria, or Google&apos;s Neural TTS) use deep neural networks trained on hundreds of hours of high-definition human studio recordings. They accurately simulate human breath cadences, micro-inflections, emotional tone, and contextual rhythm.
             </p>
-            <p className="text-xs bg-muted/40 p-3 rounded-xl border border-border/40">
-              💡 <strong>Pro Tip:</strong> On Windows 10/11 and Microsoft Edge, you gain automatic access to over 400+ Microsoft Online Natural voices for free, offering voice actor quality without any monthly subscription.
+            <p className="text-xs bg-muted/40 p-3 rounded-lg border border-border/40">
+              <strong>Pro Tip:</strong> On Windows 10/11 and Microsoft Edge, you gain automatic access to over 400+ Microsoft Online Natural voices for free, offering voice actor quality without any monthly subscription.
             </p>
           </div>
         </details>
 
         {/* Accordion 2: How to Export Speech to Audio Files */}
-        <details className="group rounded-2xl border bg-card/60 overflow-hidden transition-all duration-300 shadow-xs">
+        <details className="group rounded-lg border bg-card/60 overflow-hidden transition-all duration-300 shadow-xs">
           <summary className="cursor-pointer p-4 sm:p-5 flex items-center justify-between font-heading font-bold text-base text-foreground hover:bg-muted/40 transition-colors list-none select-none">
             <span className="flex items-center gap-2.5">
-              <FileAudio className="size-5 text-emerald-500 shrink-0" />
+              <FileAudio className="size-5 text-muted-foreground shrink-0" />
               <span>How Audio File Generation Works (WAV vs WebM vs MP3)</span>
             </span>
             <ChevronDown className="size-5 text-muted-foreground group-open:rotate-180 transition-transform duration-300 shrink-0 ml-2" />
@@ -106,10 +103,10 @@ export const textToSpeechEntry: ToolEntry = {
         </details>
 
         {/* Accordion 3: Voiceover Best Practices */}
-        <details className="group rounded-2xl border bg-card/60 overflow-hidden transition-all duration-300 shadow-xs">
+        <details className="group rounded-lg border bg-card/60 overflow-hidden transition-all duration-300 shadow-xs">
           <summary className="cursor-pointer p-4 sm:p-5 flex items-center justify-between font-heading font-bold text-base text-foreground hover:bg-muted/40 transition-colors list-none select-none">
             <span className="flex items-center gap-2.5">
-              <Sliders className="size-5 text-indigo-500 shrink-0" />
+              <Sliders className="size-5 text-muted-foreground shrink-0" />
               <span>Pacing, Pitch & Punctuation Tips for Voiceovers</span>
             </span>
             <ChevronDown className="size-5 text-muted-foreground group-open:rotate-180 transition-transform duration-300 shrink-0 ml-2" />
@@ -136,7 +133,7 @@ export const textToSpeechEntry: ToolEntry = {
         </details>
 
         {/* Accordion 4: Privacy & Client-Side Architecture */}
-        <details className="group rounded-2xl border bg-card/60 overflow-hidden transition-all duration-300 shadow-xs">
+        <details className="group rounded-lg border bg-card/60 overflow-hidden transition-all duration-300 shadow-xs">
           <summary className="cursor-pointer p-4 sm:p-5 flex items-center justify-between font-heading font-bold text-base text-foreground hover:bg-muted/40 transition-colors list-none select-none">
             <span className="flex items-center gap-2.5">
               <ShieldCheck className="size-5 text-primary shrink-0" />

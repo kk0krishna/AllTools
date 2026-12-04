@@ -40,7 +40,7 @@ export const whoMecWheelEntry: ToolEntry = {
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-          <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 space-y-1">
+          <div className="p-4 rounded-lg border border-emerald-500/30 bg-emerald-500/5 space-y-1">
             <strong className="text-emerald-700 dark:text-emerald-400 block font-bold text-base">
               Category 1: Use method in any circumstance
             </strong>
@@ -49,7 +49,7 @@ export const whoMecWheelEntry: ToolEntry = {
             </p>
           </div>
 
-          <div className="p-4 rounded-xl border border-blue-500/30 bg-blue-500/5 space-y-1">
+          <div className="p-4 rounded-lg border border-blue-500/30 bg-blue-500/5 space-y-1">
             <strong className="text-blue-700 dark:text-blue-400 block font-bold text-base">
               Category 2: Generally use the method
             </strong>
@@ -58,7 +58,7 @@ export const whoMecWheelEntry: ToolEntry = {
             </p>
           </div>
 
-          <div className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/5 space-y-1">
+          <div className="p-4 rounded-lg border border-amber-500/30 bg-amber-500/5 space-y-1">
             <strong className="text-amber-700 dark:text-amber-400 block font-bold text-base">
               Category 3: Use of method not usually recommended
             </strong>
@@ -67,7 +67,7 @@ export const whoMecWheelEntry: ToolEntry = {
             </p>
           </div>
 
-          <div className="p-4 rounded-xl border border-rose-500/30 bg-rose-500/5 space-y-1">
+          <div className="p-4 rounded-lg border border-rose-500/30 bg-rose-500/5 space-y-1">
             <strong className="text-rose-700 dark:text-rose-400 block font-bold text-base">
               Category 4: Method NOT to be used
             </strong>
@@ -88,7 +88,7 @@ export const whoMecWheelEntry: ToolEntry = {
       <section className="space-y-4">
         <h3 className="text-xl font-semibold font-heading">Frequently Asked Questions (FAQs)</h3>
         <div className="space-y-3">
-          <details className="bg-card p-4 rounded-xl border border-border/60">
+          <details className="bg-card p-4 rounded-lg border border-border/60">
             <summary className="font-semibold cursor-pointer text-sm">
               Can a woman over 35 years who smokes use Combined Oral Contraceptive pills?
             </summary>
@@ -97,7 +97,7 @@ export const whoMecWheelEntry: ToolEntry = {
             </p>
           </details>
 
-          <details className="bg-card p-4 rounded-xl border border-border/60">
+          <details className="bg-card p-4 rounded-lg border border-border/60">
             <summary className="font-semibold cursor-pointer text-sm">
               Which contraceptives are safe in patients with migraine with aura?
             </summary>
@@ -106,7 +106,7 @@ export const whoMecWheelEntry: ToolEntry = {
             </p>
           </details>
 
-          <details className="bg-card p-4 rounded-xl border border-border/60">
+          <details className="bg-card p-4 rounded-lg border border-border/60">
             <summary className="font-semibold cursor-pointer text-sm">
               When can a postpartum breastfeeding mother safely start contraception?
             </summary>
@@ -115,7 +115,7 @@ export const whoMecWheelEntry: ToolEntry = {
             </p>
           </details>
 
-          <details className="bg-card p-4 rounded-xl border border-border/60">
+          <details className="bg-card p-4 rounded-lg border border-border/60">
             <summary className="font-semibold cursor-pointer text-sm">
               Do any of these methods protect against Sexually Transmitted Infections (STIs) and HIV?
             </summary>

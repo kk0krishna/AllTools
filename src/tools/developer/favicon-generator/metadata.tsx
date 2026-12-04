@@ -39,7 +39,7 @@ export const faviconGeneratorEntry: ToolEntry = {
           Our generator provides a zip file containing everything you need for broad compatibility across legacy and modern platforms:
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
-          <div className="bg-muted/50 p-4 rounded-xl border border-border/50">
+          <div className="bg-muted/50 p-4 rounded-lg border border-border/50">
             <h4 className="font-bold mb-2">Browser Tabs (Classic)</h4>
             <ul className="m-0 text-sm">
               <li><strong>favicon.ico:</strong> The universal fallback containing 16x16, 32x32, and 48x48 sizes.</li>
@@ -47,7 +47,7 @@ export const faviconGeneratorEntry: ToolEntry = {
               <li><strong>favicon-32x32.png:</strong> High-DPI tab icon.</li>
             </ul>
           </div>
-          <div className="bg-muted/50 p-4 rounded-xl border border-border/50">
+          <div className="bg-muted/50 p-4 rounded-lg border border-border/50">
             <h4 className="font-bold mb-2">Mobile & PWAs (Modern)</h4>
             <ul className="m-0 text-sm">
               <li><strong>apple-touch-icon.png:</strong> 180x180 icon for iOS home screens.</li>
@@ -66,7 +66,7 @@ export const faviconGeneratorEntry: ToolEntry = {
           <li><strong>Extract to Root:</strong> Unzip the files and upload them directly into the root folder of your website (e.g., <code>public/</code> for Next.js, or the main <code>www</code> folder).</li>
           <li><strong>Update HTML:</strong> Paste the snippet below into the <code>&lt;head&gt;</code> section of your global HTML or layout file.</li>
         </ol>
-        <pre className="overflow-x-auto bg-slate-950 text-slate-50 p-4 rounded-lg text-sm mt-4">
+        <pre className="overflow-x-auto whitespace-pre-wrap break-words bg-muted text-foreground border border-border font-mono p-4 rounded-lg text-sm mt-4">
           <code>{`<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">

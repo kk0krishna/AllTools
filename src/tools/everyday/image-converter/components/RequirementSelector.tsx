@@ -4,7 +4,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Settings2, CheckCircle2, Share } from "lucide-react";
 import { PRESETS, Requirement } from "../presets";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 interface RequirementSelectorProps {
   presetId: string | null;
@@ -14,7 +14,7 @@ interface RequirementSelectorProps {
 }
 
 export function RequirementSelector({ presetId, onSelectPreset, req, onChangeReq }: RequirementSelectorProps) {
-  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [showAdvanced, setShowAdvanced] = useState(presetId === 'custom');
   const [copied, setCopied] = useState(false);
   const [activeCategory, setActiveCategory] = useState<'general' | 'passports' | 'exams'>('passports');
 
@@ -30,13 +30,13 @@ export function RequirementSelector({ presetId, onSelectPreset, req, onChangeReq
     }
   };
 
-  useEffect(() => {
-    if (presetId === 'custom') {
-      setShowAdvanced(true);
-    } else {
-      setShowAdvanced(false);
-    }
-  }, [presetId]);
+  // Details open by default for a custom preset, closed for the others; re-applied
+  // whenever the preset changes, while the visitor can still toggle them.
+  const [detailsPresetId, setDetailsPresetId] = useState(presetId);
+  if (detailsPresetId !== presetId) {
+    setDetailsPresetId(presetId);
+    setShowAdvanced(presetId === 'custom');
+  }
 
   return (
     <Card className="border-2 shadow-sm overflow-hidden border-border/50 animate-in fade-in">
@@ -67,7 +67,7 @@ export function RequirementSelector({ presetId, onSelectPreset, req, onChangeReq
             </div>
 
             <div className="space-y-4">
-              <div className="flex gap-2 p-1 bg-muted/40 rounded-xl w-full sm:w-fit overflow-x-auto scrollbar-none">
+              <div className="flex gap-2 p-1 bg-muted/40 rounded-lg w-full sm:w-fit overflow-x-auto scrollbar-none">
                 <button 
                   className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all flex-shrink-0 ${activeCategory === 'passports' ? 'bg-background shadow-sm text-foreground ring-1 ring-border' : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'}`}
                   onClick={() => setActiveCategory('passports')}
@@ -102,18 +102,18 @@ export function RequirementSelector({ presetId, onSelectPreset, req, onChangeReq
                 </h4>
               </div>
               {PRESETS[presetId].authority && (
-                <div className="flex w-fit items-center text-xs font-semibold bg-green-500/10 text-green-600 px-2.5 py-1 rounded-full border border-green-500/20 sm:ml-2">
+                <div className="flex w-fit items-center text-xs font-semibold bg-muted text-foreground px-2.5 py-1 rounded-full border border-border sm:ml-2">
                   <CheckCircle2 className="w-3.5 h-3.5 mr-1.5" /> Verified by {PRESETS[presetId].authority}
                 </div>
               )}
             </div>
 
-            <div className="bg-primary/5 rounded-xl p-4 sm:p-5 border border-primary/10">
+            <div className="bg-primary/5 rounded-lg p-4 sm:p-5 border border-primary/10">
               <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-3 mb-6">
                 <h4 className="font-bold text-sm text-primary tracking-wide">YOUR REQUIREMENTS</h4>
                 <div className="flex flex-row flex-wrap gap-2">
                   <Button variant="ghost" size="sm" className="h-8 text-xs font-medium bg-background/50 hover:bg-background border shadow-sm" onClick={handleShare}>
-                    {copied ? <CheckCircle2 className="w-3.5 h-3.5 mr-1.5 text-green-500" /> : <Share className="w-3.5 h-3.5 mr-1.5"/>}
+                    {copied ? <CheckCircle2 className="w-3.5 h-3.5 mr-1.5 text-ok" /> : <Share className="w-3.5 h-3.5 mr-1.5"/>}
                     {copied ? "Copied Link!" : "Share Preset"}
                   </Button>
                   <Button variant="ghost" size="sm" className="h-8 text-xs font-medium bg-background/50 hover:bg-background border shadow-sm" onClick={() => setShowAdvanced(!showAdvanced)}>
@@ -201,13 +201,13 @@ export function RequirementSelector({ presetId, onSelectPreset, req, onChangeReq
               ) : (
                 <div className="flex flex-wrap gap-2 sm:gap-3">
                   <div className="flex items-center text-xs sm:text-sm font-semibold bg-background px-3 py-1.5 rounded-full border shadow-sm text-foreground">
-                    <CheckCircle2 className="w-3 h-3 sm:w-4 sm:h-4 text-green-500 mr-1.5 sm:mr-2"/> Format: {req.format.split('/')[1].toUpperCase()}
+                    <CheckCircle2 className="w-3 h-3 sm:w-4 sm:h-4 text-ok mr-1.5 sm:mr-2"/> Format: {req.format.split('/')[1].toUpperCase()}
                   </div>
                   <div className="flex items-center text-xs sm:text-sm font-semibold bg-background px-3 py-1.5 rounded-full border shadow-sm text-foreground">
-                    <CheckCircle2 className="w-3 h-3 sm:w-4 sm:h-4 text-green-500 mr-1.5 sm:mr-2"/> Size: {req.minKB && req.maxKB ? `${req.minKB}–${req.maxKB} KB` : req.maxKB ? `≤ ${req.maxKB} KB` : req.minKB ? `≥ ${req.minKB} KB` : 'Original'}
+                    <CheckCircle2 className="w-3 h-3 sm:w-4 sm:h-4 text-ok mr-1.5 sm:mr-2"/> Size: {req.minKB && req.maxKB ? `${req.minKB}–${req.maxKB} KB` : req.maxKB ? `≤ ${req.maxKB} KB` : req.minKB ? `≥ ${req.minKB} KB` : 'Original'}
                   </div>
                   <div className="flex items-center text-xs sm:text-sm font-semibold bg-background px-3 py-1.5 rounded-full border shadow-sm text-foreground">
-                    <CheckCircle2 className="w-3 h-3 sm:w-4 sm:h-4 text-green-500 mr-1.5 sm:mr-2"/> Dims: {req.width || req.height ? `${req.width || 'Original'} × ${req.height || 'Original'} px` : 'Original'}
+                    <CheckCircle2 className="w-3 h-3 sm:w-4 sm:h-4 text-ok mr-1.5 sm:mr-2"/> Dims: {req.width || req.height ? `${req.width || 'Original'} × ${req.height || 'Original'} px` : 'Original'}
                   </div>
                 </div>
               )}

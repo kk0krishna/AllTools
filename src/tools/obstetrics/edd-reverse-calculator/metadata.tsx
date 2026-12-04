@@ -29,14 +29,14 @@ export const eddReverseCalculatorEntry: ToolEntry = {
       <h3 className="text-xl font-semibold font-heading mt-6">Frequently Asked Questions (FAQs)</h3>
       
       <div className="space-y-4">
-        <details className="bg-card p-4 rounded-xl border border-border/60">
+        <details className="bg-card p-4 rounded-lg border border-border/60">
           <summary className="font-semibold cursor-pointer">How accurate is reverse conception dating?</summary>
           <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
             For IVF and IUI pregnancies where the delivery due date was established from embryo transfer or insemination timing, reverse dating is mathematically exact to the day. For spontaneous pregnancies, sperm viability (up to 5 days) means the actual intercourse date resulting in conception may occur anywhere within a 5-day window prior to the calculated ovulation date.
           </p>
         </details>
 
-        <details className="bg-card p-4 rounded-xl border border-border/60">
+        <details className="bg-card p-4 rounded-lg border border-border/60">
           <summary className="font-semibold cursor-pointer">What is the difference between Day 3 and Day 5 IVF transfer dating?</summary>
           <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
             In IVF, egg retrieval is equivalent to ovulation/conception (Day 0). A Day 3 cleavage embryo has grown for 3 days in the laboratory, so 263 days remain in the 266-day gestation period. A Day 5 blastocyst has grown for 5 days, leaving 261 days until full term.

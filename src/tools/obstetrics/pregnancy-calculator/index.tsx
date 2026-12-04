@@ -101,7 +101,7 @@ export function PregnancyCalculator() {
   return (
     <div className="space-y-3 max-w-4xl mx-auto">
       {/* ULTRA-COMPACT MOBILE TOP BAR: ZERO WASTED VERTICAL SPACE */}
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-card p-2 rounded-xl border shadow-2xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-card p-2 rounded-lg border shadow-2xs">
         {/* Method Pill Tabs */}
         <div className="grid grid-cols-4 gap-1 bg-muted/60 p-1 rounded-lg w-full sm:w-auto">
           <button onClick={() => setMethod("lmp")} className={`px-2.5 py-1.5 rounded-md font-extrabold text-xs transition-all ${method === "lmp" ? "bg-primary text-primary-foreground shadow-xs" : "text-foreground hover:bg-card"}`}>LMP</button>
@@ -116,14 +116,14 @@ export function PregnancyCalculator() {
             <span className="text-muted-foreground font-semibold">Eval:</span>
             <input type="date" value={referenceDate} onChange={(e) => setReferenceDate(e.target.value)} className="bg-transparent font-extrabold text-xs focus:outline-none w-28" />
           </div>
-          <Button size="sm" onClick={handleNextPatient} className="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold h-8 px-3 text-xs shadow-xs">
+          <Button size="sm" onClick={handleNextPatient} className="font-semibold h-8 px-3 text-xs">
             <RefreshCw className="w-3 h-3 mr-1" /> Next Patient
           </Button>
         </div>
       </div>
 
       {/* COMPACT MAIN VIEWPORT (ZERO SCROLLING) */}
-      <div className="grid md:grid-cols-12 gap-3 items-center bg-card p-4 rounded-2xl border shadow-sm">
+      <div className="grid md:grid-cols-12 gap-3 items-center bg-card p-4 rounded-lg border shadow-sm">
         {/* Left: Input Box (6 Cols) */}
         <div className="md:col-span-6 space-y-2 border-b md:border-b-0 md:border-r pb-3 md:pb-0 md:pr-4">
           {method === "lmp" && (
@@ -195,9 +195,9 @@ export function PregnancyCalculator() {
         {/* Right: Instant Big Typography Result (6 Cols) */}
         <div className="md:col-span-6 text-center md:pl-2">
           {result ? (
-            <div className="bg-gradient-to-br from-teal-500/15 via-teal-500/5 to-background p-4 rounded-xl border-2 border-teal-500/40 flex flex-col items-center justify-center space-y-2">
+            <div className="bg-card p-4 rounded-lg border-2 border-foreground/20 flex flex-col items-center justify-center space-y-2">
               <div className="flex items-center justify-between w-full">
-                <span className="text-[10px] font-black uppercase tracking-widest text-teal-600 dark:text-teal-400 bg-teal-500/10 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-black uppercase tracking-widest text-foreground bg-secondary px-2 py-0.5 rounded-full">
                   {result.trimester}
                 </span>
                 <span className="text-xs font-extrabold text-muted-foreground">
@@ -209,7 +209,7 @@ export function PregnancyCalculator() {
               </div>
               {/* Progress Bar */}
               <div className="w-full bg-muted h-2 rounded-full overflow-hidden border mt-1">
-                <div className="bg-gradient-to-r from-emerald-500 to-teal-500 h-full" style={{ width: `${Math.min(100, result.progressPercentage)}%` }} />
+                <div className="bg-primary h-full" style={{ width: `${Math.min(100, result.progressPercentage)}%` }} />
               </div>
               <div className="flex justify-between w-full text-[10px] font-bold text-muted-foreground">
                 <span>LMP: {ObstetricsDatingEngine.formatDate(result.lmpEquivalent, "MMM dd")}</span>
@@ -217,7 +217,7 @@ export function PregnancyCalculator() {
               </div>
             </div>
           ) : (
-            <div className="p-6 text-center text-xs text-muted-foreground font-semibold border-2 border-dashed rounded-xl">
+            <div className="p-6 text-center text-xs text-muted-foreground font-semibold border-2 border-dashed rounded-lg">
               Enter valid parameters to view instant EDD & GA.
             </div>
           )}

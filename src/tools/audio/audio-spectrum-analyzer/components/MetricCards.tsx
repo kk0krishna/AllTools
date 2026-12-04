@@ -11,7 +11,7 @@ export function MetricCards({ result }: MetricCardsProps) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 min-w-0">
       {/* Cutoff Frequency */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-card to-muted/40 border-2 border-border/80 flex flex-col justify-between shadow-md hover:border-primary/50 transition-all min-w-0">
+      <div className="p-4 sm:p-5 rounded-lg bg-card border-2 border-border/80 flex flex-col justify-between hover:border-primary/50 transition-all min-w-0">
         <div className="flex items-center justify-between text-muted-foreground mb-2">
           <span className="text-[11px] font-mono font-bold uppercase tracking-wider">Cutoff Ceiling</span>
           <Activity className="size-4 text-primary shrink-0" />
@@ -27,7 +27,7 @@ export function MetricCards({ result }: MetricCardsProps) {
       </div>
 
       {/* Dynamic Range */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-card to-muted/40 border-2 border-border/80 flex flex-col justify-between shadow-md hover:border-primary/50 transition-all min-w-0">
+      <div className="p-4 sm:p-5 rounded-lg bg-card border-2 border-border/80 flex flex-col justify-between hover:border-primary/50 transition-all min-w-0">
         <div className="flex items-center justify-between text-muted-foreground mb-2">
           <span className="text-[11px] font-mono font-bold uppercase tracking-wider">Dynamic Range</span>
           <Gauge className="size-4 text-primary shrink-0" />
@@ -43,7 +43,7 @@ export function MetricCards({ result }: MetricCardsProps) {
       </div>
 
       {/* Bitrate & Sample Rate */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-card to-muted/40 border-2 border-border/80 flex flex-col justify-between shadow-md hover:border-primary/50 transition-all min-w-0">
+      <div className="p-4 sm:p-5 rounded-lg bg-card border-2 border-border/80 flex flex-col justify-between hover:border-primary/50 transition-all min-w-0">
         <div className="flex items-center justify-between text-muted-foreground mb-2">
           <span className="text-[11px] font-mono font-bold uppercase tracking-wider">Estimated Bitrate</span>
           <Zap className="size-4 text-primary shrink-0" />
@@ -59,14 +59,14 @@ export function MetricCards({ result }: MetricCardsProps) {
       </div>
 
       {/* Peak Health */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-card to-muted/40 border-2 border-border/80 flex flex-col justify-between shadow-md hover:border-primary/50 transition-all min-w-0">
+      <div className="p-4 sm:p-5 rounded-lg bg-card border-2 border-border/80 flex flex-col justify-between hover:border-primary/50 transition-all min-w-0">
         <div className="flex items-center justify-between text-muted-foreground mb-2">
           <span className="text-[11px] font-mono font-bold uppercase tracking-wider">Peak Health</span>
-          <ShieldCheck className={`size-4 shrink-0 ${result.isClipped ? "text-rose-500" : "text-emerald-500"}`} />
+          <ShieldCheck className={`size-4 shrink-0 ${result.isClipped ? "text-alarm" : "text-ok"}`} />
         </div>
         <div>
-          <div className={`text-2xl sm:text-3xl font-black font-heading tracking-tight ${result.isClipped ? "text-rose-600 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400"}`}>
-            {result.isClipped ? "⚠️ CLIPPED" : "CLEAN ✓"}
+          <div className={`text-2xl sm:text-3xl font-black font-heading tracking-tight ${result.isClipped ? "text-alarm" : "text-ok"}`}>
+            {result.isClipped ? "CLIPPED" : "CLEAN ✓"}
           </div>
           <p className="text-[11px] font-mono text-muted-foreground mt-1">
             Peak: {(result.peakDbFS || 0).toFixed(1)} dBFS

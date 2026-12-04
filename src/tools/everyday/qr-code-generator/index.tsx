@@ -46,8 +46,8 @@ export function QRCodeGenerator() {
             />
           </div>
 
-          <div className="flex flex-col items-center justify-center p-8 bg-muted rounded-xl space-y-6">
-            <div className="bg-white p-4 rounded-xl shadow-sm">
+          <div className="flex flex-col items-center justify-center p-8 bg-muted rounded-lg space-y-6">
+            <div className="bg-white p-4 rounded-lg shadow-sm">
               <QRCodeSVG 
                 id="qr-code-svg"
                 value={url || "https://clinikkit.web.app"} 

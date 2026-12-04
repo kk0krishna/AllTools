@@ -1,5 +1,12 @@
 import { TranscriptProvider, TranscriptSegment, VideoMetadata, TranscriptTrackInfo, TranscriptTrack } from './types';
 
+/** One caption line as the transcript backend returns it (times in ms). */
+interface BackendTranscriptItem {
+  offset: number;
+  duration: number;
+  text: string;
+}
+
 interface BackendItem {
   text: string;
   offset: number;

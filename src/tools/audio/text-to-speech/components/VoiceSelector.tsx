@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   Mic,
   Search,
-  Sparkles,
+  Asterisk,
   Globe,
   Volume2,
   Check,
@@ -84,7 +84,7 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <div className="size-8 rounded-lg bg-pink-500/10 border border-pink-500/20 flex items-center justify-center text-pink-500 font-bold">
+            <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground font-bold">
               <Mic className="size-4" />
             </div>
             <div>
@@ -94,7 +94,7 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
                 </h3>
                 {naturalCount > 0 && (
                   <Badge variant="secondary" className="text-[10px] bg-primary/10 text-primary border border-primary/20">
-                    <Sparkles className="size-3 mr-1 text-primary" />
+                    <Asterisk className="size-3 mr-1 text-primary" />
                     {naturalCount} Neural Voices Detected
                   </Badge>
                 )}
@@ -127,7 +127,7 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
                   : "bg-muted/50 border-border/40 text-muted-foreground hover:bg-muted"
               }`}
             >
-              <Star className="size-3 text-amber-400 fill-amber-400" />
+              <Star className="size-3 text-muted-foreground fill-current" />
               <span>Natural ({naturalCount})</span>
             </button>
             <button
@@ -188,9 +188,9 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
 
         {/* Selected Voice Hero Card */}
         {selectedVoice && (
-          <div className="p-3.5 rounded-xl border border-primary/30 bg-primary/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-3.5 rounded-lg border border-primary/30 bg-primary/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="size-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+              <div className="size-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
                 <User className="size-5" />
               </div>
               <div className="min-w-0">
@@ -199,8 +199,8 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
                     {selectedVoice.displayName}
                   </span>
                   {selectedVoice.isNatural && (
-                    <Badge className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-[10px] px-1.5 py-0 font-medium">
-                      ⭐ Natural Neural
+                    <Badge className="bg-muted text-foreground border border-border text-[10px] px-1.5 py-0 font-medium">
+                      Natural Neural
                     </Badge>
                   )}
                   <Badge variant="outline" className="text-[10px] px-1.5 py-0 capitalize">
@@ -269,7 +269,7 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
                           {v.displayName}
                         </span>
                         {v.isNatural && (
-                          <span className="text-[10px] font-semibold text-amber-500 bg-amber-500/10 px-1 rounded">
+                          <span className="text-[10px] font-semibold text-foreground bg-muted px-1 rounded">
                             Natural
                           </span>
                         )}

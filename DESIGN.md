@@ -51,6 +51,14 @@ Screenshot:  The hero: "Clinical tools that open instantly." over the red trace 
 | signal (`--signal`) | `#d21f2b` | `#ff4a54` | the trace, focus rings, the current-page marker, one word in the hero. Used rarely. |
 | grid (`--grid-minor/major`) | signal at 7% / 15% | 6% / 12% | the 1 mm / 5 mm chart-paper grid |
 
+Clinical status (`--ok`, `--caution`, `--elevated`, `--alarm`; Tailwind
+`text-ok`, `bg-caution/10`, `border-alarm/30` …) carries result meaning only:
+normal, borderline, moderate, severe. Light `#166239 / #7a4c00 / #9a360c /
+#b0131a`, dark `#4cc38a / #e3a33b / #f58a4b / #ff5a5f`. Each is AA as text on
+card, paper and muted, and on its own 10% tint. Never use them as decoration.
+Standardised clinical colour codes (WHO MEC categories 1 to 4) keep their
+own published hues; BMI adds blue for underweight below the status ramp.
+
 `--primary` maps to ink, so tool buttons are ink-filled, not coloured. Red never
 fills a button at rest: in a clinical UI red means "alarm".
 

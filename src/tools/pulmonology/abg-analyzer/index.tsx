@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { ToolComponentProps } from "@/tools/registry";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -19,7 +19,6 @@ export function AbgAnalyzer({ metadata }: ToolComponentProps) {
   const vHco3 = parseFloat(hco3);
   const vNa = parseFloat(na);
   const vCl = parseFloat(cl);
-
 
   let result = null;
 
@@ -109,7 +108,7 @@ export function AbgAnalyzer({ metadata }: ToolComponentProps) {
 
   return (
     <div className="grid md:grid-cols-12 gap-8 items-start">
-      <Card className="md:col-span-5 h-fit border-primary/10 shadow-md">
+      <Card className="md:col-span-5 h-fit border-border">
         <CardHeader className="pb-4 border-b bg-muted/20">
           <CardTitle className="flex items-center gap-2 text-xl">
             <Beaker className="w-5 h-5 text-primary" />
@@ -145,15 +144,14 @@ export function AbgAnalyzer({ metadata }: ToolComponentProps) {
 
       <div className="md:col-span-7 h-full">
         {result !== null ? (
-          <Card className="h-full border-primary/20 shadow-lg relative overflow-hidden bg-gradient-to-br from-background to-muted/20">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
+          <Card className="h-full border-border bg-card">
             <CardHeader className="pb-2">
               <CardTitle className="text-xl">Interpretation</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6 pt-2">
-              <div className="p-6 rounded-2xl bg-card border shadow-sm relative z-10">
+              <div className="p-6 rounded-lg bg-card border">
                 <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1 block">Primary Disorder</span>
-                <h3 className={`text-3xl font-bold mb-4 ${result.primary === 'Normal' ? 'text-emerald-600' : 'text-orange-600'}`}>
+                <h3 className={`text-3xl font-bold mb-4 ${result.primary === 'Normal' ? 'text-ok' : 'text-caution'}`}>
                   {result.primary}
                 </h3>
                 
@@ -183,7 +181,7 @@ export function AbgAnalyzer({ metadata }: ToolComponentProps) {
                       )}
 
                       {result.treatment && (
-                        <div className="bg-primary/5 p-4 rounded-xl border border-primary/10 mt-2">
+                        <div className="bg-primary/5 p-4 rounded-lg border border-primary/10 mt-2">
                           <span className="text-xs font-semibold uppercase tracking-wider text-primary block mb-1">Treatment Insights</span>
                           <p className="text-sm">{result.treatment}</p>
                         </div>
@@ -193,7 +191,7 @@ export function AbgAnalyzer({ metadata }: ToolComponentProps) {
                 )}
               </div>
 
-              <div className="bg-muted p-4 rounded-xl flex gap-3 text-sm relative z-10">
+              <div className="bg-muted p-4 rounded-lg flex gap-3 text-sm">
                 <Info className="w-5 h-5 text-muted-foreground shrink-0 mt-0.5" />
                 <p className="text-muted-foreground leading-relaxed">
                   <strong className="text-foreground">Reminder:</strong> Evaluate the Delta Ratio (ΔAG / ΔHCO3) in cases of HAGMA to identify hidden mixed metabolic disorders (e.g., concomitant NAGMA or Metabolic Alkalosis).

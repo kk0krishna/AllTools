@@ -122,7 +122,7 @@ export function PDFCompressorTool() {
 
         <Label
           {...dropHandlers}
-          className={`flex flex-col items-center justify-center w-full h-40 border-4 border-dashed rounded-2xl transition-colors cursor-pointer group shadow-sm ${
+          className={`flex flex-col items-center justify-center w-full h-40 border-4 border-dashed rounded-lg transition-colors cursor-pointer group shadow-sm ${
             isDragging ? "border-primary bg-primary/15" : "border-primary/20 bg-primary/5 hover:bg-primary/10"
           }`}
         >
@@ -135,18 +135,18 @@ export function PDFCompressorTool() {
         <p className="text-xs text-muted-foreground font-medium flex justify-center items-center gap-1">
           <Lock className="w-3.5 h-3.5" /> Processed entirely in your browser. Files never leave your device.
         </p>
-        {rejectNotice && <p className="text-xs font-medium text-amber-600">{rejectNotice}</p>}
+        {rejectNotice && <p className="text-xs font-medium text-caution">{rejectNotice}</p>}
       </div>
 
       {files.length > 0 && (
         <div className="space-y-6 animate-in slide-in-from-bottom-8 fade-in duration-500">
-          <div className="bg-muted/30 rounded-2xl p-4 sm:p-6 border">
+          <div className="bg-muted/30 rounded-lg p-4 sm:p-6 border">
             <h3 className="font-bold mb-4">Selected Files ({files.length})</h3>
             <div className="space-y-2 max-h-60 overflow-y-auto pr-2 scrollbar-thin">
               {files.map((f) => (
                 <div key={f.id} className="flex items-center justify-between bg-background p-3 rounded-lg border shadow-sm">
                   <div className="flex items-center gap-3 overflow-hidden">
-                    <FileText className="w-6 h-6 text-red-500 shrink-0" />
+                    <FileText className="w-6 h-6 text-muted-foreground shrink-0" />
                     <div className="overflow-hidden">
                       <p className="font-medium text-sm truncate">{f.file.name}</p>
                       <p className="text-xs text-muted-foreground">{f.originalSizeKb} KB</p>
@@ -156,7 +156,7 @@ export function PDFCompressorTool() {
                     onClick={() => removeFile(f.id)}
                     disabled={isProcessing}
                     aria-label={`Remove ${f.file.name}`}
-                    className="p-2 hover:bg-red-500/10 text-red-500 rounded-lg transition-colors disabled:opacity-40"
+                    className="p-2 hover:bg-muted text-foreground rounded-lg transition-colors disabled:opacity-40"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -172,7 +172,7 @@ export function PDFCompressorTool() {
           </div>
 
           {!results.length && (
-            <Card className="border-2 shadow-xl bg-gradient-to-b from-card to-muted/20">
+            <Card className="border-2 bg-card">
               <div className="p-6 border-b bg-muted/30">
                 <h3 className="text-xl font-bold">Compression Settings</h3>
               </div>
@@ -187,7 +187,7 @@ export function PDFCompressorTool() {
                         setReq({ compressionLevel: id });
                         setCustomKB("");
                       }}
-                      className={`p-4 rounded-xl border-2 text-left transition-all ${
+                      className={`p-4 rounded-lg border-2 text-left transition-all ${
                         levelActive(id) ? "border-primary bg-primary/10" : "border-border hover:border-primary/50"
                       }`}
                     >
@@ -216,7 +216,7 @@ export function PDFCompressorTool() {
                       setCustomKB(e.target.value);
                       setReq({ compressionLevel: undefined });
                     }}
-                    className="w-full p-4 border-2 rounded-xl bg-background font-bold text-lg"
+                    className="w-full p-4 border-2 rounded-lg bg-background font-bold text-lg"
                   />
                   <p className="text-xs text-muted-foreground mt-2 font-medium">
                     Tries a lossless rebuild first. Only if that is still too big are pages flattened to images (text then stops being selectable).
@@ -234,7 +234,7 @@ export function PDFCompressorTool() {
                 </label>
 
                 <Button
-                  className="w-full h-16 text-xl font-black rounded-xl shadow-xl transition-all hover:scale-[1.02] active:scale-[0.98] mt-6"
+                  className="w-full h-16 text-xl font-black rounded-lg transition-all hover:scale-[1.02] active:scale-[0.98] mt-6"
                   onClick={handleProcess}
                   disabled={isProcessing}
                 >
@@ -269,12 +269,12 @@ export function PDFCompressorTool() {
 
               if (res.error) {
                 return (
-                  <Card key={res.id} className="border-2 border-red-500 overflow-hidden">
-                    <div className="bg-red-500 p-3 text-white font-bold flex items-center gap-2">
+                  <Card key={res.id} className="border-2 border-border overflow-hidden">
+                    <div className="bg-alarm p-3 text-background font-bold flex items-center gap-2">
                       <XCircle className="w-5 h-5 shrink-0" /> <span className="truncate">FAILED: {file.file.name}</span>
                     </div>
                     <div className="p-4 bg-background">
-                      <p className="text-red-500 text-sm font-medium">{res.error}</p>
+                      <p className="text-alarm text-sm font-medium">{res.error}</p>
                     </div>
                   </Card>
                 );
@@ -286,8 +286,8 @@ export function PDFCompressorTool() {
                   : 0;
 
               return (
-                <Card key={res.id} className={`border-2 ${res.valid ? "border-green-500" : "border-amber-500"} overflow-hidden`}>
-                  <div className={`${res.valid ? "bg-green-500" : "bg-amber-500"} p-3 text-white font-bold flex items-center justify-between`}>
+                <Card key={res.id} className={`border-2 ${res.valid ? "border-ok" : "border-caution"} overflow-hidden`}>
+                  <div className={`${res.valid ? "bg-ok" : "bg-caution"} p-3 text-background font-bold flex items-center justify-between`}>
                     <div className="flex items-center gap-2 truncate pr-4">
                       {res.valid ? <CheckCircle2 className="w-5 h-5 shrink-0" /> : <AlertCircle className="w-5 h-5 shrink-0" />}
                       <span className="truncate">{file.file.name}</span>
@@ -302,8 +302,8 @@ export function PDFCompressorTool() {
                       </div>
                       <ArrowRight className="w-6 h-6 text-muted-foreground/30" />
                       <div>
-                        <p className="text-[10px] font-bold text-green-600 uppercase tracking-widest mb-1">Compressed</p>
-                        <p className={`text-xl font-black ${res.valid ? "text-green-600" : "text-amber-500"}`}>
+                        <p className="text-[10px] font-bold text-foreground uppercase tracking-widest mb-1">Compressed</p>
+                        <p className={`text-xl font-black ${res.valid ? "text-ok" : "text-caution"}`}>
                           {res.sizeKb} KB {saved > 0 && <span className="text-xs font-bold">(-{saved}%)</span>}
                         </p>
                       </div>
@@ -324,7 +324,7 @@ export function PDFCompressorTool() {
 
           {successCount > 0 && (
             <div className="pt-4">
-              <Button size="lg" onClick={downloadAll} className="w-full h-16 text-xl rounded-xl font-bold shadow-lg">
+              <Button size="lg" onClick={downloadAll} className="w-full h-16 text-xl rounded-lg font-bold">
                 <Download className="mr-3 w-6 h-6" />
                 {successCount > 1 ? `Download All (${successCount} files, ZIP)` : "Download Result"}
               </Button>

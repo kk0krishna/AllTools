@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, CheckCircle2, AlertCircle } from "lucide-react";
 import { PRESETS, Requirement } from "./presets";
 import { ImageFile, ProcessResult, processImage, ImageCropData, SUPPORTED_OUTPUT_FORMATS } from "./engine";
+import type { ToolMetadata } from "@/tools/types";
 import { UploadZone } from "./components/UploadZone";
 import { RequirementSelector } from "./components/RequirementSelector";
 import { CropEditor } from "./components/CropEditor";
@@ -15,7 +16,7 @@ import { ResultsPanel } from "./components/ResultsPanel";
 
 export interface ImageConverterProps {
   initialReq?: Requirement;
-  metadata?: any;
+  metadata?: ToolMetadata;
 }
 
 /** A ?preset= link is attacker-controllable: keep only known fields with sane values. */
@@ -59,8 +60,11 @@ function ImageConverterContent({ initialReq }: ImageConverterProps) {
   const pathname = usePathname();
   const [sharedPreset, setSharedPreset] = useState<Requirement | null>(null);
 
-  useEffect(() => {
-    const presetParam = searchParams.get('preset');
+  // Pick up a shared ?preset= once per distinct value (adjusting state during render).
+  const presetParam = searchParams.get('preset');
+  const [readPresetParam, setReadPresetParam] = useState<string | null>(null);
+  if (presetParam !== readPresetParam) {
+    setReadPresetParam(presetParam);
     if (presetParam) {
       try {
         const decoded = sanitizeSharedPreset(JSON.parse(atob(presetParam)));
@@ -69,7 +73,7 @@ function ImageConverterContent({ initialReq }: ImageConverterProps) {
         console.error("Failed to parse preset from URL", e);
       }
     }
-  }, [searchParams]);
+  }
 
   // Manual Interactive Crop (Applies to currently selected image only)
   const [manualCrops, setManualCrops] = useState<Record<string, ImageCropData>>({});
@@ -270,7 +274,7 @@ function ImageConverterContent({ initialReq }: ImageConverterProps) {
     <div className={`mx-auto space-y-8 pb-32 transition-all duration-500 ${showCropEditor ? 'max-w-6xl' : 'max-w-3xl'}`}>
       
       {sharedPreset && (
-        <div className="bg-primary/10 border-2 border-primary rounded-xl p-6 shadow-md animate-in slide-in-from-top-4">
+        <div className="bg-primary/10 border-2 border-primary rounded-lg p-6 animate-in slide-in-from-top-4">
           <h3 className="text-xl font-black text-primary flex items-center mb-2">
             <CheckCircle2 className="w-6 h-6 mr-2" /> Shared Preset Detected!
           </h3>
@@ -318,7 +322,7 @@ function ImageConverterContent({ initialReq }: ImageConverterProps) {
             {presetId && (
               <div className="pt-2 sm:pt-4 mt-auto">
                 {isProcessing && processingProgress ? (
-                  <div className="w-full h-auto min-h-20 sm:min-h-24 bg-card border-2 shadow-sm rounded-xl p-4 flex flex-col justify-center animate-in fade-in zoom-in-95">
+                  <div className="w-full h-auto min-h-20 sm:min-h-24 bg-card border-2 shadow-sm rounded-lg p-4 flex flex-col justify-center animate-in fade-in zoom-in-95">
                     <div className="flex justify-between items-center mb-3">
                       <span className="font-bold text-sm">Processing {processingProgress.current} / {processingProgress.total} files...</span>
                       <span className="text-xs font-semibold">{Math.round((processingProgress.current / processingProgress.total) * 100)}%</span>
@@ -330,14 +334,14 @@ function ImageConverterContent({ initialReq }: ImageConverterProps) {
                       />
                     </div>
                     <div className="flex justify-between items-center text-xs font-semibold">
-                      <span className="text-green-600 flex items-center"><CheckCircle2 className="w-3 h-3 mr-1"/> {processingProgress.passed} ready</span>
-                      <span className="text-amber-500 flex items-center"><AlertCircle className="w-3 h-3 mr-1"/> {processingProgress.failed} failed</span>
+                      <span className="text-ok flex items-center"><CheckCircle2 className="w-3 h-3 mr-1"/> {processingProgress.passed} ready</span>
+                      <span className="text-caution flex items-center"><AlertCircle className="w-3 h-3 mr-1"/> {processingProgress.failed} failed</span>
                     </div>
                   </div>
                 ) : (
                   <>
                     <Button 
-                      className="w-full h-16 sm:h-20 text-xl sm:text-2xl font-black rounded-xl sm:rounded-2xl shadow-xl transition-all hover:scale-[1.02] active:scale-[0.98]" 
+                      className="w-full h-16 sm:h-20 text-xl sm:text-2xl font-black rounded-lg sm:rounded-lg transition-all hover:scale-[1.02] active:scale-[0.98]" 
                       onClick={() => handleProcess()} 
                       disabled={isProcessing}
                     >

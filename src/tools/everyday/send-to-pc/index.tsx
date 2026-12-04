@@ -1,24 +1,24 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
-import { 
-  Download, 
-  Upload, 
-  Check, 
-  Copy, 
-  RefreshCw, 
-  Wifi, 
-  WifiOff, 
-  Volume2, 
-  VolumeX, 
-  Trash2, 
-  Archive, 
-  ShieldCheck, 
-  ArrowRight, 
-  Share2, 
-  X, 
-  Zap, 
-  ScanLine, 
+import React, { useState, useEffect, useRef, useCallback, useSyncExternalStore } from "react";
+import {
+  Download,
+  Upload,
+  Check,
+  Copy,
+  RefreshCw,
+  Wifi,
+  WifiOff,
+  Volume2,
+  VolumeX,
+  Trash2,
+  Archive,
+  ShieldCheck,
+  ArrowRight,
+  Share2,
+  X,
+  Zap,
+  ScanLine,
   Layers,
   Activity,
   ArrowRightLeft,
@@ -32,13 +32,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 
-import { 
-  TransferItem, 
-  TransferProgress, 
-  RoleType, 
-  ConnectionStatus, 
+import {
+  TransferItem,
+  TransferProgress,
+  RoleType,
+  ConnectionStatus,
   ConnectedPeerInfo,
-  QueueItem
+  QueueItem,
 } from "./types";
 import { CHUNK_SIZE, BUFFER_THRESHOLD, HEARTBEAT_INTERVAL_MS, PEER_CONFIG, CONNECT_TIMEOUT_MS, MAX_RECONNECTS, PIN_STORAGE_KEY } from "./constants";
 import { 
@@ -50,7 +50,7 @@ import {
   downloadBlob, 
   shareFileNative, 
   detectConnectionType,
-  detectDeviceName
+  detectDeviceName,
 } from "./utils";
 import { QrScannerModal } from "./components/QrScannerModal";
 import { ImageLightbox } from "./components/ImageLightbox";
@@ -58,9 +58,20 @@ import { SendConsole } from "./components/SendConsole";
 import { TransferCard } from "./components/TransferCard";
 import { ProtocolStatusCard } from "./components/ProtocolStatusCard";
 
+// A ?session= (or ?peer=) link opens this device as the sender. Read from the URL
+// on the client only; the server and the hydration pass see no session.
+const subscribeNothing = () => () => {};
+const readSessionParam = (): string | null => {
+  const params = new URLSearchParams(window.location.search);
+  return params.get("session") || params.get("peer");
+};
+const noSessionOnServer = (): string | null => null;
+
 export function SendToPcTool() {
   // Roles: "receiver" (Receive files / display QR) or "sender" (Send files / connect via PIN/QR)
-  const [role, setRole] = useState<RoleType>("receiver");
+  const sessionParam = useSyncExternalStore(subscribeNothing, readSessionParam, noSessionOnServer);
+  const [roleChoice, setRole] = useState<RoleType | null>(null);
+  const role: RoleType = roleChoice ?? (sessionParam ? "sender" : "receiver");
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>("initializing");
   const [errorMessage, setErrorMessage] = useState<string>("");
 
@@ -820,17 +831,12 @@ export function SendToPcTool() {
     }
   }, [playSound, initSender]);
 
-  // Mount effect: detect session query param or default device role
+  // Mount effect: start the peer for the role the URL implies
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const searchParams = new URLSearchParams(window.location.search);
-    const sessionParam = searchParams.get("session") || searchParams.get("peer");
-
-    if (sessionParam) {
-      setRole("sender");
-      initSender(sessionParam);
+    const session = readSessionParam();
+    if (session) {
+      initSender(session);
     } else {
-      setRole("receiver");
       initReceiver();
     }
 
@@ -1372,8 +1378,8 @@ export function SendToPcTool() {
 
       {/* FULL-WINDOW DRAG AND DROP OVERLAY */}
       {isWindowDragging && (
-        <div className="fixed inset-0 z-50 bg-background/85 backdrop-blur-md flex flex-col items-center justify-center p-6 border-4 border-dashed border-primary animate-in fade-in zoom-in-95 pointer-events-none">
-          <div className="h-20 w-20 rounded-3xl bg-primary text-primary-foreground flex items-center justify-center shadow-2xl mb-4 animate-bounce">
+        <div className="fixed inset-0 z-50 bg-background/85 flex flex-col items-center justify-center p-6 border-4 border-dashed border-primary animate-in fade-in zoom-in-95 pointer-events-none">
+          <div className="h-20 w-20 rounded-lg bg-primary text-primary-foreground flex items-center justify-center mb-4 animate-bounce">
             <Upload className="h-10 w-10" />
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
@@ -1385,8 +1391,8 @@ export function SendToPcTool() {
               : "Connect sender and receiver to complete the wireless transfer."}
           </p>
           <div className="mt-4 flex items-center gap-2">
-            <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 font-semibold px-3 py-1 text-xs flex items-center gap-1.5">
-              <Zap className="h-3.5 w-3.5 text-emerald-500" />
+            <Badge variant="outline" className="bg-muted text-foreground border-border font-semibold px-3 py-1 text-xs flex items-center gap-1.5">
+              <Zap className="h-3.5 w-3.5 text-muted-foreground" />
               <span>0 Internet Data Used on Local Wi-Fi</span>
             </Badge>
           </div>
@@ -1394,9 +1400,9 @@ export function SendToPcTool() {
       )}
 
       {/* Top Navigation & Status Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card/60 backdrop-blur-xl border border-border/60 p-3 sm:p-4 rounded-3xl shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card/60 border border-border/60 p-3 sm:p-4 rounded-lg shadow-xs">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+          <div className="h-10 w-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
             <ArrowRightLeft className="h-5 w-5" />
           </div>
           <div>
@@ -1404,12 +1410,12 @@ export function SendToPcTool() {
               <h1 className="font-heading font-extrabold text-base sm:text-lg text-foreground tracking-tight">
                 OmniDrop
               </h1>
-              <Badge variant="outline" className="text-[10px] px-2 py-0 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10">
+              <Badge variant="outline" className="text-[10px] px-2 py-0 border-border text-foreground bg-muted">
                 <ShieldCheck className="h-3 w-3 mr-1 inline" /> 100% P2P Encrypted
               </Badge>
 
               {connectedPeerInfo?.connectionType === "local-lan" ? (
-                <Badge variant="outline" className="text-[10px] px-2 py-0 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 flex items-center gap-1">
+                <Badge variant="outline" className="text-[10px] px-2 py-0 border-border text-foreground bg-muted flex items-center gap-1">
                   <Radio className="h-3 w-3" /> Local Wi-Fi (0 Data Used)
                 </Badge>
               ) : (
@@ -1426,7 +1432,7 @@ export function SendToPcTool() {
 
         {/* Mode Switcher & Controls */}
         <div className="flex items-center gap-1.5 self-end sm:self-auto">
-          <div className="inline-flex items-center p-0.5 rounded-xl bg-muted/60 text-xs font-medium border border-border/40">
+          <div className="inline-flex items-center p-0.5 rounded-lg bg-muted/60 text-xs font-medium border border-border/40">
             <button
               onClick={() => {
                 setRole("receiver");
@@ -1461,7 +1467,7 @@ export function SendToPcTool() {
           <button
             onClick={() => setSoundEnabled(!soundEnabled)}
             title={soundEnabled ? "Mute alert sounds" : "Unmute alert sounds"}
-            className="p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors"
+            className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors"
           >
             {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
           </button>
@@ -1470,7 +1476,7 @@ export function SendToPcTool() {
 
       {/* Floating Auto-Copy Notice Banner */}
       {autoCopyNotice && (
-        <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-2xl text-xs font-semibold flex items-center justify-between animate-in fade-in">
+        <div className="p-3 bg-ok/10 border border-ok/20 text-ok rounded-lg text-xs font-semibold flex items-center justify-between animate-in fade-in">
           <span className="flex items-center gap-2">
             <Zap className="h-4 w-4" /> {autoCopyNotice}
           </span>
@@ -1480,7 +1486,7 @@ export function SendToPcTool() {
 
       {/* Floating Auto-Download Notice Banner */}
       {autoDownloadNotice && (
-        <div className="p-3 bg-primary/10 border border-primary/20 text-primary rounded-2xl text-xs font-semibold flex items-center justify-between animate-in fade-in">
+        <div className="p-3 bg-primary/10 border border-primary/20 text-primary rounded-lg text-xs font-semibold flex items-center justify-between animate-in fade-in">
           <span className="flex items-center gap-2">
             <Download className="h-4 w-4 animate-bounce" /> {autoDownloadNotice}
           </span>
@@ -1490,7 +1496,7 @@ export function SendToPcTool() {
 
       {/* Floating 1-Click Action Pill When Note Arrives from Sender */}
       {pendingCopyItem && (
-        <div className="p-3 bg-primary/10 border-2 border-primary/40 rounded-2xl flex items-center justify-between gap-3 animate-in fade-in shadow-md">
+        <div className="p-3 bg-primary/10 border-2 border-primary/40 rounded-lg flex items-center justify-between gap-3 animate-in fade-in">
           <div className="flex items-center gap-2 overflow-hidden text-xs">
             <Copy className="h-4 w-4 text-primary shrink-0 animate-bounce" />
             <span className="font-bold text-foreground">Click anywhere or button to copy:</span>
@@ -1499,7 +1505,7 @@ export function SendToPcTool() {
           <Button
             size="sm"
             onClick={() => copyToClipboard(pendingCopyItem.text, pendingCopyItem.label)}
-            className="rounded-xl text-xs h-7.5 px-3.5 font-bold shrink-0 shadow-xs"
+            className="rounded-lg text-xs h-7.5 px-3.5 font-bold shrink-0 shadow-xs"
           >
             Copy Note (Ctrl+V)
           </Button>
@@ -1508,7 +1514,7 @@ export function SendToPcTool() {
 
       {/* Error alert with clean dismiss */}
       {errorMessage && (
-        <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-2xl text-amber-700 dark:text-amber-300 text-xs flex items-center justify-between">
+        <div className="p-3 bg-caution/10 border border-caution/20 rounded-lg text-caution text-xs flex items-center justify-between">
           <span>{errorMessage}</span>
           <button
             onClick={() => setErrorMessage("")}
@@ -1521,7 +1527,7 @@ export function SendToPcTool() {
 
       {/* ACTIVE TRANSFER PROGRESS (SPEEDOMETER & REALTIME TELEMETRY) */}
       {activeTransfer && (
-        <div className="p-4 bg-primary/10 border border-primary/20 rounded-2xl space-y-2 animate-in fade-in shadow-sm">
+        <div className="p-4 bg-primary/10 border border-primary/20 rounded-lg space-y-2 animate-in fade-in shadow-sm">
           <div className="flex justify-between items-center text-xs font-medium">
             <span className="flex items-center gap-2 text-primary font-bold">
               <RefreshCw className="h-3.5 w-3.5 animate-spin" />
@@ -1575,7 +1581,7 @@ export function SendToPcTool() {
           {connectionStatus !== "connected" ? (
             /* UNPAIRED STATE: Minimalist QR & PIN Hero */
             <>
-              <div className="bg-card/40 backdrop-blur-xl border border-border/60 rounded-3xl p-5 sm:p-7 shadow-xs text-center space-y-4">
+              <div className="bg-card/40 border border-border/60 rounded-lg p-5 sm:p-7 shadow-xs text-center space-y-4">
               <div className="space-y-1 max-w-md mx-auto">
                 <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
                   Scan QR with Sender Device
@@ -1587,14 +1593,14 @@ export function SendToPcTool() {
 
               {/* Crisp High-Contrast QR Code Container */}
               <div className="flex flex-col items-center justify-center">
-                <div className="p-4 bg-white rounded-2xl shadow-md transition-all inline-block">
+                <div className="p-4 bg-white rounded-lg transition-all inline-block">
                   {connectionStatus === "error" || !receiverPeerId ? (
                     <div className="w-52 h-52 flex flex-col items-center justify-center text-muted-foreground gap-3">
                       {connectionStatus === "error" ? (
                         <>
-                          <WifiOff className="h-6 w-6 text-amber-500" />
+                          <WifiOff className="h-6 w-6 text-caution" />
                           <span className="text-xs text-neutral-600">Pairing server unreachable</span>
-                          <Button size="sm" onClick={() => initReceiver()} className="rounded-xl text-xs h-8">
+                          <Button size="sm" onClick={() => initReceiver()} className="rounded-lg text-xs h-8">
                             <RefreshCw className="h-3.5 w-3.5 mr-1" /> Try again
                           </Button>
                         </>
@@ -1619,7 +1625,7 @@ export function SendToPcTool() {
 
                 {/* 6-Digit PIN Callout */}
                 <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-                  <div className="flex items-center gap-2 bg-muted/60 border border-border/60 px-3.5 py-1.5 rounded-xl">
+                  <div className="flex items-center gap-2 bg-muted/60 border border-border/60 px-3.5 py-1.5 rounded-lg">
                     <span className="text-xs text-muted-foreground font-medium">PIN:</span>
                     <span className="font-mono font-bold tracking-widest text-base text-primary">
                       {pinCode ? `${pinCode.slice(0, 3)} ${pinCode.slice(3)}` : "------"}
@@ -1629,7 +1635,7 @@ export function SendToPcTool() {
                       className="p-1 text-muted-foreground hover:text-foreground transition-colors"
                       title="Copy PIN Code"
                     >
-                      {copiedPin ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+                      {copiedPin ? <Check className="h-3.5 w-3.5 text-ok" /> : <Copy className="h-3.5 w-3.5" />}
                     </button>
                   </div>
 
@@ -1637,11 +1643,11 @@ export function SendToPcTool() {
                     variant="outline"
                     size="sm"
                     onClick={handleCopyLink}
-                    className="rounded-xl border-border/60 text-xs h-8 font-medium"
+                    className="rounded-lg border-border/60 text-xs h-8 font-medium"
                   >
                     {copiedLink ? (
                       <>
-                        <Check className="h-3.5 w-3.5 mr-1 text-emerald-500" /> Copied Link
+                        <Check className="h-3.5 w-3.5 mr-1 text-ok" /> Copied Link
                       </>
                     ) : (
                       <>
@@ -1655,7 +1661,7 @@ export function SendToPcTool() {
                     size="sm"
                     onClick={() => initReceiver(0, true)}
                     disabled={connectionStatus === "initializing"}
-                    className="rounded-xl text-xs h-8 font-medium text-muted-foreground"
+                    className="rounded-lg text-xs h-8 font-medium text-muted-foreground"
                     title="Generate a new PIN and QR code"
                   >
                     <RefreshCw className="h-3.5 w-3.5 mr-1" /> New PIN
@@ -1676,9 +1682,9 @@ export function SendToPcTool() {
             /* PAIRED STATE: Live Console & Transfer Stream */
             <div className="space-y-4 animate-in fade-in duration-200">
               {/* Active Connection Bar */}
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3.5 rounded-3xl bg-emerald-500/10 border border-emerald-500/20">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3.5 rounded-lg bg-muted border border-border">
                 <div className="flex items-center gap-2.5">
-                  <div className="h-8 w-8 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+                  <div className="h-8 w-8 rounded-full bg-muted border border-border flex items-center justify-center text-foreground shrink-0">
                     <Wifi className="h-4 w-4" />
                   </div>
                   <div>
@@ -1687,14 +1693,14 @@ export function SendToPcTool() {
                         {connectedPeerInfo?.device || "Sender"} Connected
                       </span>
                       {connectedPeerInfo?.latencyMs !== undefined && (
-                        <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-emerald-500/30 text-emerald-600 dark:text-emerald-400">
+                        <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-border text-foreground">
                           <Activity className="h-2.5 w-2.5 mr-1 inline" /> {connectedPeerInfo.latencyMs}ms
                         </Badge>
                       )}
                     </div>
                     <div className="text-[10px] text-muted-foreground flex items-center gap-1.5">
                       {connectedPeerInfo?.connectionType === "local-lan" ? (
-                        <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                        <span className="text-foreground font-semibold flex items-center gap-1">
                           <Radio className="h-3 w-3" /> Direct Local Wi-Fi (0 Data Used • Unlimited Speed)
                         </span>
                       ) : (
@@ -1717,7 +1723,7 @@ export function SendToPcTool() {
                         setTimeout(() => setAutoCopyNotice(null), 3000);
                       }
                     }}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all ${
                       autoCopyEnabled
                         ? "bg-primary text-primary-foreground border-primary shadow-xs"
                         : "bg-background/80 text-muted-foreground hover:text-foreground border-border/60"
@@ -1736,9 +1742,9 @@ export function SendToPcTool() {
                         setTimeout(() => setAutoDownloadNotice(null), 3000);
                       }
                     }}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all ${
                       autoDownloadEnabled
-                        ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
+                        ? "bg-primary text-primary-foreground border-border shadow-xs"
                         : "bg-background/80 text-muted-foreground hover:text-foreground border-border/60"
                     }`}
                   >
@@ -1748,7 +1754,7 @@ export function SendToPcTool() {
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="rounded-xl text-xs text-muted-foreground hover:text-destructive h-8 px-2.5"
+                    className="rounded-lg text-xs text-muted-foreground hover:text-destructive h-8 px-2.5"
                     onClick={handleDisconnect}
                   >
                     <WifiOff className="h-3.5 w-3.5 mr-1" /> Disconnect
@@ -1784,7 +1790,7 @@ export function SendToPcTool() {
                       size="sm"
                       onClick={handleDownloadAllZip}
                       disabled={isZipping}
-                      className="rounded-xl font-semibold text-xs h-7.5 shadow-xs"
+                      className="rounded-lg font-semibold text-xs h-7.5 shadow-xs"
                     >
                       {isZipping ? (
                         <>
@@ -1802,7 +1808,7 @@ export function SendToPcTool() {
                       size="sm"
                       variant="outline"
                       onClick={handleClearFeed}
-                      className="rounded-xl text-xs h-7.5 px-2.5 text-muted-foreground hover:text-destructive border-border/60"
+                      className="rounded-lg text-xs h-7.5 px-2.5 text-muted-foreground hover:text-destructive border-border/60"
                       title="Clear feed"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -1813,7 +1819,7 @@ export function SendToPcTool() {
 
               {/* Transferred Items Grid */}
               {items.length === 0 ? (
-                <div className="p-8 border border-dashed border-border/80 rounded-3xl text-center space-y-2 bg-card/20">
+                <div className="p-8 border border-dashed border-border/80 rounded-lg text-center space-y-2 bg-card/20">
                   <Layers className="h-8 w-8 text-muted-foreground/60 mx-auto" />
                   <p className="text-xs font-semibold text-foreground">Ready for transfers</p>
                   <p className="text-[11px] text-muted-foreground max-w-sm mx-auto">
@@ -1859,8 +1865,8 @@ export function SendToPcTool() {
           {connectionStatus !== "connected" ? (
             /* Pair to Receiver with Camera Scanner + PIN Fallback */
             <>
-              <div className="bg-card/40 backdrop-blur-xl border border-border/60 rounded-3xl p-5 sm:p-7 space-y-4 text-center max-w-sm mx-auto shadow-xs">
-              <div className="h-11 w-11 rounded-2xl bg-primary/10 text-primary mx-auto flex items-center justify-center">
+              <div className="bg-card/40 border border-border/60 rounded-lg p-5 sm:p-7 space-y-4 text-center max-w-sm mx-auto shadow-xs">
+              <div className="h-11 w-11 rounded-lg bg-primary/10 text-primary mx-auto flex items-center justify-center">
                 <Upload className="h-5 w-5" />
               </div>
 
@@ -1877,7 +1883,7 @@ export function SendToPcTool() {
               <div className="space-y-2.5 pt-1">
                 <Button
                   onClick={() => setIsScannerOpen(true)}
-                  className="w-full h-12 rounded-2xl font-bold text-sm shadow-sm gap-2"
+                  className="w-full h-12 rounded-lg font-bold text-sm shadow-sm gap-2"
                 >
                   <ScanLine className="h-4.5 w-4.5" /> Scan QR with Camera
                 </Button>
@@ -1903,13 +1909,13 @@ export function SendToPcTool() {
                     onKeyDown={(e) => {
                       if (e.key === "Enter") handleConnectByPin();
                     }}
-                    className="text-center font-mono text-2xl tracking-widest font-bold h-12 rounded-2xl border-border/70 placeholder:tracking-widest"
+                    className="text-center font-mono text-2xl tracking-widest font-bold h-12 rounded-lg border-border/70 placeholder:tracking-widest"
                   />
                   <Button
                     onClick={handleConnectByPin}
                     disabled={connectionStatus === "connecting" || targetPinInput.trim().length !== 6}
                     variant="secondary"
-                    className="w-full h-10 rounded-xl font-bold text-xs"
+                    className="w-full h-10 rounded-lg font-bold text-xs"
                   >
                     {connectionStatus === "connecting" ? (
                       <>
@@ -1936,11 +1942,11 @@ export function SendToPcTool() {
           ) : (
             /* Sender Paired Console */
             <div className="max-w-2xl mx-auto space-y-3.5 animate-in fade-in">
-              <div className="flex items-center justify-between p-3.5 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl">
+              <div className="flex items-center justify-between p-3.5 bg-muted border border-border rounded-lg">
                 <div className="flex items-center gap-2.5">
                   <span className="relative flex h-2.5 w-2.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-foreground opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-foreground"></span>
                   </span>
                   <div>
                     <h4 className="font-bold text-xs text-foreground">
@@ -1949,7 +1955,7 @@ export function SendToPcTool() {
                     <p className="text-[10px] text-muted-foreground flex items-center gap-1">
                       {connectedPeerInfo?.connectionType === "local-lan" ? (
                         <>
-                          <Radio className="h-3 w-3 text-emerald-500" />
+                          <Radio className="h-3 w-3 text-muted-foreground" />
                           <span>Local Wi-Fi (0 Internet Data Used)</span>
                         </>
                       ) : (
@@ -1964,7 +1970,7 @@ export function SendToPcTool() {
                 <Button
                   size="sm"
                   variant="ghost"
-                  className="text-xs text-muted-foreground hover:text-destructive h-7 px-2.5 rounded-xl"
+                  className="text-xs text-muted-foreground hover:text-destructive h-7 px-2.5 rounded-lg"
                   onClick={handleDisconnect}
                 >
                   Disconnect

@@ -14,8 +14,14 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  Compass, Search, BookOpen, Stethoscope, FileText, CheckCircle2,
-  AlertTriangle, XCircle, Sparkles, X, HeartHandshake, ShieldCheck, Printer, Download
+  Compass,
+  Search,
+  BookOpen,
+  Stethoscope,
+  FileText,
+  X,
+  HeartHandshake,
+  Download,
 } from "lucide-react";
 
 export function IndiaMecWheelTool() {
@@ -60,14 +66,14 @@ export function IndiaMecWheelTool() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-1 no-print">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <Badge className="bg-emerald-600 text-white text-[10px] sm:text-xs font-semibold px-2 py-0.5">
+            <Badge variant="outline" className="font-mono text-[10px] sm:text-xs font-semibold px-2 py-0.5">
               MoHFW & WHO India (2022-2023)
             </Badge>
             <span className="text-[11px] text-muted-foreground hidden xs:inline">
               Includes Chhaya & Antara
             </span>
           </div>
-          <h1 className="text-xl sm:text-3xl font-extrabold font-heading text-foreground tracking-tight">
+          <h1 className="text-xl sm:text-3xl font-bold font-heading text-foreground tracking-tight">
             India-Adapted WHO MEC Wheel
           </h1>
         </div>
@@ -79,7 +85,7 @@ export function IndiaMecWheelTool() {
             download="India-Adapted-WHO-MEC-Wheel-Reference-Guide.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 transition-colors shadow-2xs"
+            className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors"
             title="Download official India-Adapted WHO MEC Reference Guide (MoHFW)"
           >
             <Download className="w-3.5 h-3.5" />
@@ -102,21 +108,21 @@ export function IndiaMecWheelTool() {
 
       {/* Main Tabs Navigation */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid grid-cols-4 w-full p-1 bg-muted/60 rounded-xl">
+        <TabsList className="grid grid-cols-4 w-full p-1 bg-muted rounded-lg">
           <TabsTrigger value="wheel" className="text-xs sm:text-sm py-2 flex items-center justify-center gap-1">
-            <Compass className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+            <Compass className="hidden sm:block w-3.5 h-3.5 text-muted-foreground shrink-0" />
             <span className="truncate">Wheel</span>
           </TabsTrigger>
           <TabsTrigger value="eligibility" className="text-xs sm:text-sm py-2 flex items-center justify-center gap-1">
-            <Stethoscope className="w-3.5 h-3.5 text-primary shrink-0" />
+            <Stethoscope className="hidden sm:block w-3.5 h-3.5 text-muted-foreground shrink-0" />
             <span className="truncate">Evaluator</span>
           </TabsTrigger>
           <TabsTrigger value="methods" className="text-xs sm:text-sm py-2 flex items-center justify-center gap-1">
-            <FileText className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+            <FileText className="hidden sm:block w-3.5 h-3.5 text-muted-foreground shrink-0" />
             <span className="truncate">Methods</span>
           </TabsTrigger>
           <TabsTrigger value="additional" className="text-xs sm:text-sm py-2 flex items-center justify-center gap-1">
-            <HeartHandshake className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+            <HeartHandshake className="hidden sm:block w-3.5 h-3.5 text-muted-foreground shrink-0" />
             <span className="truncate">EC & Matrix</span>
           </TabsTrigger>
         </TabsList>
@@ -130,7 +136,7 @@ export function IndiaMecWheelTool() {
               placeholder="Search condition (e.g., anaemia, centchroman, post abortal, hypertension, diabetes, LSCS)..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 pr-9 text-sm h-11 bg-card rounded-xl border-border/80 shadow-xs"
+              className="pl-10 pr-9 text-sm h-11 bg-card rounded-lg border-border/80 shadow-xs"
             />
             {searchQuery && (
               <button
@@ -144,7 +150,7 @@ export function IndiaMecWheelTool() {
 
             {/* Instant Search Autocomplete Dropdown */}
             {searchResults.length > 0 && (
-              <div className="absolute top-full left-0 right-0 mt-1.5 bg-card/95 backdrop-blur-md rounded-xl border border-border/80 shadow-xl max-h-60 overflow-y-auto z-30 p-1.5 space-y-1">
+              <div className="absolute top-full left-0 right-0 mt-1.5 bg-card rounded-lg border border-border max-h-60 overflow-y-auto z-30 p-1.5 space-y-1">
                 {searchResults.map((sec) => (
                   <button
                     key={sec.id}
@@ -153,7 +159,7 @@ export function IndiaMecWheelTool() {
                       setActiveSectorIndex(sec.sectorIndex);
                       setSearchQuery("");
                     }}
-                    className="w-full text-left p-2.5 rounded-lg hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors flex items-center justify-between text-xs"
+                    className="w-full text-left p-2.5 rounded-lg hover:bg-muted transition-colors flex items-center justify-between text-xs"
                   >
                     <div>
                       <strong className="text-foreground block">{sec.conditionName}</strong>
@@ -171,7 +177,7 @@ export function IndiaMecWheelTool() {
           {/* Dual Layout: Large Interactive Physics Wheel + Live Active Sector Card */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left: Interactive Wheel */}
-            <div className="lg:col-span-6 xl:col-span-5 flex flex-col items-center justify-center p-3 sm:p-5 rounded-3xl border border-border/70 bg-card/60 backdrop-blur-md shadow-sm">
+            <div className="lg:col-span-6 xl:col-span-5 flex flex-col items-center justify-center p-3 sm:p-5 rounded-lg border border-border bg-card">
               <MecWheel
                 dataset={indiaMecData}
                 activeSectorIndex={activeSectorIndex}
@@ -190,7 +196,7 @@ export function IndiaMecWheelTool() {
               />
 
               {/* Quick switch to multi-condition calculator */}
-              <div className="p-4 rounded-2xl bg-muted/30 border border-border/60 flex items-center justify-between gap-3 text-xs">
+              <div className="p-4 rounded-lg bg-muted/30 border border-border/60 flex items-center justify-between gap-3 text-xs">
                 <div>
                   <strong className="text-foreground block">Multiple client risk factors?</strong>
                   <span className="text-muted-foreground">
@@ -200,7 +206,7 @@ export function IndiaMecWheelTool() {
                 <Button
                   size="sm"
                   onClick={() => setActiveTab("eligibility")}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white shrink-0 text-xs"
+                  className="shrink-0 text-xs"
                 >
                   Eligibility Evaluator &rarr;
                 </Button>

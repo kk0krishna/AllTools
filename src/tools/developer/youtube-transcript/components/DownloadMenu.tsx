@@ -3,7 +3,7 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Download, FileText, Code, FileJson, FileType, Captions } from "lucide-react";
+import { Download, FileText, FileJson, FileType, Captions } from "lucide-react";
 
 interface DownloadMenuProps {
   onDownload: (format: "txt" | "md" | "json" | "csv" | "srt" | "vtt") => void;

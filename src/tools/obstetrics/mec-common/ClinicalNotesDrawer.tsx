@@ -34,9 +34,9 @@ export function ClinicalNotesDrawer({
   const activeNote = selectedNoteCode ? dataset.notes[selectedNoteCode] : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 animate-in fade-in duration-200">
       <div
-        className="w-full max-w-2xl max-h-[85vh] flex flex-col rounded-2xl bg-card border border-border/80 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
+        className="w-full max-w-2xl max-h-[85vh] flex flex-col rounded-lg bg-card border border-border/80 overflow-hidden animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -68,9 +68,9 @@ export function ClinicalNotesDrawer({
         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
           {activeNote ? (
             <div className="space-y-4">
-              <div className="p-4 bg-primary/10 border border-primary/20 rounded-xl space-y-2">
+              <div className="p-4 bg-primary/10 border border-primary/20 rounded-lg space-y-2">
                 <div className="flex items-center justify-between">
-                  <Badge className="font-mono text-sm font-bold bg-primary text-white">
+                  <Badge className="font-mono text-sm font-bold bg-primary text-primary-foreground">
                     Footnote [{activeNote.code}]
                   </Badge>
                   {activeNote.title && (
@@ -92,7 +92,7 @@ export function ClinicalNotesDrawer({
                     return (
                       <div
                         key={note.code}
-                        className={`p-3 rounded-xl border text-xs transition-colors ${
+                        className={`p-3 rounded-lg border text-xs transition-colors ${
                           isCurrent
                             ? "border-primary bg-primary/5 text-foreground font-semibold"
                             : "border-border/60 bg-card hover:bg-muted/40 text-muted-foreground"
@@ -118,7 +118,7 @@ export function ClinicalNotesDrawer({
               {Object.values(dataset.notes).map((note) => (
                 <div
                   key={note.code}
-                  className="p-3.5 rounded-xl border border-border/60 bg-card hover:bg-muted/30 transition-colors space-y-1 text-xs"
+                  className="p-3.5 rounded-lg border border-border/60 bg-card hover:bg-muted/30 transition-colors space-y-1 text-xs"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-mono font-bold text-sm px-2 py-0.5 rounded bg-primary/15 text-primary">

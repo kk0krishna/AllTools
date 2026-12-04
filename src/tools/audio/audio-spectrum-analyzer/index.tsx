@@ -14,11 +14,11 @@ export function AudioSpectrumAnalyzer() {
   const [palette, setPalette] = useState<ColorPalette>("magma");
 
   const PALETTES: { id: ColorPalette; name: string; gradient: string }[] = [
-    { id: "magma", name: "🔥 Siren Magma", gradient: "from-purple-900 via-red-600 to-amber-300" },
-    { id: "cyberpunk", name: "⚡ Cyberpunk", gradient: "from-blue-900 via-cyan-500 to-pink-500" },
-    { id: "emerald", name: "💎 Emerald Matrix", gradient: "from-green-950 via-emerald-600 to-lime-300" },
-    { id: "ocean", name: "🌊 Ocean Abyss", gradient: "from-slate-950 via-blue-700 to-cyan-300" },
-    { id: "monochrome", name: "🌓 Monochrome", gradient: "from-black via-gray-500 to-white" },
+    { id: "magma", name: "Siren Magma", gradient: "from-purple-900 via-red-600 to-amber-300" },
+    { id: "cyberpunk", name: "Cyberpunk", gradient: "from-blue-900 via-cyan-500 to-pink-500" },
+    { id: "emerald", name: "Emerald Matrix", gradient: "from-green-950 via-emerald-600 to-lime-300" },
+    { id: "ocean", name: "Ocean Abyss", gradient: "from-slate-950 via-blue-700 to-cyan-300" },
+    { id: "monochrome", name: "Monochrome", gradient: "from-black via-gray-500 to-white" },
   ];
 
   const handleFiles = async (files: FileList | null) => {
@@ -111,7 +111,7 @@ export function AudioSpectrumAnalyzer() {
 
       {/* Multi-Track Playlist Tabs Selector (Visible only when > 1 track uploaded) */}
       {results.length > 1 && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-card border-2 space-y-3 shadow-md min-w-0">
+        <div className="p-4 sm:p-5 rounded-lg bg-card border-2 space-y-3 min-w-0">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs font-mono font-bold text-muted-foreground uppercase">
             <span className="flex items-center gap-2 text-foreground">
               <Music2 className="size-4 text-primary shrink-0" />
@@ -128,9 +128,9 @@ export function AudioSpectrumAnalyzer() {
                 <button
                   key={res.id}
                   onClick={() => setSelectedTrackId(res.id)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all border min-w-0 ${
+                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all border min-w-0 ${
                     isSelected
-                      ? "bg-primary text-primary-foreground border-primary shadow-md font-bold scale-[1.02]"
+                      ? "bg-primary text-primary-foreground border-primary font-bold scale-[1.02]"
                       : "bg-muted/50 hover:bg-muted text-foreground border-border/80 opacity-80 hover:opacity-100"
                   }`}
                 >

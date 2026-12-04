@@ -110,7 +110,7 @@ export function SendConsole({
   };
 
   return (
-    <div className="bg-card/40 backdrop-blur-xl border border-border/60 rounded-3xl p-4 sm:p-5 space-y-3.5 shadow-xs transition-all">
+    <div className="bg-card/40 border border-border/60 rounded-lg p-4 sm:p-5 space-y-3.5 shadow-xs transition-all">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-border/40 pb-3">
         <div className="flex items-center gap-2">
           <Zap className="h-4 w-4 text-primary" />
@@ -118,7 +118,7 @@ export function SendConsole({
         </div>
 
         {/* Segmented Pill Tabs */}
-        <div className="inline-flex items-center p-0.5 rounded-xl bg-muted/60 text-xs font-medium border border-border/40">
+        <div className="inline-flex items-center p-0.5 rounded-lg bg-muted/60 text-xs font-medium border border-border/40">
           <button
             onClick={() => setActiveTab("files")}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all ${
@@ -175,18 +175,18 @@ export function SendConsole({
             onDragLeave={handleDragLeave}
             onDragOver={handleDragOver}
             onDrop={handleDrop}
-            className={`relative rounded-2xl border-2 border-dashed transition-all p-5 sm:p-6 text-center cursor-pointer ${
+            className={`relative rounded-lg border-2 border-dashed transition-all p-5 sm:p-6 text-center cursor-pointer ${
               isConsoleDragOver
-                ? "border-primary bg-primary/10 shadow-lg scale-[1.01]"
+                ? "border-primary bg-primary/10 scale-[1.01]"
                 : "border-border/70 hover:border-primary/50 bg-muted/15 hover:bg-muted/25"
             }`}
             onClick={onFileSelectClick}
           >
             <div className="flex flex-col items-center justify-center space-y-2">
               <div
-                className={`h-12 w-12 rounded-2xl flex items-center justify-center transition-transform duration-200 ${
+                className={`h-12 w-12 rounded-lg flex items-center justify-center transition-transform duration-200 ${
                   isConsoleDragOver
-                    ? "bg-primary text-primary-foreground scale-110 shadow-md"
+                    ? "bg-primary text-primary-foreground scale-110 "
                     : "bg-primary/10 text-primary hover:scale-105"
                 }`}
               >
@@ -209,7 +209,7 @@ export function SendConsole({
               </div>
 
               <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
+                <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-muted text-foreground border border-border flex items-center gap-1">
                   <Zap className="h-3 w-3" /> 0 Data Used on Local Wi-Fi
                 </span>
                 <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
@@ -223,9 +223,9 @@ export function SendConsole({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <button
               onClick={onFileSelectClick}
-              className="p-3 rounded-xl border border-border/60 bg-card/60 hover:bg-card flex items-center gap-3 transition-all active:scale-[0.99] group text-left shadow-xs"
+              className="p-3 rounded-lg border border-border/60 bg-card/60 hover:bg-card flex items-center gap-3 transition-all active:scale-[0.99] group text-left shadow-xs"
             >
-              <div className="h-9 w-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+              <div className="h-9 w-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
                 <Layers className="h-4.5 w-4.5" />
               </div>
               <div className="overflow-hidden">
@@ -236,9 +236,9 @@ export function SendConsole({
 
             <button
               onClick={onCameraClick}
-              className="p-3 rounded-xl border border-primary/20 bg-primary/5 hover:bg-primary/10 flex items-center gap-3 transition-all active:scale-[0.99] group text-left shadow-xs"
+              className="p-3 rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 flex items-center gap-3 transition-all active:scale-[0.99] group text-left shadow-xs"
             >
-              <div className="h-9 w-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+              <div className="h-9 w-9 rounded-lg bg-primary text-primary-foreground flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
                 <Camera className="h-4.5 w-4.5" />
               </div>
               <div className="overflow-hidden">
@@ -263,7 +263,7 @@ export function SendConsole({
                 handleSendText();
               }
             }}
-            className="rounded-2xl text-xs sm:text-sm font-mono border-border/60 focus-visible:ring-primary/20"
+            className="rounded-lg text-xs sm:text-sm font-mono border-border/60 focus-visible:ring-primary/20"
           />
           <div className="flex justify-between items-center text-[11px] text-muted-foreground">
             <span>Press Ctrl+Enter to send instantly</span>
@@ -271,7 +271,7 @@ export function SendConsole({
               onClick={handleSendText}
               disabled={!textMessage.trim()}
               size="sm"
-              className="rounded-xl text-xs font-semibold h-8 px-4"
+              className="rounded-lg text-xs font-semibold h-8 px-4"
             >
               <Send className="h-3.5 w-3.5 mr-1.5" /> Send Note
             </Button>
@@ -288,7 +288,7 @@ export function SendConsole({
               placeholder="Enter password, Wi-Fi key, or sensitive secret..."
               value={passwordInput}
               onChange={(e) => setPasswordInput(e.target.value)}
-              className="rounded-2xl text-xs sm:text-sm font-mono pr-10 h-10 border-border/60"
+              className="rounded-lg text-xs sm:text-sm font-mono pr-10 h-10 border-border/60"
             />
             <button
               type="button"
@@ -308,7 +308,7 @@ export function SendConsole({
                 className="rounded border-border text-primary h-3.5 w-3.5"
               />
               <span className="flex items-center gap-1 font-medium text-foreground">
-                <Flame className="h-3.5 w-3.5 text-amber-500" /> Burn after 1 copy (Self-destruct)
+                <Flame className="h-3.5 w-3.5 text-muted-foreground" /> Burn after 1 copy (Self-destruct)
               </span>
             </label>
 
@@ -316,7 +316,7 @@ export function SendConsole({
               onClick={handleSendPassword}
               disabled={!passwordInput.trim()}
               size="sm"
-              className="rounded-xl text-xs font-semibold h-8 px-4 bg-amber-600 hover:bg-amber-700 text-white w-full sm:w-auto"
+              className="rounded-lg text-xs font-semibold h-8 px-4 bg-primary text-primary-foreground w-full sm:w-auto"
             >
               <Lock className="h-3.5 w-3.5 mr-1.5" /> Send Secret
             </Button>
@@ -335,13 +335,13 @@ export function SendConsole({
             onKeyDown={(e) => {
               if (e.key === "Enter") handleSendLink();
             }}
-            className="rounded-2xl text-xs sm:text-sm font-mono h-10 border-border/60"
+            className="rounded-lg text-xs sm:text-sm font-mono h-10 border-border/60"
           />
           <Button
             onClick={handleSendLink}
             disabled={!linkInput.trim()}
             size="sm"
-            className="rounded-xl text-xs font-semibold h-10 px-4 shrink-0"
+            className="rounded-lg text-xs font-semibold h-10 px-4 shrink-0"
           >
             <Link2 className="h-3.5 w-3.5 mr-1.5" /> Send Link
           </Button>

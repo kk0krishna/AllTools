@@ -10,7 +10,7 @@ const InteractiveWheel = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="w-full relative flex items-center justify-center overflow-hidden h-[200vw] sm:h-auto sm:aspect-square max-h-[800px] bg-muted/5 rounded-3xl sm:rounded-full border border-primary/10 animate-pulse">
+      <div className="w-full relative flex items-center justify-center overflow-hidden h-[200vw] sm:h-auto sm:aspect-square max-h-[800px] bg-muted/5 rounded-lg sm:rounded-full border border-primary/10 animate-pulse">
         <div className="flex flex-col items-center justify-center text-center p-6">
           <Loader2 className="w-12 h-12 text-primary animate-spin mb-4" />
           <span className="text-base text-primary font-bold">Initializing Compass...</span>
@@ -88,19 +88,20 @@ export function EmotionCompassTool() {
   const [shareCollapsed, setShareCollapsed] = useState(false);
   const [language, setLanguage] = useState<string>("en");
 
-  // Parse shared status on mount
-  useEffect(() => {
-    const statusParam = searchParams.get("s") || searchParams.get("status");
-    if (statusParam) {
-      const decoded = decodeStatus(statusParam);
-      if (decoded && decoded.emotions.length > 0) {
-        setSharedStatus(decoded);
-        setSelectedEmotions(decoded.emotions);
-        setUserName(decoded.name);
-        setContextMsg(decoded.context);
-      }
+  // Apply a shared status from the URL once per distinct ?s= value (adjusting state
+  // while rendering, so the shared emotions show on the first paint without an effect).
+  const statusParam = searchParams.get("s") || searchParams.get("status");
+  const [appliedStatusParam, setAppliedStatusParam] = useState<string | null>(null);
+  if (statusParam !== appliedStatusParam) {
+    setAppliedStatusParam(statusParam);
+    const decoded = statusParam ? decodeStatus(statusParam) : null;
+    if (decoded && decoded.emotions.length > 0) {
+      setSharedStatus(decoded);
+      setSelectedEmotions(decoded.emotions);
+      setUserName(decoded.name);
+      setContextMsg(decoded.context);
     }
-  }, [searchParams]);
+  }
 
   const toggleEmotion = useCallback((emotion: string) => {
     setSelectedEmotions(prev =>
@@ -204,7 +205,7 @@ export function EmotionCompassTool() {
 
       {/* Shared Status Banner */}
       {sharedStatus && (
-        <Card className="mb-6 border-primary/20 shadow-lg overflow-hidden relative">
+        <Card className="mb-6 border-border overflow-hidden relative">
           <div className="absolute top-0 left-0 w-1 h-full bg-primary" />
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center text-lg">
@@ -239,33 +240,33 @@ export function EmotionCompassTool() {
         >
           {/* Controls Bar for Zoom and Print */}
           <div className="absolute top-2 right-2 z-10 flex flex-col gap-2 no-print">
-            <Button variant="secondary" size="icon" className="h-8 w-8 rounded-full shadow-md" onClick={handleZoomIn} title="Zoom In">
+            <Button variant="secondary" size="icon" className="h-8 w-8 rounded-full" onClick={handleZoomIn} title="Zoom In">
               <ZoomIn className="h-4 w-4" />
             </Button>
-            <Button variant="secondary" size="icon" className="h-8 w-8 rounded-full shadow-md" onClick={handleZoomOut} title="Zoom Out">
+            <Button variant="secondary" size="icon" className="h-8 w-8 rounded-full" onClick={handleZoomOut} title="Zoom Out">
               <ZoomOut className="h-4 w-4" />
             </Button>
-            <Button variant="secondary" size="icon" className="h-8 w-8 rounded-full shadow-md" onClick={handleResetZoom} title="Reset Zoom">
+            <Button variant="secondary" size="icon" className="h-8 w-8 rounded-full" onClick={handleResetZoom} title="Reset Zoom">
               <RotateCcw className="h-4 w-4" />
             </Button>
-            <Button variant="secondary" size="icon" className="h-8 w-8 rounded-full shadow-md text-destructive hover:text-destructive hover:bg-destructive/10 mt-2" onClick={handleClear} title="Clear Selections" disabled={selectedEmotions.length === 0}>
+            <Button variant="secondary" size="icon" className="h-8 w-8 rounded-full text-destructive hover:text-destructive hover:bg-destructive/10 mt-2" onClick={handleClear} title="Clear Selections" disabled={selectedEmotions.length === 0}>
               <Trash2 className="h-4 w-4" />
             </Button>
-            <Button variant="default" size="icon" className="h-8 w-8 rounded-full shadow-md" onClick={handlePrint} title="Download Printable PDF">
+            <Button variant="default" size="icon" className="h-8 w-8 rounded-full" onClick={handlePrint} title="Download Printable PDF">
               <Printer className="h-4 w-4" />
             </Button>
           </div>
 
           {/* Print Branding Header (Visible only in print) */}
-          <div className="hidden print:flex print-header flex-col items-center w-full mb-4 pb-2 border-b-2 border-gray-100">
-            <img src="/logo/android-chrome-192x192.png" alt="CliniKKit" className="w-12 h-12 mb-1 rounded-xl" />
-            <h1 className="text-2xl font-bold text-emerald-600 mb-0">CliniKKit Feelings Wheel</h1>
-            <p className="text-gray-500 text-xs">Explore your emotions step-by-step from the core outward.</p>
+          <div className="hidden print:flex print-header flex-col items-center w-full mb-4 pb-2 border-b-2 border-border">
+            <img src="/logo/android-chrome-192x192.png" alt="CliniKKit" className="w-12 h-12 mb-1 rounded-lg" />
+            <h1 className="text-2xl font-bold text-foreground mb-0">CliniKKit Feelings Wheel</h1>
+            <p className="text-muted-foreground text-xs">Explore your emotions step-by-step from the core outward.</p>
           </div>
 
           {/* Fullscreen Action Buttons (Visible only in fullscreen) */}
           {isFullscreen && (
-            <div className="absolute bottom-4 right-4 z-10 flex flex-col gap-3 no-print bg-background/80 backdrop-blur-md p-3 rounded-2xl border shadow-lg">
+            <div className="absolute bottom-4 right-4 z-10 flex flex-col gap-3 no-print bg-card p-3 rounded-lg border shadow-sm">
               <Button variant="ghost" size="sm" onClick={() => navigator.clipboard.writeText(selectedEmotions.join(", "))} disabled={selectedEmotions.length === 0} title="Copy Selected (Save)" className="justify-start">
                 <Copy className="h-4 w-4 mr-2" /> Save
               </Button>
@@ -293,7 +294,7 @@ export function EmotionCompassTool() {
             {/* Print Selected Emotions (Visible only in print) */}
             {selectedEmotions.length > 0 && (
               <div className="hidden print:block print-emotions">
-                <h3 className="font-bold text-gray-700 text-lg">My Selected Feelings:</h3>
+                <h3 className="font-bold text-foreground text-lg">My Selected Feelings:</h3>
                 <ul>
                   {selectedEmotions.map(emotion => (
                     <li key={emotion}>
@@ -311,7 +312,7 @@ export function EmotionCompassTool() {
               variant="outline"
               size="sm"
               onClick={toggleFullscreen}
-              className="text-muted-foreground hover:text-foreground text-xs h-8 bg-background/80 backdrop-blur"
+              className="text-muted-foreground hover:text-foreground text-xs h-8 bg-card"
             >
               {isFullscreen
                 ? <><Minimize2 className="w-3.5 h-3.5 mr-1.5" /> Exit Fullscreen</>
@@ -321,7 +322,7 @@ export function EmotionCompassTool() {
           </div>
 
           {/* Print Footer Leads (Visible only in print) */}
-          <div className="hidden print:flex flex-col items-center w-full text-center pt-4 border-t-2 border-gray-100 text-gray-600 text-[13px] mt-auto">
+          <div className="hidden print:flex flex-col items-center w-full text-center pt-4 border-t-2 border-border text-muted-foreground text-[13px] mt-auto">
             <p>Access hundreds of free medical calculators and developer utilities at <strong>https://clinikkit.web.app</strong></p>
             <p className="mt-1">Try the interactive compass online: <strong>https://clinikkit.web.app/tools/psychology/emotion-compass</strong></p>
           </div>

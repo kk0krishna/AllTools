@@ -1,14 +1,20 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { MecDataset, MecSectorData, MecMethodDefinition } from "./types";
+import { MecDataset } from "./types";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  CheckCircle2, AlertTriangle, XCircle, Search, X, Sparkles, Filter, ShieldCheck, HeartHandshake, Stethoscope
+  CheckCircle2,
+  AlertTriangle,
+  XCircle,
+  Search,
+  X,
+  Filter,
+  Stethoscope,
 } from "lucide-react";
 
 interface EligibilityEvaluatorProps {
@@ -242,7 +248,7 @@ export function EligibilityEvaluator({
       </Card>
 
       {/* Step 2: Preference Filter Pills */}
-      <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-card rounded-xl border border-border/60">
+      <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-card rounded-lg border border-border/60">
         <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
           <Filter className="w-3.5 h-3.5 text-primary" />
           <span>Patient Preferences:</span>
@@ -273,8 +279,8 @@ export function EligibilityEvaluator({
 
       {/* Step 3: Composite Clinical Recommendations Display */}
       {selectedConditionIds.length === 0 ? (
-        <div className="p-8 text-center bg-card rounded-2xl border border-dashed border-border/80">
-          <Sparkles className="w-8 h-8 text-muted-foreground mx-auto mb-2 opacity-50" />
+        <div className="p-8 text-center bg-card rounded-lg border border-dashed border-border/80">
+          <Stethoscope className="w-8 h-8 text-muted-foreground mx-auto mb-2 opacity-50" />
           <h4 className="text-base font-semibold text-foreground">No Medical Conditions Selected</h4>
           <p className="text-xs sm:text-sm text-muted-foreground mt-1 max-w-md mx-auto">
             Select one or more conditions from the panel above to instantly view clinically tailored eligibility recommendations.
@@ -285,7 +291,7 @@ export function EligibilityEvaluator({
           {/* Section 1: ELIGIBLE / RECOMMENDED (Category 1 & 2) */}
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+              <CheckCircle2 className="w-5 h-5 text-emerald-700" />
               <h3 className="text-base sm:text-lg font-bold text-foreground">
                 Eligible & Safe to Use ({safeMethods.length} Methods)
               </h3>
@@ -306,7 +312,7 @@ export function EligibilityEvaluator({
                 {safeMethods.map(({ method, worstScoreRaw, reasons }) => (
                   <div
                     key={method.id}
-                    className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 hover:bg-emerald-500/10 transition-colors flex flex-col justify-between"
+                    className="p-4 rounded-lg border border-emerald-500/30 bg-emerald-500/5 hover:bg-emerald-500/10 transition-colors flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
@@ -317,7 +323,7 @@ export function EligibilityEvaluator({
                         >
                           {method.name}
                         </button>
-                        <Badge className="bg-emerald-500 text-white font-mono text-xs font-bold">
+                        <Badge className="bg-emerald-700 text-white font-mono text-xs font-bold">
                           Cat {worstScoreRaw}
                         </Badge>
                       </div>
@@ -325,7 +331,7 @@ export function EligibilityEvaluator({
                         {method.shortName} &bull; Failure rate: {method.typicalFailureRate}
                       </span>
                       {method.indiaBrandNames && method.indiaBrandNames.length > 0 && (
-                        <div className="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">
+                        <div className="text-xs text-emerald-700 dark:text-emerald-400 font-medium mt-0.5">
                           India Brand: {method.indiaBrandNames[0]}
                         </div>
                       )}
@@ -357,7 +363,7 @@ export function EligibilityEvaluator({
           {cautionMethods.length > 0 && (
             <div className="space-y-2 pt-3 border-t border-border/50">
               <div className="flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5 text-amber-500" />
+                <AlertTriangle className="w-5 h-5 text-amber-700" />
                 <h3 className="text-base sm:text-lg font-bold text-foreground">
                   Exercise Clinical Caution ({cautionMethods.length} Methods)
                 </h3>
@@ -373,7 +379,7 @@ export function EligibilityEvaluator({
                 {cautionMethods.map(({ method, worstScoreRaw, reasons }) => (
                   <div
                     key={method.id}
-                    className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/5 hover:bg-amber-500/10 transition-colors flex flex-col justify-between"
+                    className="p-4 rounded-lg border border-amber-500/30 bg-amber-500/5 hover:bg-amber-500/10 transition-colors flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
@@ -384,7 +390,7 @@ export function EligibilityEvaluator({
                         >
                           {method.name}
                         </button>
-                        <Badge className="bg-amber-500 text-white font-mono text-xs font-bold">
+                        <Badge className="bg-amber-500 text-slate-950 font-mono text-xs font-bold">
                           Cat {worstScoreRaw}
                         </Badge>
                       </div>
@@ -428,7 +434,7 @@ export function EligibilityEvaluator({
           {contraindicatedMethods.length > 0 && (
             <div className="space-y-2 pt-3 border-t border-border/50">
               <div className="flex items-center gap-2">
-                <XCircle className="w-5 h-5 text-rose-500" />
+                <XCircle className="w-5 h-5 text-rose-700" />
                 <h3 className="text-base sm:text-lg font-bold text-foreground">
                   Contraindicated - Do Not Use ({contraindicatedMethods.length} Methods)
                 </h3>
@@ -444,7 +450,7 @@ export function EligibilityEvaluator({
                 {contraindicatedMethods.map(({ method, worstScoreRaw, reasons }) => (
                   <div
                     key={method.id}
-                    className="p-4 rounded-xl border border-rose-500/30 bg-rose-500/5 hover:bg-rose-500/10 transition-colors flex flex-col justify-between"
+                    className="p-4 rounded-lg border border-rose-500/30 bg-rose-500/5 hover:bg-rose-500/10 transition-colors flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
@@ -455,7 +461,7 @@ export function EligibilityEvaluator({
                         >
                           {method.name}
                         </button>
-                        <Badge className="bg-rose-500 text-white font-mono text-xs font-bold">
+                        <Badge className="bg-rose-600 text-white font-mono text-xs font-bold">
                           Cat 4
                         </Badge>
                       </div>

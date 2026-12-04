@@ -68,7 +68,7 @@ export function VennDiagram({
 
   return (
     <div
-      className="relative w-full overflow-hidden rounded-3xl border border-border/70 shadow-lg transition-colors duration-300"
+      className="relative w-full overflow-hidden rounded-lg border border-border/70 transition-colors duration-300"
       style={{
         background: `radial-gradient(circle at 25% 20%, ${theme.surfaceBg}, ${theme.canvasBgEnd})`,
       }}

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ToolComponentProps } from "@/tools/registry";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Activity, Eye, ArrowRight, Check, X } from "lucide-react";
+import { Eye, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -50,7 +50,7 @@ export function IshiharaTest({ metadata }: ToolComponentProps) {
   
   // Interpretation Logic
   let interpretation = "Normal Color Vision";
-  let interpretationColor = "text-emerald-600";
+  let interpretationColor = "text-ok";
   let interpretationDesc = "You correctly identified all or almost all plates.";
   let deficiencyLikely = false;
 
@@ -58,11 +58,11 @@ export function IshiharaTest({ metadata }: ToolComponentProps) {
     if (score <= 8) {
       deficiencyLikely = true;
       interpretation = "Red-Green Color Vision Deficiency";
-      interpretationColor = "text-rose-600";
+      interpretationColor = "text-alarm";
       interpretationDesc = "Your results strongly indicate a red-green color vision deficiency. Please consult an eye care professional for a formal diagnosis.";
     } else if (score < PLATES.length) {
       interpretation = "Possible Mild Color Vision Deficiency";
-      interpretationColor = "text-orange-500";
+      interpretationColor = "text-caution";
       interpretationDesc = "You missed a few plates. This could be due to screen calibration, lighting, or a mild color vision deficiency.";
     }
   }
@@ -70,7 +70,7 @@ export function IshiharaTest({ metadata }: ToolComponentProps) {
     <div className="grid md:grid-cols-12 gap-8 items-start">
       <div className="md:col-span-12 max-w-3xl mx-auto w-full">
         {!isFinished ? (
-          <Card className="border-primary/10 shadow-md">
+          <Card className="border-border">
             <CardHeader className="pb-4 border-b bg-muted/20 text-center flex flex-col items-center">
               <CardTitle className="flex items-center gap-2 text-2xl">
                 <Eye className="w-6 h-6 text-primary" />
@@ -81,7 +81,7 @@ export function IshiharaTest({ metadata }: ToolComponentProps) {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-8 pt-8 flex flex-col items-center">
-              <div className="relative w-64 h-64 sm:w-80 sm:h-80 rounded-full overflow-hidden shadow-inner border-4 border-muted bg-muted/30">
+              <div className="relative w-64 h-64 sm:w-80 sm:h-80 rounded-full overflow-hidden border-4 border-muted bg-muted/30">
                 {PLATES.map((plate, index) => (
                   <Image 
                     key={plate.id}
@@ -133,14 +133,13 @@ export function IshiharaTest({ metadata }: ToolComponentProps) {
             </CardContent>
           </Card>
         ) : (
-          <Card className="border-primary/20 shadow-lg relative overflow-hidden bg-gradient-to-br from-background to-muted/20">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
+          <Card className="border-border bg-card">
             <CardHeader className="pb-2 text-center">
               <CardTitle className="text-2xl">Screening Complete</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6 pt-4">
-              <div className="flex flex-col items-center gap-4 p-6 rounded-2xl bg-card border shadow-sm relative z-10 text-center">
-                <div className={`flex flex-col items-center justify-center shrink-0 w-32 h-32 rounded-full border-4 ${score === PLATES.length ? "border-emerald-500 text-emerald-600 bg-emerald-500/10" : "border-orange-500 text-orange-600 bg-orange-500/10"} shadow-inner`}>
+              <div className="flex flex-col items-center gap-4 p-6 rounded-lg bg-card border text-center">
+                <div className={`flex flex-col items-center justify-center shrink-0 w-32 h-32 rounded-full border-4 ${score === PLATES.length ? "border-ok text-ok bg-ok/10" : "border-caution text-caution bg-caution/10"}`}>
                   <span className="text-5xl font-bold font-heading tracking-tighter">{score}/{PLATES.length}</span>
                 </div>
                 
@@ -154,19 +153,19 @@ export function IshiharaTest({ metadata }: ToolComponentProps) {
                 </div>
               </div>
 
-              <div className="space-y-3 relative z-10">
+              <div className="space-y-3">
                 <h4 className="font-semibold text-sm uppercase tracking-wider text-muted-foreground">Results Breakdown</h4>
                 {PLATES.map((plate, idx) => {
                   const isCorrect = answers[idx].trim() === plate.correct;
                   const isDeficientPattern = answers[idx].trim() === plate.deficient || (answers[idx].trim() === "3" && plate.id === 10) || (answers[idx].trim() === "9" && plate.id === 11);
                   return (
-                    <div key={plate.id} className={`flex items-start gap-3 p-3 border rounded-lg ${isCorrect ? "bg-emerald-500/5 border-emerald-500/20" : "bg-rose-500/5 border-rose-500/20"}`}>
-                      {isCorrect ? <Check className="w-5 h-5 text-emerald-500 mt-0.5 shrink-0" /> : <X className="w-5 h-5 text-rose-500 mt-0.5 shrink-0" />}
+                    <div key={plate.id} className={`flex items-start gap-3 p-3 border rounded-lg ${isCorrect ? "bg-ok/5 border-ok/20" : "bg-alarm/5 border-alarm/20"}`}>
+                      {isCorrect ? <Check className="w-5 h-5 text-ok mt-0.5 shrink-0" /> : <X className="w-5 h-5 text-alarm mt-0.5 shrink-0" />}
                       <div>
                         <div className="font-semibold text-sm">
                           Plate {idx + 1}: You answered &quot;{answers[idx]}&quot; 
                           {isCorrect ? " (Correct)" : ` (Correct: ${plate.correct})`}
-                          {!isCorrect && isDeficientPattern && <span className="ml-2 text-rose-600 text-xs px-2 py-0.5 bg-rose-100 dark:bg-rose-900/30 rounded-full">Typical Deficiency Answer</span>}
+                          {!isCorrect && isDeficientPattern && <span className="ml-2 text-alarm text-xs px-2 py-0.5 bg-alarm/10 rounded-full">Typical Deficiency Answer</span>}
                         </div>
                         <div className="text-xs text-muted-foreground mt-1">{plate.desc}</div>
                       </div>
@@ -175,7 +174,7 @@ export function IshiharaTest({ metadata }: ToolComponentProps) {
                 })}
               </div>
 
-              <div className="flex justify-center relative z-10 pt-4 border-t">
+              <div className="flex justify-center pt-4 border-t">
                 <Button onClick={restart} variant="outline" className="font-bold">
                   Restart Test
                 </Button>

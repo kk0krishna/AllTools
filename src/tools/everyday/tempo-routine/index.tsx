@@ -90,7 +90,7 @@ export function TempoRoutine() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-sm">
           {t.permission === "granted" ? (
-            <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
+            <span className="flex items-center gap-1.5 text-ok">
               <Bell className="size-4" /> System alerts on
             </span>
           ) : t.permission === "denied" ? (
@@ -130,7 +130,7 @@ export function TempoRoutine() {
       </div>
 
       {showSettings && (
-        <section id="tempo-settings" className="rounded-3xl border bg-card p-4 sm:p-6">
+        <section id="tempo-settings" className="rounded-lg border bg-card p-4 sm:p-6">
           <SettingsPanel settings={settings} onChange={t.setSettings} onExport={t.exportData} onImport={t.importData} />
         </section>
       )}
@@ -168,7 +168,7 @@ export function TempoRoutine() {
         {editing === "new" && <RoutineEditor onSave={saveDraft} onCancel={() => setEditing(null)} />}
 
         {t.routines.length === 0 && editing === null && (
-          <p className="rounded-2xl border border-dashed p-5 text-sm text-muted-foreground">
+          <p className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">
             No reminders yet. Tap one below to start it right away, or make your own with Custom.
           </p>
         )}
@@ -185,7 +185,7 @@ export function TempoRoutine() {
             const next = getNextOccurrences(r, now, 1)[0];
             const todays = t.today.filter((s) => s.routineId === r.id);
             return (
-              <li key={r.id} className={`flex items-center gap-3 rounded-2xl border bg-card p-3 sm:p-4 ${r.enabled ? "" : "opacity-60"}`}>
+              <li key={r.id} className={`flex items-center gap-3 rounded-lg border bg-card p-3 sm:p-4 ${r.enabled ? "" : "opacity-60"}`}>
                 <Switch
                   checked={r.enabled}
                   onCheckedChange={() => t.toggleRoutine(r.id)}

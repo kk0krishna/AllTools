@@ -47,6 +47,7 @@ export function TranscriptViewer({ document, onContentChange }: TranscriptViewer
 
   const [editorText, setEditorText] = useState("");
 
+  // Tell the parent about the fresh starting content of each new document.
   useEffect(() => {
     const text = toParagraphs(document.selectedTrack.segments);
     setEditorText(text);
@@ -128,7 +129,7 @@ export function TranscriptViewer({ document, onContentChange }: TranscriptViewer
   return (
     <div className="flex flex-col gap-4 w-full h-full">
       {/* Toolbar */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-muted/30 p-4 rounded-xl border border-border/50">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-muted/30 p-4 rounded-lg border border-border/50">
         <div className="flex bg-muted/50 p-1 rounded-lg">
           <Button
             variant={viewMode === "clean" ? "default" : "ghost"}
@@ -172,14 +173,14 @@ export function TranscriptViewer({ document, onContentChange }: TranscriptViewer
           )}
           
           <Button variant="outline" size="sm" onClick={handleCopy} className="min-w-[100px]">
-            {copied ? <Check className="w-4 h-4 mr-2 text-green-500" /> : <Copy className="w-4 h-4 mr-2" />}
+            {copied ? <Check className="w-4 h-4 mr-2 text-ok" /> : <Copy className="w-4 h-4 mr-2" />}
             {copied ? "Copied" : "Copy"}
           </Button>
         </div>
       </div>
 
       {/* Viewer */}
-      <div className="bg-card border border-border/50 rounded-xl overflow-hidden font-sans leading-relaxed text-foreground/90 text-lg shadow-inner flex flex-col">
+      <div className="bg-card border border-border/50 rounded-lg overflow-hidden font-sans leading-relaxed text-foreground/90 text-lg flex flex-col">
         {viewMode === "clean" ? (
           <textarea
             aria-label="Transcript text (editable)"

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { AlertTriangle, Check, Copy, Printer, Share2, BookOpen, Info, HelpCircle, Award, Sparkles, ChevronDown, ChevronUp } from "lucide-react";
+import { AlertTriangle, Check, Copy, Printer, Share2, BookOpen, Info, HelpCircle, Award, Lightbulb, ClipboardList, ChevronDown, ChevronUp } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
@@ -10,12 +10,12 @@ import { Button } from "@/components/ui/button";
  */
 export function MedicalDisclaimer() {
   return (
-    <details className="border border-border/60 rounded-xl p-3 my-4 text-xs text-muted-foreground bg-muted/20 transition-all cursor-pointer group">
+    <details className="border border-border/60 rounded-lg p-3 my-4 text-xs text-muted-foreground bg-muted/20 transition-all cursor-pointer group">
       <summary className="font-semibold text-foreground flex items-center gap-2 outline-none select-none">
-        <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
+        <AlertTriangle className="w-4 h-4 text-caution shrink-0" />
         <span>Clinical Reference & Institutional Protocol Disclaimer (Tap to expand)</span>
       </summary>
-      <div className="mt-2 text-xs leading-relaxed pl-6 text-muted-foreground border-l-2 border-amber-500/40">
+      <div className="mt-2 text-xs leading-relaxed pl-6 text-muted-foreground border-l-2 border-caution/40">
         This tool is intended for educational and clinical reference purposes only. It is not a substitute for professional clinical judgment, individual patient assessment, or formal medical diagnosis. Always follow local institutional protocols and current national/international obstetric guidelines.
       </div>
     </details>
@@ -48,11 +48,12 @@ export function ClinicalResultCard({
   const [shared, setShared] = useState(false);
 
   const badgeColorClasses = {
-    blue: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20",
-    green: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
-    orange: "bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20",
-    red: "bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20",
-    purple: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
+    // blue and purple were decorative; green/orange/red carry result meaning.
+    blue: "bg-secondary text-foreground border-border",
+    green: "bg-ok/10 text-ok border-ok/20",
+    orange: "bg-elevated/10 text-elevated border-elevated/20",
+    red: "bg-alarm/10 text-alarm border-alarm/20",
+    purple: "bg-secondary text-foreground border-border",
   }[badgeColor];
 
   const getCopyText = () => {
@@ -104,15 +105,15 @@ export function ClinicalResultCard({
   };
 
   return (
-    <Card className="border-2 border-primary/20 shadow-lg bg-gradient-to-br from-background via-background to-muted/20 overflow-hidden my-6 print:border-black print:shadow-none">
+    <Card className="border-2 border-border bg-card overflow-hidden my-6 print:border-black print:shadow-none">
       <div className="bg-primary/5 px-6 py-4 border-b flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-primary animate-pulse" />
+          <ClipboardList className="w-5 h-5 text-muted-foreground" />
           <h3 className="font-bold text-base sm:text-lg tracking-tight text-foreground">{title}</h3>
         </div>
         <div className="flex items-center gap-1.5 print:hidden">
           <Button variant="outline" size="sm" onClick={handleCopy} className="h-8 px-2.5 text-xs font-medium">
-            {copied ? <Check className="w-3.5 h-3.5 text-emerald-500 mr-1" /> : <Copy className="w-3.5 h-3.5 mr-1" />}
+            {copied ? <Check className="w-3.5 h-3.5 text-ok mr-1" /> : <Copy className="w-3.5 h-3.5 mr-1" />}
             {copied ? "Copied!" : "Copy"}
           </Button>
           <Button variant="outline" size="sm" onClick={handleShare} className="h-8 px-2.5 text-xs font-medium">
@@ -145,7 +146,7 @@ export function ClinicalResultCard({
         {secondaryResults.length > 0 && (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
             {secondaryResults.map((item, idx) => (
-              <div key={idx} className="bg-muted/40 p-3 rounded-xl border border-border/40">
+              <div key={idx} className="bg-muted/40 p-3 rounded-lg border border-border/40">
                 <span className="text-xs text-muted-foreground font-medium block truncate" title={item.label}>
                   {item.label}
                 </span>
@@ -193,11 +194,11 @@ export function EducationalSection({
   };
 
   return (
-    <details className="my-4 border rounded-2xl overflow-hidden shadow-2xs bg-card print:hidden group">
+    <details className="my-4 border rounded-lg overflow-hidden shadow-2xs bg-card print:hidden group">
       <summary className="bg-muted/30 hover:bg-muted/50 px-5 py-3 flex items-center justify-between cursor-pointer font-bold text-xs sm:text-sm text-foreground select-none outline-none">
         <div className="flex items-center gap-2">
           <BookOpen className="w-4 h-4 text-primary shrink-0" />
-          <span>📚 Clinical Rationale, Formulas & Guidelines (Tap to Expand)</span>
+          <span>Clinical Rationale, Formulas & Guidelines (Tap to Expand)</span>
         </div>
       </summary>
 
@@ -209,7 +210,7 @@ export function EducationalSection({
               className="w-full px-6 py-3.5 flex items-center justify-between text-left font-semibold text-sm hover:bg-muted/30 transition-colors"
             >
               <span className="flex items-center gap-2">
-                <Info className="w-4 h-4 text-blue-500" /> Why This Calculator Matters
+                <Info className="w-4 h-4 text-muted-foreground" /> Why This Calculator Matters
               </span>
               {openSection === "why" ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
             </button>
@@ -228,7 +229,7 @@ export function EducationalSection({
               className="w-full px-6 py-3.5 flex items-center justify-between text-left font-semibold text-sm hover:bg-muted/30 transition-colors"
             >
               <span className="flex items-center gap-2">
-                <HelpCircle className="w-4 h-4 text-emerald-500" /> Mathematical Formula & Method
+                <HelpCircle className="w-4 h-4 text-muted-foreground" /> Mathematical Formula & Method
               </span>
               {openSection === "formula" ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
             </button>
@@ -249,7 +250,7 @@ export function EducationalSection({
               className="w-full px-6 py-3.5 flex items-center justify-between text-left font-semibold text-sm hover:bg-muted/30 transition-colors"
             >
               <span className="flex items-center gap-2">
-                <Award className="w-4 h-4 text-orange-500" /> Clinical Importance & Actionable Guidance
+                <Award className="w-4 h-4 text-muted-foreground" /> Clinical Importance & Actionable Guidance
               </span>
               {openSection === "importance" ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
             </button>
@@ -268,7 +269,7 @@ export function EducationalSection({
               className="w-full px-6 py-3.5 flex items-center justify-between text-left font-semibold text-sm hover:bg-muted/30 transition-colors"
             >
               <span className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-purple-500" /> Exam Pearls & Clinical Gotchas ({examPearls.length})
+                <Lightbulb className="w-4 h-4 text-muted-foreground" /> Exam Pearls & Clinical Gotchas ({examPearls.length})
               </span>
               {openSection === "pearls" ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
             </button>
@@ -293,7 +294,7 @@ export function EducationalSection({
               className="w-full px-6 py-3.5 flex items-center justify-between text-left font-semibold text-sm hover:bg-muted/30 transition-colors"
             >
               <span className="flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-red-500" /> Common Clinical & Dating Mistakes ({commonMistakes.length})
+                <AlertTriangle className="w-4 h-4 text-alarm" /> Common Clinical & Dating Mistakes ({commonMistakes.length})
               </span>
               {openSection === "mistakes" ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
             </button>
@@ -302,7 +303,7 @@ export function EducationalSection({
                 <ul className="space-y-2 list-disc list-inside text-muted-foreground">
                   {commonMistakes.map((mistake, idx) => (
                     <li key={idx} className="leading-relaxed">
-                      <strong className="text-red-600 dark:text-red-400">Pitfall:</strong> {mistake}
+                      <strong className="text-alarm">Pitfall:</strong> {mistake}
                     </li>
                   ))}
                 </ul>
@@ -318,7 +319,7 @@ export function EducationalSection({
               className="w-full px-6 py-3.5 flex items-center justify-between text-left font-semibold text-sm hover:bg-muted/30 transition-colors"
             >
               <span className="flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-blue-600 dark:text-blue-400" /> Authoritative Guidelines & Citations ({references.length})
+                <BookOpen className="w-4 h-4 text-muted-foreground" /> Authoritative Guidelines & Citations ({references.length})
               </span>
               {openSection === "refs" ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
             </button>

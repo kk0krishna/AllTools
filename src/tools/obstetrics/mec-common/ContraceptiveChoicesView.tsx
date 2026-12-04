@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { MecDataset, MecMethodDefinition } from "./types";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { MecDataset } from "./types";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Pill, Syringe, Clock, Check, X, ShieldAlert, Sparkles, ChevronDown, ChevronUp } from "lucide-react";
+
+import { Clock, Check, X, ShieldAlert, ChevronDown, ChevronUp } from "lucide-react";
 
 interface ContraceptiveChoicesViewProps {
   dataset: MecDataset;
@@ -45,7 +45,7 @@ export function ContraceptiveChoicesView({
               key={method.id}
               className={`border transition-all duration-200 overflow-hidden ${
                 isExpanded
-                  ? "border-primary/50 shadow-md bg-card"
+                  ? "border-primary/50 bg-card"
                   : "border-border/60 hover:border-border bg-card/60"
               }`}
             >
@@ -60,11 +60,7 @@ export function ContraceptiveChoicesView({
                     </Badge>
                     <Badge
                       variant="secondary"
-                      className={`text-xs ${
-                        method.type === "non-hormonal"
-                          ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20"
-                          : "bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20"
-                      }`}
+                      className="text-xs font-mono"
                     >
                       {method.type.toUpperCase()}
                     </Badge>
@@ -78,8 +74,8 @@ export function ContraceptiveChoicesView({
                     {method.name}
                   </CardTitle>
                   {method.indiaBrandNames && method.indiaBrandNames.length > 0 && (
-                    <div className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
-                      National Programme (India): {method.indiaBrandNames.join(" &bull; ")}
+                    <div className="text-xs text-muted-foreground font-semibold">
+                      National Programme (India): {method.indiaBrandNames.join(" • ")}
                     </div>
                   )}
                 </div>
@@ -100,7 +96,7 @@ export function ContraceptiveChoicesView({
               {isExpanded && (
                 <CardContent className="p-4 sm:p-5 pt-0 border-t border-border/40 space-y-4 mt-3">
                   {/* Overview & Administration */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 bg-muted/20 rounded-xl">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 bg-muted/20 rounded-lg">
                     <div>
                       <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-1">
                         How It Works (Mechanism)
@@ -121,7 +117,7 @@ export function ContraceptiveChoicesView({
 
                   {/* Advantages & Disadvantages */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div className="p-3 bg-emerald-500/5 border border-emerald-500/20 rounded-xl space-y-1.5">
+                    <div className="p-3 bg-emerald-500/5 border border-emerald-500/20 rounded-lg space-y-1.5">
                       <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                         <Check className="w-3.5 h-3.5" /> Key Clinical Advantages
                       </span>
@@ -134,7 +130,7 @@ export function ContraceptiveChoicesView({
                       </ul>
                     </div>
 
-                    <div className="p-3 bg-rose-500/5 border border-rose-500/20 rounded-xl space-y-1.5">
+                    <div className="p-3 bg-rose-500/5 border border-rose-500/20 rounded-lg space-y-1.5">
                       <span className="text-xs font-bold text-rose-700 dark:text-rose-400 flex items-center gap-1.5">
                         <X className="w-3.5 h-3.5" /> Limitations & Considerations
                       </span>
