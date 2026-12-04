@@ -374,13 +374,12 @@ export function TodayTracker({
                 </p>
               </div>
               <span
-                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold ${
-                  summary.hitOptimalProtein
-                    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
-                    : summary.hitRdaFloor
-                      ? "bg-amber-500/15 text-amber-700 dark:text-amber-400"
-                      : "bg-muted text-muted-foreground"
-                }`}
+                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold ${summary.hitOptimalProtein
+                  ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
+                  : summary.hitRdaFloor
+                    ? "bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                    : "bg-muted text-muted-foreground"
+                  }`}
               >
                 {summary.hitOptimalProtein ? (
                   <>
@@ -419,13 +418,12 @@ export function TodayTracker({
         {/* Motivational Coaching Nudge + Quick Tappable Stats */}
         <div className="border-t border-border pt-3 space-y-2.5">
           <p
-            className={`text-xs leading-relaxed ${
-              motivation.tone === "good"
-                ? "text-emerald-700 dark:text-emerald-400 font-medium"
-                : motivation.tone === "action"
-                  ? "text-foreground font-medium"
-                  : "text-muted-foreground"
-            }`}
+            className={`text-xs leading-relaxed ${motivation.tone === "good"
+              ? "text-emerald-700 dark:text-emerald-400 font-medium"
+              : motivation.tone === "action"
+                ? "text-foreground font-medium"
+                : "text-muted-foreground"
+              }`}
           >
             {motivation.nudge}
           </p>
@@ -451,11 +449,10 @@ export function TodayTracker({
                 TDEE: {summary.estimatedRealBurnToday}
               </span>
               <span
-                className={`rounded-full px-2.5 py-1 ${
-                  summary.netBalanceVsRealBurn <= 0
-                    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
-                    : "bg-amber-500/15 text-amber-700 dark:text-amber-400"
-                }`}
+                className={`rounded-full px-2.5 py-1 ${summary.netBalanceVsRealBurn <= 0
+                  ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
+                  : "bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                  }`}
                 title="Intake minus Today's Estimated TDEE"
               >
                 {summary.netBalanceVsRealBurn <= 0
@@ -608,9 +605,8 @@ export function TodayTracker({
                 </div>
               </div>
               <ChevronDown
-                className={`h-4 w-4 text-muted-foreground shrink-0 transition-transform ${
-                  activityOpen ? "rotate-180" : ""
-                }`}
+                className={`h-4 w-4 text-muted-foreground shrink-0 transition-transform ${activityOpen ? "rotate-180" : ""
+                  }`}
               />
             </button>
 
@@ -793,9 +789,8 @@ export function TodayTracker({
                 </div>
               </div>
               <ChevronDown
-                className={`h-4 w-4 text-muted-foreground shrink-0 transition-transform ${
-                  checkInOpen ? "rotate-180" : ""
-                }`}
+                className={`h-4 w-4 text-muted-foreground shrink-0 transition-transform ${checkInOpen ? "rotate-180" : ""
+                  }`}
               />
             </button>
 
@@ -966,11 +961,10 @@ export function TodayTracker({
                             adherenceTag: log.adherenceTag === tag.id ? undefined : tag.id,
                           })
                         }
-                        className={`rounded-full border px-2.5 py-1 text-xs ${
-                          log.adherenceTag === tag.id
-                            ? "border-primary bg-primary text-primary-foreground"
-                            : "border-border bg-background text-muted-foreground"
-                        }`}
+                        className={`rounded-full border px-2.5 py-1 text-xs ${log.adherenceTag === tag.id
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border bg-background text-muted-foreground"
+                          }`}
                       >
                         {tag.label}
                       </button>
