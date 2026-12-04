@@ -62,6 +62,12 @@ import { ishiharaTestEntry } from "./ophthalmology/ishihara-test/metadata";
 // Entertainment
 import { movieverseEntry } from "./entertainment/movieverse/metadata";
 
+// Office
+import { docsEditorEntry } from "./office/docs-editor/metadata";
+import { spreadsheetEntry } from "./office/spreadsheet/metadata";
+import { slidesEntry } from "./office/slides/metadata";
+import { notesEntry } from "./office/notes/metadata";
+
 // Freelancing
 import { projectRealityMatrixEntry } from "./freelancing/project-reality-matrix/metadata";
 
@@ -102,6 +108,10 @@ export const toolsRegistry: ToolEntry[] = [
   ishiharaTestEntry,
   movieverseEntry,
   projectRealityMatrixEntry,
+  docsEditorEntry,
+  spreadsheetEntry,
+  slidesEntry,
+  notesEntry,
 ];
 
 export function getToolBySlug(category: string, slug: string): ToolEntry | undefined {

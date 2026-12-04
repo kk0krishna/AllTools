@@ -14,6 +14,7 @@ export const CATEGORY_IDS = [
   "ophthalmology",
   "psychology",
   "calculators",
+  "office",
   "everyday",
   "developer",
   "audio",
@@ -87,6 +88,12 @@ export const CATEGORIES: Record<CategoryId, CategoryDefinition> = {
     label: "Calculators",
     group: "utility",
     summary: "Body mass index, daily calorie and protein targets, and exact age between dates.",
+  },
+  office: {
+    id: "office",
+    label: "Office",
+    group: "utility",
+    summary: "Documents, spreadsheets, slides and notes that open and export Word, Excel and PowerPoint files, saved only in your browser.",
   },
   everyday: {
     id: "everyday",

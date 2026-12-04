@@ -22,9 +22,15 @@ const nextConfig: NextConfig = {
       crypto: { browser: "./src/lib/empty-module.ts" },
     },
   },
-  webpack: (config, { isServer }) => {
+  webpack: (config, { isServer, webpack }) => {
     if (!isServer) {
-      config.resolve.fallback = { ...config.resolve.fallback, fs: false, path: false, crypto: false };
+      // pptxgenjs has a Node-only branch that imports "node:fs"/"node:https"; map them to the empty fallbacks.
+      config.plugins.push(
+        new webpack.NormalModuleReplacementPlugin(/^node:(fs|https)$/, (resource: { request: string }) => {
+          resource.request = resource.request.replace(/^node:/, "");
+        }),
+      );
+      config.resolve.fallback = { ...config.resolve.fallback, fs: false, path: false, crypto: false, https: false };
     }
     return config;
   },
