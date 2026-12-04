@@ -43,6 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 function applicationCategory(category: string): string {
   if (category === "entertainment") return "EntertainmentApplication";
+  if (category === "office") return "BusinessApplication";
   if (["calculators", "everyday", "developer", "audio", "freelancing"].includes(category)) return "UtilitiesApplication";
   return "HealthApplication";
 }

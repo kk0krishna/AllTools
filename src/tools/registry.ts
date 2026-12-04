@@ -12,6 +12,7 @@ export type { ToolComponentProps, ToolEntry, ToolMetadata } from "./types";
 
 import { ageCalculatorEntry } from "./calculators/age-calculator/metadata";
 import { bmiCalculatorEntry } from "./calculators/bmi-calculator/metadata";
+import { calorieProteinTrackerEntry } from "./calculators/calorie-protein-tracker/metadata";
 import { jsonFormatterEntry } from "./developer/json-formatter/metadata";
 import { faviconGeneratorEntry } from "./developer/favicon-generator/metadata";
 import { youtubeTranscriptToolEntry } from "./developer/youtube-transcript/metadata";
@@ -19,6 +20,7 @@ import { qrCodeGeneratorEntry } from "./everyday/qr-code-generator/metadata";
 import { barcodeGeneratorEntry } from "./everyday/barcode-generator/metadata";
 import { imageConverterEntry } from "./everyday/image-converter/metadata";
 import { pdfCompressorEntry } from "./everyday/pdf-compressor/metadata";
+import { pdfToolkitEntry } from "./everyday/pdf-toolkit/metadata";
 import { tempoRoutineEntry } from "./everyday/tempo-routine/metadata";
 import { sendToPcEntry } from "./everyday/send-to-pc/metadata";
 import { audioSpectrumAnalyzerEntry } from "./audio/audio-spectrum-analyzer/metadata";
@@ -60,12 +62,19 @@ import { ishiharaTestEntry } from "./ophthalmology/ishihara-test/metadata";
 // Entertainment
 import { movieverseEntry } from "./entertainment/movieverse/metadata";
 
+// Office
+import { docsEditorEntry } from "./office/docs-editor/metadata";
+import { spreadsheetEntry } from "./office/spreadsheet/metadata";
+import { slidesEntry } from "./office/slides/metadata";
+import { notesEntry } from "./office/notes/metadata";
+
 // Freelancing
 import { projectRealityMatrixEntry } from "./freelancing/project-reality-matrix/metadata";
 
 export const toolsRegistry: ToolEntry[] = [
   ageCalculatorEntry,
   bmiCalculatorEntry,
+  calorieProteinTrackerEntry,
   jsonFormatterEntry,
   faviconGeneratorEntry,
   youtubeTranscriptToolEntry,
@@ -73,6 +82,7 @@ export const toolsRegistry: ToolEntry[] = [
   barcodeGeneratorEntry,
   imageConverterEntry,
   pdfCompressorEntry,
+  pdfToolkitEntry,
   tempoRoutineEntry,
   sendToPcEntry,
   audioSpectrumAnalyzerEntry,
@@ -98,6 +108,10 @@ export const toolsRegistry: ToolEntry[] = [
   ishiharaTestEntry,
   movieverseEntry,
   projectRealityMatrixEntry,
+  docsEditorEntry,
+  spreadsheetEntry,
+  slidesEntry,
+  notesEntry,
 ];
 
 export function getToolBySlug(category: string, slug: string): ToolEntry | undefined {

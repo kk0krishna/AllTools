@@ -172,6 +172,7 @@ Because this project uses Next.js Static Export, it is perfectly compatible with
 ### Calculators
 - [**Advanced Clinical BMI Calculator**](https://clinikkit.web.app/tools/calculators/bmi-calculator): Calculate your Body Mass Index (BMI) with WHO classifications, discover your Ideal Body Weight, and explore personalized clinical insights.
 - [**Age Calculator**](https://clinikkit.web.app/tools/calculators/age-calculator): Calculate your exact age in years, months, and days from your date of birth.
+- [**Calorie, Protein & Daily Energy Tracker**](https://clinikkit.web.app/tools/calculators/calorie-protein-tracker): Calculate individualized BMR, TDEE, fat-loss or lean-bulk calories and optimal protein targets—and log daily food, custom habits, steps, workouts, and 2-week adaptive weight history locally.
 
 ### Cardiology
 - [**Jones Criteria for ARF**](https://clinikkit.web.app/tools/cardiology/jones-criteria): Diagnose Acute Rheumatic Fever (ARF) based on major and minor criteria.
@@ -190,6 +191,7 @@ Because this project uses Next.js Static Export, it is perfectly compatible with
 - [**Instant QR Code Generator**](https://clinikkit.web.app/tools/everyday/qr-code-generator): Generate high-quality QR codes for URLs, text, or contacts instantly.
 - [**OmniDrop: Universal Fast Cross-Device Transfer & Clipboard Bridge**](https://clinikkit.web.app/tools/everyday/send-to-pc): Ultra-fast P2P file transfer and cross-device clipboard bridge between any device (Phone, PC, Mac, Tablet). Zero data charge on local Wi-Fi, full drag & drop support, ToffeeShare-style streaming, and auto-download.
 - [**PDF Compressor**](https://clinikkit.web.app/tools/everyday/pdf-compressor): Compress PDFs to specific size limits by optimizing and rasterizing pages.
+- [**PDF Toolkit**](https://clinikkit.web.app/tools/everyday/pdf-toolkit): Merge, split, reorder, delete, rotate, number, watermark and convert PDFs privately in your browser.
 - [**Tempo: Routine Engine**](https://clinikkit.web.app/tools/everyday/tempo-routine): A recurring routine engine to schedule and manage your repeating tasks without setting multiple alarms.
 - [**Upload Ready: Image Requirements Solver**](https://clinikkit.web.app/tools/everyday/image-converter): Precise KB compression, dimension resizing, and format conversion.
 

@@ -1,226 +1,209 @@
-import { useState, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
-import { Routine, RoutineEvent, Occurrence, UserSettings } from "./types";
-import { getNextOccurrences, playNotificationSound, sendNotification } from "./utils";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import type { Routine, RoutineEvent, Occurrence, UserSettings } from "./types";
+import {
+  getNextOccurrences,
+  getTodaySchedule,
+  dueGraceMs,
+  parseRoutineBackup,
+  playNotificationSound,
+  sendNotification,
+  stopNotificationSound,
+} from "./utils";
 
-const defaultSettings: UserSettings = {
-  volume: 1,
+export const defaultSettings: UserSettings = {
+  volume: 0.8,
   vibrate: true,
-  soundPreset: 'digital',
-  alarmDuration: 30, // seconds
-  snoozeDuration: 15, // minutes
-  timeFormat: '12h',
-  gradualVolume: false,
-  theme: 'system'
+  soundPreset: "chime",
+  alarmDuration: 15, // seconds
+  snoozeDuration: 10, // minutes
+  timeFormat: "12h",
+  gradualVolume: true,
+  fullScreenAlert: false,
+  theme: "system",
 };
 
-interface SavedState {
-  routines: Routine[];
-  globalPauseUntil: number | null;
-  settings: UserSettings;
-}
-
-/** Reads the persisted state once. On the server there is nothing to read. */
-function readSavedState(): SavedState {
-  const empty: SavedState = { routines: [], globalPauseUntil: null, settings: defaultSettings };
-  if (typeof window === 'undefined') return empty;
-  const saved = localStorage.getItem("tempo_routines");
-  if (!saved) return empty;
-  try {
-    const parsed = JSON.parse(saved);
-    return {
-      routines: parsed.routines || [],
-      globalPauseUntil: parsed.globalPauseUntil && parsed.globalPauseUntil > Date.now() ? parsed.globalPauseUntil : null,
-      settings: parsed.settings ? { ...defaultSettings, ...parsed.settings } : defaultSettings,
-    };
-  } catch (e) {
-    console.error("Failed to parse saved routines", e);
-    return empty;
-  }
-}
-
-const readPermission = (): NotificationPermission =>
-  typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'default';
-
-// false on the server and during hydration, true afterwards
-const subscribeNothing = () => () => {};
-const onClient = () => true;
-const onServer = () => false;
+const STORAGE_KEY = "tempo_routines";
 
 export function useTempoRoutines() {
-  // The tool renders a spinner until isClient, so reading storage in the
-  // initial state cannot produce a hydration mismatch.
-  const [initial] = useState(readSavedState);
-  const [routines, setRoutines] = useState<Routine[]>(initial.routines);
-  const isClient = useSyncExternalStore(subscribeNothing, onClient, onServer);
-  const [permission, setPermission] = useState<NotificationPermission>(readPermission);
-  const lastNotifiedRef = useRef<string | null>(null);
-  const [currentTime, setCurrentTime] = useState(new Date());
-  const [globalPauseUntil, setGlobalPauseUntil] = useState<number | null>(initial.globalPauseUntil);
-  const [settings, setSettings] = useState<UserSettings>(initial.settings);
+  const [routines, setRoutines] = useState<Routine[]>([]);
+  const [isClient, setIsClient] = useState(false);
+  const [permission, setPermission] = useState<NotificationPermission>("default");
+  const [currentTime, setCurrentTime] = useState(() => new Date());
+  const [globalPauseUntil, setGlobalPauseUntil] = useState<number | null>(null);
+  const [settings, setSettings] = useState<UserSettings>(defaultSettings);
+  // Occurrences already announced; survives re-renders without causing them
+  const notifiedRef = useRef<Set<string>>(new Set());
 
   const requestPermission = async () => {
-    if (typeof window === 'undefined' || !('Notification' in window)) return;
+    if (typeof window === "undefined" || !("Notification" in window)) return;
     try {
-      const perm = await Notification.requestPermission();
-      setPermission(perm);
+      setPermission(await Notification.requestPermission());
     } catch (error) {
-      console.warn('Notification permission request was not available', error);
+      console.warn("Notification permission request was not available", error);
     }
   };
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 10000);
-    
-    return () => clearInterval(timer);
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        // Lenient on load: keep every stored routine, only fill missing fields (never drop user data)
+        const stored: unknown[] = Array.isArray(parsed.routines) ? parsed.routines : [];
+        setRoutines(
+          stored
+            .filter((r): r is Routine => !!r && typeof r === "object" && typeof (r as Routine).id === "string")
+            .map((r) => ({
+              ...r,
+              name: typeof r.name === "string" ? r.name : "Reminder",
+              days: Array.isArray(r.days) ? r.days : [0, 1, 2, 3, 4, 5, 6],
+              events: Array.isArray(r.events) ? r.events : [],
+              enabled: r.enabled !== false,
+            }))
+        );
+        if (parsed.globalPauseUntil && parsed.globalPauseUntil > Date.now()) setGlobalPauseUntil(parsed.globalPauseUntil);
+        if (parsed.settings) setSettings({ ...defaultSettings, ...parsed.settings });
+      }
+    } catch (e) {
+      console.error("Failed to load saved routines", e);
+    }
+    if ("Notification" in window) setPermission(Notification.permission);
+    setIsClient(true);
+
+    // 1 s tick keeps countdowns live and alerts on time. Background tabs are throttled by
+    // the browser, so also re-check the moment the tab becomes visible again.
+    const tick = () => setCurrentTime(new Date());
+    const timer = setInterval(tick, 1000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
   }, []);
 
   useEffect(() => {
-    if (isClient) {
-      localStorage.setItem("tempo_routines", JSON.stringify({
-        routines,
-        globalPauseUntil,
-        settings
-      }));
+    if (!isClient) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ routines, globalPauseUntil, settings }));
+    } catch {
+      // storage full or blocked; keep working in memory
     }
   }, [routines, globalPauseUntil, settings, isClient]);
 
-  const pauseAll = (hours: number) => {
-    setGlobalPauseUntil(currentTime.getTime() + hours * 3600000);
-  };
+  const pauseAll = (hours: number) => setGlobalPauseUntil(Date.now() + hours * 3600000);
+  const resumeAll = () => setGlobalPauseUntil(null);
 
-  const resumeAll = () => {
-    setGlobalPauseUntil(null);
-  };
+  const addRoutine = (routine: Routine) => setRoutines((prev) => [...prev, routine]);
+  const toggleRoutine = (id: string) =>
+    setRoutines((prev) => prev.map((r) => (r.id === id ? { ...r, enabled: !r.enabled } : r)));
+  const editRoutine = (id: string, updated: Partial<Routine>) =>
+    setRoutines((prev) => prev.map((r) => (r.id === id ? { ...r, ...updated } : r)));
+  const deleteRoutine = (id: string) => setRoutines((prev) => prev.filter((r) => r.id !== id));
 
-  const addRoutine = (routine: Routine) => {
-    setRoutines([...routines, routine]);
-  };
-
-  const toggleRoutine = (id: string) => {
-    setRoutines(routines.map(r => r.id === id ? { ...r, enabled: !r.enabled } : r));
-  };
-  
-  const editRoutine = (id: string, updated: Partial<Routine>) => {
-    setRoutines(routines.map(r => r.id === id ? { ...r, ...updated } : r));
-  };
-  
-  const deleteRoutine = (id: string) => {
-    setRoutines(routines.filter(r => r.id !== id));
-  };
-
-  const handleAction = (routineId: string, action: 'done' | 'snooze' | 'skip', time: Date, note?: string) => {
-    setRoutines(routines.map(r => {
-      if (r.id !== routineId) return r;
-      
-      const rSettings = { ...settings, ...r.settings };
-      const newEvent: RoutineEvent = {
-        time: time.getTime(),
-        action,
-        snoozeUntil: action === 'snooze' ? currentTime.getTime() + rSettings.snoozeDuration * 60000 : undefined,
-        note
-      };
-      const newEvents = [...r.events, newEvent].slice(-100);
-      return { ...r, events: newEvents };
-    }));
-  };
+  const handleAction = useCallback(
+    (routineId: string, action: RoutineEvent["action"], time: Date, note?: string) => {
+      stopNotificationSound();
+      setRoutines((prev) =>
+        prev.map((r) => {
+          if (r.id !== routineId) return r;
+          const snoozeMin = { ...settings, ...r.settings }.snoozeDuration;
+          const newEvent: RoutineEvent = {
+            time: time.getTime(),
+            action,
+            snoozeUntil: action === "snooze" ? Date.now() + snoozeMin * 60000 : undefined,
+            note,
+          };
+          return { ...r, events: [...r.events, newEvent].slice(-200) };
+        })
+      );
+    },
+    [settings]
+  );
 
   const exportData = () => {
-    const dataStr = JSON.stringify(routines, null, 2);
-    const dataBlob = new Blob([dataStr], { type: 'application/json' });
-    const url = URL.createObjectURL(dataBlob);
-    const link = document.createElement('a');
+    const url = URL.createObjectURL(new Blob([JSON.stringify(routines, null, 2)], { type: "application/json" }));
+    const link = document.createElement("a");
     link.href = url;
-    link.download = `tempo-backup-${new Date().toISOString().slice(0,10)}.json`;
+    link.download = `tempo-backup-${new Date().toISOString().slice(0, 10)}.json`;
     link.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  const importData = (file: File) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      try {
-        const imported = JSON.parse(e.target?.result as string);
-        if (Array.isArray(imported)) {
-          setRoutines(imported);
+  /** Resolves with the number of routines imported; rejects on an invalid file. */
+  const importData = (file: File) =>
+    new Promise<number>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = parseRoutineBackup(JSON.parse(String(e.target?.result)));
+          if (!parsed) throw new Error("not a Tempo backup");
+          setRoutines(parsed);
+          resolve(parsed.length);
+        } catch {
+          reject(new Error("That file is not a valid Tempo backup."));
         }
-      } catch (err) {
-        alert("Invalid backup file");
-      }
-    };
-    reader.readAsText(file);
-  };
-
-  const nextOccurrences = useMemo(() => {
-    const all: Occurrence[] = [];
-    routines.forEach(r => {
-      all.push(...getNextOccurrences(r, currentTime, 3));
+      };
+      reader.onerror = () => reject(new Error("Could not read the file."));
+      reader.readAsText(file);
     });
-    return all.sort((a, b) => a.time.getTime() - b.time.getTime()).slice(0, 5);
-  }, [routines, currentTime]);
-
-  const activeRoutine = nextOccurrences.length > 0 && nextOccurrences[0].time.getTime() - currentTime.getTime() < 5 * 60000 
-    ? nextOccurrences[0] 
-    : null;
 
   const isGloballyPaused = globalPauseUntil !== null && globalPauseUntil > currentTime.getTime();
 
-  useEffect(() => {
-    if (activeRoutine && !isGloballyPaused) {
-      const occurrenceId = `${activeRoutine.routineId}-${activeRoutine.time.getTime()}`;
-      // Each occurrence alerts once; the ref remembers it without a re-render.
-      if (lastNotifiedRef.current !== occurrenceId) {
-        const r = routines.find(x => x.id === activeRoutine.routineId);
-        const rSettings = r ? { ...settings, ...r.settings } : settings;
-        
-        playNotificationSound(rSettings);
-        if (rSettings.vibrate && 'vibrate' in navigator) navigator.vibrate([250, 100, 250, 100, 350]);
-        sendNotification("Tempo Routine", `Time for: ${activeRoutine.routineName}`, rSettings.vibrate);
-        lastNotifiedRef.current = occurrenceId;
-      }
-    }
-  }, [activeRoutine, isGloballyPaused, routines, settings]);
+  const nextOccurrences = useMemo(() => {
+    const all: Occurrence[] = [];
+    routines.forEach((r) => all.push(...getNextOccurrences(r, currentTime, 3)));
+    return all.sort((a, b) => a.time.getTime() - b.time.getTime());
+  }, [routines, currentTime]);
 
-  const allHistory = useMemo(() => {
-    return routines.flatMap(r => r.events.map(e => ({ ...e, routineName: r.name, routineId: r.id })))
-      .sort((a, b) => b.time - a.time);
-  }, [routines]);
+  /** Everything whose time has come and that nobody has acted on yet. */
+  const dueNow = useMemo(
+    () => (isGloballyPaused ? [] : nextOccurrences.filter((o) => o.time.getTime() <= currentTime.getTime())),
+    [nextOccurrences, currentTime, isGloballyPaused]
+  );
+  const upcoming = useMemo(
+    () => nextOccurrences.filter((o) => o.time.getTime() > currentTime.getTime()),
+    [nextOccurrences, currentTime]
+  );
+
+  // Ring once per newly-due occurrence (several can come due together)
+  useEffect(() => {
+    for (const occ of dueNow) {
+      const key = `${occ.routineId}-${occ.time.getTime()}`;
+      if (notifiedRef.current.has(key)) continue;
+      notifiedRef.current.add(key);
+      const r = routines.find((x) => x.id === occ.routineId);
+      // Don't ring for something that came due long ago (e.g. tab was asleep for hours)
+      if (r && currentTime.getTime() - occ.time.getTime() > dueGraceMs(r)) continue;
+      const rSettings = r ? { ...settings, ...r.settings } : settings;
+      playNotificationSound(rSettings);
+      if (rSettings.vibrate && "vibrate" in navigator) navigator.vibrate([250, 100, 250, 100, 350]);
+      sendNotification("Tempo", `Time for: ${occ.routineName}`, rSettings.vibrate, key);
+    }
+  }, [dueNow, routines, settings, currentTime]);
+
+  const today = useMemo(() => getTodaySchedule(routines, currentTime), [routines, currentTime]);
+
+  const allHistory = useMemo(
+    () =>
+      routines
+        .flatMap((r) => r.events.map((e) => ({ ...e, routineName: r.name, routineId: r.id })))
+        .sort((a, b) => b.time - a.time),
+    [routines]
+  );
 
   const stats = useMemo(() => {
-    let done = 0;
-    let snoozed = 0;
-    let skipped = 0;
-    allHistory.forEach(h => {
-      if (h.action === 'done') done++;
-      if (h.action === 'snooze') snoozed++;
-      if (h.action === 'skip') skipped++;
-    });
-    const total = done + skipped; // Snoozes don't end the task cycle
-    const completionRate = total > 0 ? Math.round((done / total) * 100) : 0;
-    return { done, snoozed, skipped, completionRate, total };
-  }, [allHistory]);
+    const done = today.filter((s) => s.status === "done").length;
+    const closed = today.filter((s) => s.status === "done" || s.status === "skipped" || s.status === "missed").length;
+    return {
+      done,
+      total: today.length,
+      remaining: today.filter((s) => s.status === "upcoming" || s.status === "due" || s.status === "snoozed").length,
+      completionRate: closed > 0 ? Math.round((done / closed) * 100) : 0,
+    };
+  }, [today]);
 
-  const dismissOverdue = () => {
-    // Find all occurrences that are in the past
-    const overdue = nextOccurrences.filter(occ => occ.time.getTime() < currentTime.getTime());
-    if (overdue.length === 0) return;
-    
-    setRoutines(prev => prev.map(r => {
-      const overdueForRoutine = overdue.filter(o => o.routineId === r.id);
-      if (overdueForRoutine.length === 0) return r;
-      
-      const newEvents = [...r.events];
-      overdueForRoutine.forEach(occ => {
-        newEvents.push({
-          time: occ.time.getTime(),
-          action: 'skip',
-          note: 'Auto-dismissed'
-        });
-      });
-      return { ...r, events: newEvents.slice(-100) };
-    }));
-  };
+  /** Mark every due reminder as skipped (clears a backlog after being away). */
+  const dismissOverdue = () => dueNow.forEach((o) => handleAction(o.routineId, "skip", o.time, "Dismissed"));
 
   return {
     routines,
@@ -234,7 +217,9 @@ export function useTempoRoutines() {
     editRoutine,
     handleAction,
     nextOccurrences,
-    activeRoutine,
+    dueNow,
+    upcoming,
+    today,
     allHistory,
     stats,
     isGloballyPaused,

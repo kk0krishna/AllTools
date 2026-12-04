@@ -1,22 +1,36 @@
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
-import { TranscriptDocument } from "../lib/providers/types";
+import { TranscriptDocument, TranscriptSegment } from "../lib/providers/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, Copy, Clock, AlignLeft, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { formatTimestamp } from "../lib/timestamps";
-import dynamic from "next/dynamic";
-import "react-quill/dist/quill.snow.css";
 
-const ReactQuill = dynamic(() => import("react-quill"), { ssr: false });
+/** Group caption cues into readable paragraphs (pause > 2.5 s, or ~80 words at a sentence end). */
+export function toParagraphs(segments: TranscriptSegment[]): string {
+  const paras: string[] = [];
+  let cur: string[] = [];
+  let words = 0;
+  segments.forEach((seg, i) => {
+    const prev = segments[i - 1];
+    const pause = prev?.end !== undefined && seg.start - prev.end > 2.5;
+    if (cur.length && (pause || (words > 80 && /[.?!]$/.test(cur[cur.length - 1])))) {
+      paras.push(cur.join(" "));
+      cur = [];
+      words = 0;
+    }
+    cur.push(seg.text);
+    words += seg.text.split(/\s+/).length;
+  });
+  if (cur.length) paras.push(cur.join(" "));
+  return paras.join("\n\n");
+}
 
-const escapeHtml = (text: string) =>
-  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-// Caption text is untrusted: escape it before it becomes editor HTML.
-const transcriptToHtml = (doc: TranscriptDocument) =>
-  `<p>${escapeHtml(doc.selectedTrack.segments.map((s) => s.text).join(" "))}</p>`;
+const escapeHtml = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const textToHtml = (t: string) =>
+  t.split(/\n{2,}/).map((p) => `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`).join("");
+const escapeRegExp = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 interface TranscriptViewerProps {
   document: TranscriptDocument;
@@ -31,23 +45,18 @@ export function TranscriptViewer({ document, onContentChange }: TranscriptViewer
 
   const segments = document.selectedTrack.segments;
 
-  // The editor starts from the transcript and resets whenever a new document arrives.
-  const [editor, setEditor] = useState(() => ({ source: document, html: transcriptToHtml(document) }));
-  let editorHtml = editor.html;
-  if (editor.source !== document) {
-    editorHtml = transcriptToHtml(document);
-    setEditor({ source: document, html: editorHtml });
-  }
-  const setEditorHtml = (html: string) => setEditor({ source: document, html });
+  const [editorText, setEditorText] = useState("");
 
   // Tell the parent about the fresh starting content of each new document.
   useEffect(() => {
-    onContentChange?.(transcriptToHtml(document));
+    const text = toParagraphs(document.selectedTrack.segments);
+    setEditorText(text);
+    onContentChange?.(textToHtml(text));
   }, [document, onContentChange]);
 
-  const handleEditorChange = (html: string) => {
-    setEditorHtml(html);
-    if (onContentChange) onContentChange(html);
+  const handleEditorChange = (text: string) => {
+    setEditorText(text);
+    onContentChange?.(textToHtml(text));
   };
 
   // Simple client-side search logic for timestamped view
@@ -66,15 +75,13 @@ export function TranscriptViewer({ document, onContentChange }: TranscriptViewer
   const handleCopy = () => {
     let text = "";
     if (viewMode === "clean") {
-      const tempDiv = window.document.createElement("div");
-      tempDiv.innerHTML = editorHtml;
-      text = tempDiv.textContent || tempDiv.innerText || "";
+      text = editorText;
     } else {
       text = segments
         .map((s) => `[${formatTimestamp(s.start, "short")}] ${s.text}`)
         .join("\n");
     }
-    navigator.clipboard.writeText(text);
+    navigator.clipboard.writeText(text).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -103,7 +110,7 @@ export function TranscriptViewer({ document, onContentChange }: TranscriptViewer
 
   const highlightText = (text: string) => {
     if (!searchQuery.trim() || viewMode === "clean") return text;
-    const parts = text.split(new RegExp(`(${searchQuery})`, 'gi'));
+    const parts = text.split(new RegExp(`(${escapeRegExp(searchQuery)})`, 'gi'));
     return (
       <>
         {parts.map((part, i) =>
@@ -119,15 +126,6 @@ export function TranscriptViewer({ document, onContentChange }: TranscriptViewer
     );
   };
 
-  const modules = {
-    toolbar: [
-      [{ 'header': [1, 2, 3, false] }],
-      ['bold', 'italic', 'underline', 'strike'],
-      [{'list': 'ordered'}, {'list': 'bullet'}],
-      ['clean']
-    ],
-  };
-
   return (
     <div className="flex flex-col gap-4 w-full h-full">
       {/* Toolbar */}
@@ -139,7 +137,7 @@ export function TranscriptViewer({ document, onContentChange }: TranscriptViewer
             onClick={() => setViewMode("clean")}
             className="rounded-md"
           >
-            <AlignLeft className="w-4 h-4 mr-2" /> WYSIWYG Editor
+            <AlignLeft className="w-4 h-4 mr-2" /> Clean text
           </Button>
           <Button
             variant={viewMode === "timestamped" ? "default" : "ghost"}
@@ -184,15 +182,13 @@ export function TranscriptViewer({ document, onContentChange }: TranscriptViewer
       {/* Viewer */}
       <div className="bg-card border border-border/50 rounded-lg overflow-hidden font-sans leading-relaxed text-foreground/90 text-lg flex flex-col">
         {viewMode === "clean" ? (
-          <div className="h-full min-h-[400px]">
-            <ReactQuill 
-              theme="snow"
-              value={editorHtml}
-              onChange={handleEditorChange}
-              modules={modules}
-              className="h-[350px] sm:h-[450px]"
-            />
-          </div>
+          <textarea
+            aria-label="Transcript text (editable)"
+            value={editorText}
+            onChange={(e) => handleEditorChange(e.target.value)}
+            spellCheck={false}
+            className="w-full min-h-[400px] h-[60vh] max-h-[640px] resize-y bg-transparent p-5 sm:p-6 text-base leading-7 outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+          />
         ) : (
           <div className="p-6 min-h-[400px] max-h-[600px] overflow-y-auto flex flex-col gap-3 font-mono text-sm">
             {segments.map((seg, i) => {

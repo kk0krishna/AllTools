@@ -7,7 +7,8 @@
  * - Arrow keys move through results, Enter opens, Escape clears.
  * - Every keystroke asks the rhythm strip for a beat.
  */
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { getCategoryLabel } from "@/config/categories";
@@ -37,6 +38,25 @@ export function ToolSearch({ className, autoFocus }: ToolSearchProps) {
 
   const results = useMemo(() => searchTools(query).slice(0, MAX_RESULTS), [query]);
   const showList = open && query.trim().length > 0;
+  const fieldRef = useRef<HTMLDivElement>(null);
+  const [rect, setRect] = useState<{ left: number; top: number; width: number } | null>(null);
+
+  // The list lives in a <body> portal so animated/transformed ancestors (their own stacking
+  // contexts) and later page sections can never paint over it; keep it glued to the field.
+  useLayoutEffect(() => {
+    if (!showList) return;
+    const place = () => {
+      const r = fieldRef.current?.getBoundingClientRect();
+      if (r) setRect({ left: r.left, top: r.bottom + 8, width: r.width });
+    };
+    place();
+    window.addEventListener("scroll", place, true);
+    window.addEventListener("resize", place);
+    return () => {
+      window.removeEventListener("scroll", place, true);
+      window.removeEventListener("resize", place);
+    };
+  }, [showList]);
 
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
@@ -92,7 +112,7 @@ export function ToolSearch({ className, autoFocus }: ToolSearchProps) {
       <label htmlFor={`${listboxId}-input`} className="sr-only">
         Search tools
       </label>
-      <div className="group flex items-center gap-3 rounded-[var(--radius)] border border-foreground/80 bg-card px-4 transition-[box-shadow,border-color] duration-200 focus-within:border-foreground focus-within:shadow-[0_0_0_4px_color-mix(in_srgb,var(--signal)_18%,transparent)]">
+      <div ref={fieldRef} className="group flex items-center gap-3 rounded-[var(--radius)] border border-foreground/80 bg-card px-4 transition-[box-shadow,border-color] duration-200 focus-within:border-foreground focus-within:shadow-[0_0_0_4px_color-mix(in_srgb,var(--signal)_18%,transparent)]">
         <Search aria-hidden className="size-5 shrink-0 text-muted-foreground" />
         <input
           ref={inputRef}
@@ -137,12 +157,14 @@ export function ToolSearch({ className, autoFocus }: ToolSearchProps) {
         )}
       </div>
 
+      {showList && rect && createPortal(
       <div
         id={listboxId}
         role="listbox"
         aria-label="Matching tools"
-        hidden={!showList}
-        className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-[var(--radius)] border border-border bg-popover shadow-[0_24px_48px_-24px_rgb(0_0_0/0.35)]"
+        hidden={!showList || !rect}
+        style={rect ? { left: rect.left, top: rect.top, width: rect.width, maxHeight: `calc(100vh - ${Math.round(rect.top)}px - 16px)` } : undefined}
+        className="fixed z-[1000] overflow-y-auto rounded-[var(--radius)] border border-border bg-popover text-popover-foreground shadow-[0_24px_48px_-24px_rgb(0_0_0/0.45)]"
       >
         {results.length === 0 ? (
           <p className="px-4 py-5 text-sm text-muted-foreground">
@@ -175,7 +197,9 @@ export function ToolSearch({ className, autoFocus }: ToolSearchProps) {
             </div>
           ))
         )}
-      </div>
+      </div>,
+      document.body,
+      )}
     </div>
   );
 }

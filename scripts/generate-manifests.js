@@ -28,6 +28,14 @@ const toolsData = [
     theme_color: "#10B981"
   },
   {
+    slug: "calorie-protein-tracker",
+    category: "calculators",
+    name: "Calorie, Protein & Daily Energy Tracker",
+    short_name: "Calorie & Protein",
+    description: "Calculate individualized BMR, TDEE, fat-loss or lean-bulk calories and optimal protein targets with daily custom tracking and adaptive weight history.",
+    theme_color: "#111614"
+  },
+  {
     slug: "json-formatter",
     category: "developer",
     name: "JSON Formatter, Validator & Visualizer",

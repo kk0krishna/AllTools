@@ -1,21 +1,40 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { ToolComponentProps } from "@/tools/registry";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Video, Loader2, AlertCircle } from "lucide-react";
-import { TranscriptDocument, TranscriptTrackInfo } from "./lib/providers/types";
+import { Search, Video, Loader2, AlertCircle } from "lucide-react";
+import { TranscriptDocument, TranscriptTrackInfo, TranscriptProvider } from "./lib/providers/types";
 import { formatters } from "./lib/formatters";
 import { TranscriptViewer } from "./components/TranscriptViewer";
 import { DownloadMenu } from "./components/DownloadMenu";
 import { saveAs } from "file-saver";
 import TurndownService from "turndown";
 import { VercelTranscriptProvider } from './lib/providers/vercel-transcript-provider';
+import { CorsProxyProvider } from './lib/providers/cors-proxy-provider';
+import { PipedTranscriptProvider } from './lib/providers/piped-provider';
 
-// NOTE: Using the user's deployed Vercel URL
-const provider = new VercelTranscriptProvider("https://vercel-transcript-backend.vercel.app");
+// Tried in order. YouTube blocks cloud-server IPs, so the browser-side Piped mirrors go first;
+// our own Vercel server and the Cloudflare proxy are backups.
+const PROVIDERS: { name: string; provider: TranscriptProvider }[] = [
+  { name: "mirror", provider: new PipedTranscriptProvider() },
+  { name: "server", provider: new VercelTranscriptProvider("https://vercel-transcript-backend.vercel.app") },
+  { name: "proxy", provider: new CorsProxyProvider() },
+];
+
+/** Pick the user's language, then English, then whatever comes first. */
+function pickInitialTrack(tracks: TranscriptTrackInfo[]): TranscriptTrackInfo {
+  const prefs = typeof navigator !== "undefined" ? navigator.languages ?? [navigator.language] : [];
+  const base = (c: string) => c.toLowerCase().split(/[-:_]/)[0];
+  for (const p of [...prefs, "en"]) {
+    const manual = tracks.find((t) => base(t.languageCode) === base(p) && t.kind !== "auto");
+    const any = tracks.find((t) => base(t.languageCode) === base(p));
+    if (manual || any) return (manual || any)!;
+  }
+  return tracks[0];
+}
 
 export function YoutubeTranscriptTool({ metadata }: ToolComponentProps) {
   const [url, setUrl] = useState("");
@@ -26,11 +45,15 @@ export function YoutubeTranscriptTool({ metadata }: ToolComponentProps) {
   const [availableTracks, setAvailableTracks] = useState<TranscriptTrackInfo[]>([]);
   const [selectedLanguageCode, setSelectedLanguageCode] = useState<string>("en");
   const [editedHtml, setEditedHtml] = useState<string | null>(null);
+  // Language changes must use the route that actually worked for this video
+  const activeProviderRef = useRef<TranscriptProvider>(PROVIDERS[0].provider);
   
   // URL validation regex for youtube (handles watch, shorts, live, embed, youtu.be, m.youtube.com)
   const extractVideoId = (inputUrl: string): string | null => {
     const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts|live)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
-    const match = inputUrl.match(regExp);
+    const trimmed = inputUrl.trim();
+    if (/^[A-Za-z0-9_-]{11}$/.test(trimmed)) return trimmed; // bare video ID
+    const match = trimmed.match(regExp);
     return match ? match[1] : null;
   };
 
@@ -44,39 +67,36 @@ export function YoutubeTranscriptTool({ metadata }: ToolComponentProps) {
     setLoading(true);
     setError(null);
     setDocument(null);
+    setEditedHtml(null); // never let edits from the previous video leak into this download
     setAvailableTracks([]);
-    
+
     try {
-      setStatusText("Checking YouTube link...");
-      const videoInfo = await provider.getVideoInfo(videoId);
-      
-      setStatusText("Finding available captions...");
-      const tracks = await provider.listTracks(videoId);
-      
-      if (tracks.length === 0) {
-        throw new Error("No accessible transcript or captions were found for this video.");
+      let firstError: unknown = null;
+      for (const [i, { provider }] of PROVIDERS.entries()) {
+        setStatusText(i === 0 ? "Finding captions..." : "Trying a backup route...");
+        try {
+          const tracks = await provider.listTracks(videoId);
+          if (tracks.length === 0) throw new Error("This video has no captions or transcripts available.");
+          const initial = pickInitialTrack(tracks);
+          setStatusText("Loading transcript...");
+          const [videoInfo, transcriptTrack] = await Promise.all([
+            provider.getVideoInfo(videoId),
+            provider.getTranscript(videoId, initial.languageCode || undefined),
+          ]);
+          activeProviderRef.current = provider;
+          setSelectedLanguageCode(initial.languageCode);
+          setAvailableTracks(tracks);
+          setDocument({ video: videoInfo, selectedTrack: transcriptTrack, fetchedAt: new Date().toISOString(), source: "youtube" });
+          return;
+        } catch (e) {
+          console.warn(`Transcript route ${PROVIDERS[i].name} failed:`, e);
+          firstError ??= e; // the first route's message is usually the most specific
+        }
       }
-      
-      setAvailableTracks(tracks);
-      
-      setStatusText("Loading transcript...");
-      // Prefer manually supplied English captions if multiple
-      const enManual = tracks.find(t => t.languageCode.startsWith('en') && t.kind === "manual");
-      const initialLang = enManual?.languageCode || tracks[0].languageCode;
-      setSelectedLanguageCode(initialLang);
-      
-      const transcriptTrack = await provider.getTranscript(videoId, initialLang);
-      
-      setDocument({
-        video: videoInfo,
-        selectedTrack: transcriptTrack,
-        fetchedAt: new Date().toISOString(),
-        source: "youtube",
-      });
-      
+      throw firstError;
     } catch (err: unknown) {
       console.error(err);
-      setError((err instanceof Error && err.message) || "Failed to retrieve the transcript. Please try again.");
+      setError(err instanceof Error && err.message ? err.message : "Failed to retrieve the transcript. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -84,17 +104,20 @@ export function YoutubeTranscriptTool({ metadata }: ToolComponentProps) {
 
   const handleLanguageChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newLang = e.target.value;
-    setSelectedLanguageCode(newLang);
     if (!document) return;
-    
+    const previousLang = selectedLanguageCode;
+    setSelectedLanguageCode(newLang);
+
     setLoading(true);
     setError(null);
     try {
       setStatusText("Loading transcript...");
-      const transcriptTrack = await provider.getTranscript(document.video.videoId, newLang);
+      const transcriptTrack = await activeProviderRef.current.getTranscript(document.video.videoId, newLang || undefined);
+      setEditedHtml(null);
       setDocument(prev => prev ? { ...prev, selectedTrack: transcriptTrack } : null);
     } catch (err: unknown) {
-      setError((err instanceof Error && err.message) || "Failed to load the selected language.");
+      setSelectedLanguageCode(previousLang); // keep the dropdown in sync with what is shown
+      setError(err instanceof Error && err.message ? err.message : "Failed to load the selected language.");
     } finally {
       setLoading(false);
     }
@@ -155,7 +178,8 @@ export function YoutubeTranscriptTool({ metadata }: ToolComponentProps) {
             <div className="relative flex-1">
               <Video className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
               <Input
-                placeholder="Paste YouTube URL..."
+                placeholder="Paste a YouTube link or video ID..."
+                aria-label="YouTube video URL or ID"
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleFetch()}
@@ -191,7 +215,7 @@ export function YoutubeTranscriptTool({ metadata }: ToolComponentProps) {
       </Card>
 
       {/* Results Section */}
-      {document && !loading && !error && (
+      {document && !loading && (
         <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-150">
           {/* Metadata Header */}
           <div className="flex flex-col md:flex-row gap-6 items-start md:items-center justify-between p-6 bg-card border border-border/50 rounded-lg shadow-sm">
@@ -207,11 +231,21 @@ export function YoutubeTranscriptTool({ metadata }: ToolComponentProps) {
               <div className="flex flex-col gap-1">
                 <h2 className="font-semibold text-lg line-clamp-1" title={document.video.title}>{document.video.title || "Unknown Video"}</h2>
                 <div className="text-sm text-muted-foreground flex flex-wrap items-center gap-2">
-                  <span>{document.video.channelName || "Unknown Channel"}</span>
-                  <span>•</span>
-                  <span className="capitalize">{document.selectedTrack.kind} Caption</span>
-                  <span>•</span>
+                  {document.video.channelName && (
+                    <>
+                      <span>{document.video.channelName}</span>
+                      <span>•</span>
+                    </>
+                  )}
+                  {document.selectedTrack.kind !== "unknown" && (
+                    <>
+                      <span className="capitalize">{document.selectedTrack.kind} captions</span>
+                      <span>•</span>
+                    </>
+                  )}
                   <span>{document.selectedTrack.languageName}</span>
+                  <span>•</span>
+                  <span>{document.selectedTrack.segments.length} lines</span>
                 </div>
               </div>
             </div>
@@ -229,7 +263,7 @@ export function YoutubeTranscriptTool({ metadata }: ToolComponentProps) {
                     className="bg-transparent border-0 text-sm font-medium focus:ring-0 cursor-pointer w-full sm:w-auto outline-none"
                   >
                     {availableTracks.map(track => (
-                      <option key={track.languageCode} value={track.languageCode}>
+                      <option key={`${track.languageCode}-${track.kind}`} value={track.languageCode}>
                         {track.languageName} {track.kind === "auto" ? "(Auto)" : ""}
                       </option>
                     ))}

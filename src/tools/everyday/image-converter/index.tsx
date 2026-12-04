@@ -7,7 +7,7 @@ import { saveAs } from "file-saver";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, CheckCircle2, AlertCircle } from "lucide-react";
 import { PRESETS, Requirement } from "./presets";
-import { ImageFile, ProcessResult, processImage, ImageCropData } from "./engine";
+import { ImageFile, ProcessResult, processImage, ImageCropData, SUPPORTED_OUTPUT_FORMATS } from "./engine";
 import type { ToolMetadata } from "@/tools/types";
 import { UploadZone } from "./components/UploadZone";
 import { RequirementSelector } from "./components/RequirementSelector";
@@ -17,6 +17,24 @@ import { ResultsPanel } from "./components/ResultsPanel";
 export interface ImageConverterProps {
   initialReq?: Requirement;
   metadata?: ToolMetadata;
+}
+
+/** A ?preset= link is attacker-controllable: keep only known fields with sane values. */
+function sanitizeSharedPreset(raw: unknown): Requirement | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  if (typeof r.format !== "string" || !(SUPPORTED_OUTPUT_FORMATS as readonly string[]).includes(r.format)) return null;
+  const num = (v: unknown, max: number) =>
+    typeof v === "number" && Number.isFinite(v) && v > 0 && v <= max ? v : undefined;
+  return {
+    format: r.format,
+    minKB: num(r.minKB, 100_000),
+    maxKB: num(r.maxKB, 100_000),
+    width: num(r.width, 10_000) && Math.round(r.width as number),
+    height: num(r.height, 10_000) && Math.round(r.height as number),
+    aspectRatio: num(r.aspectRatio, 100),
+    filenamePattern: typeof r.filenamePattern === "string" ? r.filenamePattern.slice(0, 120) : undefined,
+  };
 }
 
 function ImageConverterContent({ initialReq }: ImageConverterProps) {
@@ -49,10 +67,8 @@ function ImageConverterContent({ initialReq }: ImageConverterProps) {
     setReadPresetParam(presetParam);
     if (presetParam) {
       try {
-        const decoded = JSON.parse(atob(presetParam));
-        if (decoded && decoded.format) {
-          setSharedPreset(decoded);
-        }
+        const decoded = sanitizeSharedPreset(JSON.parse(atob(presetParam)));
+        if (decoded) setSharedPreset(decoded);
       } catch (e) {
         console.error("Failed to parse preset from URL", e);
       }

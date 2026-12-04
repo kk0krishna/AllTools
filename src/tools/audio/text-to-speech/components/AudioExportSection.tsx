@@ -1,11 +1,19 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { AudioExportItem } from "../types";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { formatBytes, synthesizeAcousticWav } from "../utils/wav-synthesizer";
+import { formatBytes, formatDuration } from "../utils/wav-synthesizer";
+import {
+  NEURAL_VOICES,
+  MAX_NEURAL_CHARS,
+  generateNeuralSpeech,
+  isNeuralVoiceCached,
+  suggestNeuralVoice,
+  wavDurationSeconds,
+} from "../utils/neural-tts";
 import { isDisplayAudioCaptureSupported } from "../utils/audio-recorder";
 import {
   Download,
@@ -17,6 +25,7 @@ import {
   Play,
   Pause,
   HelpCircle,
+  AlertCircle,
   CheckCircle2,
   Loader2,
 } from "lucide-react";
@@ -53,41 +62,55 @@ export const AudioExportSection: React.FC<AudioExportSectionProps> = ({
 
   const canRecordTab = isDisplayAudioCaptureSupported();
 
-  // Instant In-Browser WAV Synthesizer (Zero screen-sharing prompt)
-  const handleInstantWavSynthesis = async () => {
-    if (!text.trim()) return;
-    setIsSynthesizingWav(true);
-    try {
-      const wavBlob = await synthesizeAcousticWav(text, rate, pitch);
-      const url = URL.createObjectURL(wavBlob);
-      const durationSeconds = Math.max(1, Math.round(text.trim().split(/\s+/).length / (140 * rate / 60)));
+  const [neuralVoiceId, setNeuralVoiceId] = useState(() => suggestNeuralVoice(selectedLang).id);
+  const [neuralStatus, setNeuralStatus] = useState<string>("");
+  const [neuralError, setNeuralError] = useState<string>("");
+  const [neuralCached, setNeuralCached] = useState<boolean | null>(null);
 
-      const newItem: AudioExportItem = {
+  useEffect(() => {
+    let alive = true;
+    isNeuralVoiceCached(neuralVoiceId).then((c) => alive && setNeuralCached(c));
+    return () => {
+      alive = false;
+    };
+  }, [neuralVoiceId]);
+
+  const neuralVoice = NEURAL_VOICES.find((v) => v.id === neuralVoiceId) ?? NEURAL_VOICES[0];
+  const tooLong = text.trim().length > MAX_NEURAL_CHARS;
+
+  // Real neural speech rendered in the browser (downloads the voice model once)
+  const handleNeuralGenerate = async () => {
+    if (!text.trim() || tooLong) return;
+    setIsSynthesizingWav(true);
+    setNeuralError("");
+    setNeuralStatus("Preparing voice...");
+    try {
+      const wavBlob = await generateNeuralSpeech(text, neuralVoiceId, (p) =>
+        setNeuralStatus(p.phase === "download" ? `Downloading voice model ${p.percent}%` : "Generating speech...")
+      );
+      setNeuralCached(true);
+      const url = URL.createObjectURL(wavBlob);
+      onAddExportItem({
         id: `wav-${Date.now()}`,
-        name: `voice-synthesized-${Date.now().toString().slice(-4)}.wav`,
+        name: `${neuralVoiceId}-${Date.now().toString().slice(-5)}.wav`,
         blob: wavBlob,
         url,
         format: "wav",
-        durationSeconds,
+        durationSeconds: Math.round(await wavDurationSeconds(wavBlob)),
         sizeBytes: wavBlob.size,
         createdAt: new Date(),
         textExcerpt: text.trim().slice(0, 70) + (text.length > 70 ? "..." : ""),
-      };
-
-      onAddExportItem(newItem);
-
-      // Trigger instant automatic download
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = newItem.name;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      });
     } catch (err) {
-      console.error("WAV synthesis error:", err);
-      alert("Failed to synthesize WAV file. Please try again with shorter text.");
+      console.error("Neural TTS error:", err);
+      setNeuralError(
+        err instanceof Error && err.message
+          ? err.message
+          : "Could not generate audio. Check your connection for the first (model) download and try again."
+      );
     } finally {
       setIsSynthesizingWav(false);
+      setNeuralStatus("");
     }
   };
 
@@ -209,46 +232,66 @@ export const AudioExportSection: React.FC<AudioExportSectionProps> = ({
             </div>
           </div>
 
-          {/* Option 2: Instant Client-Side WAV Synthesizer (0-Prompt) */}
+          {/* Option 2: Neural voice file generator (real speech, no screen-share prompt) */}
           <div className="p-4 rounded-lg border border-border/40 bg-muted/20 flex flex-col justify-between space-y-3">
             <div>
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                   <Zap className="size-3.5 text-muted-foreground" />
-                  <span>Instant Offline Synthesizer</span>
+                  <span>Neural Voice Generator</span>
                 </span>
                 <Badge variant="secondary" className="text-[10px]">
-                  Zero Prompts
+                  {neuralCached ? "Voice ready offline" : `~${neuralVoice.sizeMb} MB one-time download`}
                 </Badge>
               </div>
               <h4 className="font-heading font-semibold text-sm text-foreground mt-1.5">
-                Generate 1-Click WAV File
+                Generate a WAV File
               </h4>
               <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                Uses browser Web Audio formant synthesis to build a clean 16-bit PCM WAV audio file directly in memory. Works 100% offline.
+                A natural-sounding AI voice runs inside your browser and saves the speech as a WAV file. Your text never leaves this device.
               </p>
             </div>
 
-            <div className="pt-1">
+            <div className="space-y-2 pt-1">
+              <label htmlFor="neural-voice" className="sr-only">Neural voice</label>
+              <select
+                id="neural-voice"
+                value={neuralVoiceId}
+                onChange={(e) => setNeuralVoiceId(e.target.value)}
+                disabled={isSynthesizingWav}
+                className="w-full h-9 rounded-lg border border-border/60 bg-background px-2 text-xs font-medium"
+              >
+                {NEURAL_VOICES.map((v) => (
+                  <option key={v.id} value={v.id}>{v.label}</option>
+                ))}
+              </select>
               <Button
                 type="button"
                 variant="outline"
-                onClick={handleInstantWavSynthesis}
-                disabled={!text.trim() || isSynthesizingWav}
+                onClick={handleNeuralGenerate}
+                disabled={!text.trim() || isSynthesizingWav || tooLong}
                 className="w-full h-9 rounded-lg border-border/60 hover:bg-muted"
               >
                 {isSynthesizingWav ? (
                   <span className="flex items-center gap-1.5 text-xs">
                     <Loader2 className="size-3.5 animate-spin text-muted-foreground" />
-                    <span>Rendering WAV File...</span>
+                    <span>{neuralStatus || "Working..."}</span>
                   </span>
                 ) : (
                   <span className="flex items-center gap-1.5 text-xs">
                     <Download className="size-3.5" />
-                    <span>Instant WAV File Download</span>
+                    <span>Generate WAV File</span>
                   </span>
                 )}
               </Button>
+              {tooLong && (
+                <p className="text-[11px] text-caution">Max {MAX_NEURAL_CHARS.toLocaleString()} characters per file.</p>
+              )}
+              {neuralError && (
+                <p role="alert" className="text-[11px] text-destructive flex items-start gap-1">
+                  <AlertCircle className="size-3 mt-0.5 shrink-0" /> {neuralError}
+                </p>
+              )}
             </div>
           </div>
         </div>

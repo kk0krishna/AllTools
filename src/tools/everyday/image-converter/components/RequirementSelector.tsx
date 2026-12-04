@@ -138,23 +138,33 @@ export function RequirementSelector({ presetId, onSelectPreset, req, onChangeReq
                         <option value="application/pdf">PDF</option>
                       </optgroup>
                       <optgroup label="Advanced">
-                        <option value="image/avif">AVIF</option>
-                        <option value="image/gif">GIF</option>
+                        <option value="image/avif">AVIF (browser support varies)</option>
                         <option value="image/bmp">BMP</option>
-                        <option value="image/tiff">TIFF</option>
-                        <option value="image/x-icon">ICO</option>
+                        <option value="image/x-icon">ICO (max 256 px)</option>
                       </optgroup>
                     </select>
                   </div>
-                  <div className="space-y-1.5 w-full sm:w-[140px]">
+                  <div className="space-y-1.5 w-full sm:w-[120px]">
+                    <Label className="text-xs font-semibold text-muted-foreground flex items-center">Min Size (KB)</Label>
+                    <Input
+                      className="h-[38px] text-sm font-medium bg-background shadow-sm"
+                      type="number"
+                      min={1}
+                      placeholder="None"
+                      value={req.minKB || ""}
+                      onChange={e => onChangeReq({ minKB: e.target.value && Number(e.target.value) > 0 ? parseFloat(e.target.value) : undefined })}
+                    />
+                  </div>
+                  <div className="space-y-1.5 w-full sm:w-[120px]">
                     <Label className="text-xs font-semibold text-muted-foreground flex items-center">Max Size (KB)</Label>
-                    <Input 
-                      className="h-[38px] text-sm font-medium bg-background shadow-sm" 
-                      type="number" 
-                      placeholder="No limit" 
-                      value={req.maxKB || ""} 
-                      onChange={e => onChangeReq({ maxKB: e.target.value ? parseFloat(e.target.value) : undefined })} 
-                      disabled={!['image/jpeg', 'image/webp', 'image/avif'].includes(req.format)} 
+                    <Input
+                      className="h-[38px] text-sm font-medium bg-background shadow-sm"
+                      type="number"
+                      min={1}
+                      placeholder="No limit"
+                      value={req.maxKB || ""}
+                      onChange={e => onChangeReq({ maxKB: e.target.value && Number(e.target.value) > 0 ? parseFloat(e.target.value) : undefined })}
+                      disabled={req.format === 'image/x-icon'}
                     />
                   </div>
                   <div className="space-y-1.5 w-full sm:w-[120px]">
@@ -194,7 +204,7 @@ export function RequirementSelector({ presetId, onSelectPreset, req, onChangeReq
                     <CheckCircle2 className="w-3 h-3 sm:w-4 sm:h-4 text-ok mr-1.5 sm:mr-2"/> Format: {req.format.split('/')[1].toUpperCase()}
                   </div>
                   <div className="flex items-center text-xs sm:text-sm font-semibold bg-background px-3 py-1.5 rounded-full border shadow-sm text-foreground">
-                    <CheckCircle2 className="w-3 h-3 sm:w-4 sm:h-4 text-ok mr-1.5 sm:mr-2"/> Max Size: {req.maxKB ? `${req.maxKB} KB` : 'Original'}
+                    <CheckCircle2 className="w-3 h-3 sm:w-4 sm:h-4 text-ok mr-1.5 sm:mr-2"/> Size: {req.minKB && req.maxKB ? `${req.minKB}–${req.maxKB} KB` : req.maxKB ? `≤ ${req.maxKB} KB` : req.minKB ? `≥ ${req.minKB} KB` : 'Original'}
                   </div>
                   <div className="flex items-center text-xs sm:text-sm font-semibold bg-background px-3 py-1.5 rounded-full border shadow-sm text-foreground">
                     <CheckCircle2 className="w-3 h-3 sm:w-4 sm:h-4 text-ok mr-1.5 sm:mr-2"/> Dims: {req.width || req.height ? `${req.width || 'Original'} × ${req.height || 'Original'} px` : 'Original'}

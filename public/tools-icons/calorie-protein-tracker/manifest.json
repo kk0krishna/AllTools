@@ -1,0 +1,38 @@
+{
+  "name": "Calorie, Protein & Daily Energy Tracker",
+  "short_name": "Calorie & Protein",
+  "description": "Calculate individualized BMR, TDEE, fat-loss or lean-bulk calories and optimal protein targets with daily custom tracking and adaptive weight history.",
+  "start_url": "/tools/calculators/calorie-protein-tracker/",
+  "scope": "/tools/calculators/calorie-protein-tracker/",
+  "id": "/tools/calculators/calorie-protein-tracker/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#111614",
+  "icons": [
+    {
+      "src": "/tools-icons/calorie-protein-tracker/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/calorie-protein-tracker/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/tools-icons/calorie-protein-tracker/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/calorie-protein-tracker/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
