@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Vault</title>
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--ink:#1c1c1a;--mut:#74746e;--line:#e3e3de;--acc:#2f6f5e;--acc-ink:#fff;--warn:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#141413;--card:#1d1d1b;--ink:#ecece8;--mut:#9a9a92;--line:#2c2c29;--acc:#5fb59d;--acc-ink:#0d1a16;--warn:#f2958d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px}
+input,textarea,select,button{font:inherit;color:inherit}
+input,textarea,select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+textarea{resize:vertical;min-height:90px}
+button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+button.lnk{border:0;background:none;padding:2px 6px;color:var(--mut)}
+button.lnk:hover{color:var(--ink)}button.danger:hover{color:var(--warn)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1;min-width:140px}
+.composer,.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.composer>*+*{margin-top:8px}
+.composer.drag{outline:2px dashed var(--acc)}
+.bar{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.chip{border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:13px;color:var(--mut);cursor:pointer;background:none}
+.chip.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.card.pin{border-color:var(--acc)}
+.title{font-weight:600;margin-bottom:2px;word-break:break-word}
+.body{white-space:pre-wrap;word-break:break-word;max-height:9em;overflow:hidden}
+.body.open{max-height:none}
+.meta{color:var(--mut);font-size:12.5px}
+.tag{color:var(--acc);font-size:13px;margin-right:6px}
+.file{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:4px 10px;margin:4px 0}
+.card img{max-width:100%;max-height:340px;border-radius:8px;display:block;margin:6px 0}
+#gate{max-width:380px;margin:18vh auto;text-align:center}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none;max-width:90vw}
+#toast.show{opacity:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <section id="gate" hidden>
+    <h2>Vault</h2>
+    <p class="meta">Enter your key. It stays in this browser only.</p>
+    <form id="gateForm" class="row"><input id="keyIn" type="password" class="grow" autocomplete="off" placeholder="key"><button class="pri">Open</button></form>
+  </section>
+
+  <section id="app" hidden>
+    <form id="composer" class="composer">
+      <input id="cTitle" placeholder="Title (optional)">
+      <textarea id="cText" placeholder="Write or paste something. Drop files anywhere. Ctrl+Enter to save."></textarea>
+      <div class="row">
+        <input id="cTags" class="grow" placeholder="tags, comma separated">
+        <button type="button" id="attach">Attach files</button>
+        <button class="pri">Save</button>
+        <input id="picker" type="file" multiple hidden>
+      </div>
+    </form>
+
+    <div class="bar row">
+      <input id="q" class="grow" type="search" placeholder="Search text, titles, tags, file names">
+      <select id="sort" style="width:auto">
+        <option value="updated">Recently edited</option><option value="created">Newest</option>
+        <option value="oldest">Oldest</option><option value="title">Title A-Z</option>
+      </select>
+      <button id="sync" title="Reload from Telegram">Sync</button>
+      <button id="lock" class="lnk" title="Forget key on this browser">Lock</button>
+    </div>
+    <div id="chips" class="chips"></div>
+    <div id="list"></div>
+    <p id="empty" class="meta" hidden>Nothing here yet.</p>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script>
+// Backend: Telegram-backed API. The key is the only credential.
+const API = "https://pingdrop-swart.vercel.app/api/vault";
+const MAX_FILE = 4_400_000;
+const $ = (id) => document.getElementById(id);
+let key = localStorage.getItem("vk") || "";
+let notes = [], filter = "all", chain = Promise.resolve();
+
+// A key in the URL fragment (/vault/#KEY) logs a new device in, then is removed from the address bar.
+if (location.hash.length > 1) { key = decodeURIComponent(location.hash.slice(1)); localStorage.setItem("vk", key); history.replaceState(null, "", location.pathname); }
+
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2600); }
+
+function call(op, { query = {}, body, type, raw = false } = {}) {
+  const url = `${API}?${new URLSearchParams({ op, ...query })}`;
+  const headers = { "x-key": key };
+  if (type) headers["content-type"] = type;
+  const run = async () => {
+    const r = await fetch(url, { method: body === undefined ? "GET" : "POST", headers, body });
+    if (r.status === 404) { lock(false); throw new Error("wrong key"); }
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `error ${r.status}`);
+    return raw ? r.blob() : r.json();
+  };
+  const p = chain.then(run, run); // one request at a time: the server does read-modify-write
+  chain = p.catch(() => {});
+  return p;
+}
+const write = (op, opts) => call(op, opts).then((d) => { notes = d.notes; localStorage.setItem("vc", JSON.stringify(notes)); render(); });
+const post = (op, obj) => write(op, { body: JSON.stringify(obj), type: "application/json" });
+
+function lock(clearOnly) { localStorage.removeItem("vk"); localStorage.removeItem("vc"); key = ""; notes = []; show(); }
+function show() { $("gate").hidden = !!key; $("app").hidden = !key; if (key) { render(); sync(); } else $("keyIn").focus(); }
+async function sync() { try { const d = await call("list"); notes = d.notes; localStorage.setItem("vc", JSON.stringify(notes)); render(); } catch (e) { toast(e.message); } }
+
+const kb = (n) => n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1048576).toFixed(1)} MB`;
+const when = (t) => new Date(t).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+function h(tag, props = {}, ...kids) {
+  const el = Object.assign(document.createElement(tag), props);
+  for (const k of kids.flat()) if (k != null) el.append(k);
+  return el;
+}
+
+function visible() {
+  const terms = $("q").value.toLowerCase().split(/\s+/).filter(Boolean);
+  const list = notes.filter((n) => {
+    if (filter === "notes" && n.file) return false;
+    if (filter === "files" && !n.file) return false;
+    if (filter.startsWith("#") && !n.tags.includes(filter.slice(1))) return false;
+    const hay = [n.title, n.text, n.tags.join(" "), n.file?.name].join(" ").toLowerCase();
+    return terms.every((t) => hay.includes(t));
+  });
+  const label = (n) => n.title || n.file?.name || n.text;
+  const by = { updated: (a, b) => b.updated - a.updated, created: (a, b) => b.created - a.created,
+    oldest: (a, b) => a.created - b.created, title: (a, b) => label(a).localeCompare(label(b)) }[$("sort").value];
+  return list.sort((a, b) => (b.pinned - a.pinned) || by(a, b));
+}
+
+function renderChips() {
+  const tags = [...new Set(notes.flatMap((n) => n.tags))].sort();
+  const items = [["all", "All"], ["notes", "Notes"], ["files", "Files"], ...tags.map((t) => ["#" + t, "#" + t])];
+  if (!items.some(([v]) => v === filter)) filter = "all";
+  $("chips").replaceChildren(...items.map(([v, label]) => h("button", { className: "chip" + (filter === v ? " on" : ""), textContent: label, onclick: () => { filter = v; render(); } })));
+}
+
+function render() {
+  if (!key) return;
+  renderChips();
+  const list = visible();
+  $("empty").hidden = list.length > 0;
+  $("list").replaceChildren(...list.map(card));
+}
+
+function card(n) {
+  const body = h("div", { className: "body", textContent: n.text });
+  const long = n.text.length > 280 || n.text.split("\n").length > 6;
+  const el = h("div", { className: "card" + (n.pinned ? " pin" : "") },
+    n.title ? h("div", { className: "title", textContent: n.title }) : null,
+    n.text ? body : null,
+    long ? h("button", { className: "lnk", textContent: "Show more", onclick: (e) => { body.classList.toggle("open"); e.target.textContent = body.classList.contains("open") ? "Show less" : "Show more"; } }) : null,
+    n.file ? fileRow(n) : null,
+    h("div", { className: "meta" }, n.tags.map((t) => h("span", { className: "tag", textContent: "#" + t })), when(n.updated)),
+    h("div", { className: "row" },
+      h("button", { className: "lnk", textContent: n.pinned ? "Unpin" : "Pin", onclick: () => post("update", { id: n.id, pinned: !n.pinned }).catch((e) => toast(e.message)) }),
+      n.file ? null : h("button", { className: "lnk", textContent: "Copy", onclick: () => navigator.clipboard.writeText(n.text).then(() => toast("Copied")) }),
+      h("button", { className: "lnk", textContent: "Edit", onclick: () => el.replaceWith(editor(n)) }),
+      h("button", { className: "lnk danger", textContent: "Delete", onclick: () => confirm("Delete this permanently?") && post("delete", { id: n.id }).then(() => toast("Deleted")).catch((e) => toast(e.message)) })));
+  return el;
+}
+
+function fileRow(n) {
+  const f = n.file, wrap = h("div");
+  const get = async () => URL.createObjectURL(await call("file", { query: { id: n.id }, raw: true }));
+  const open = h("button", { className: "lnk", textContent: "Open", onclick: async () => { try { window.open(await get(), "_blank"); } catch (e) { toast(e.message); } } });
+  const dl = h("button", { className: "lnk", textContent: "Download", onclick: async () => { try { h("a", { href: await get(), download: f.name }).click(); } catch (e) { toast(e.message); } } });
+  wrap.append(h("div", { className: "file" }, h("span", { textContent: f.name }), h("span", { className: "meta", textContent: kb(f.size) }), open, dl));
+  if (f.mime.startsWith("image/")) get().then((u) => wrap.append(h("img", { src: u, alt: f.name }))).catch(() => {});
+  return wrap;
+}
+
+function editor(n) {
+  const title = h("input", { value: n.title, placeholder: "Title" });
+  const text = n.file ? null : h("textarea", { value: n.text });
+  const tags = h("input", { value: n.tags.join(", "), placeholder: "tags" });
+  const f = h("form", { className: "card" }, title, text, tags,
+    h("div", { className: "row" }, h("button", { className: "pri", textContent: "Save" }), h("button", { type: "button", textContent: "Cancel", onclick: render })));
+  [title, text, tags].forEach((x) => x && (x.style.marginBottom = "8px"));
+  f.onsubmit = (e) => { e.preventDefault(); post("update", { id: n.id, title: title.value, text: text?.value, tags: tags.value }).catch((er) => toast(er.message)); };
+  return f;
+}
+
+async function uploadFiles(files) {
+  const tags = $("cTags").value;
+  for (const file of files) {
+    if (file.size > MAX_FILE) { toast(`${file.name}: over 4.4 MB, skipped`); continue; }
+    toast(`Uploading ${file.name}...`);
+    try { await write("addfile", { query: { name: file.name, tags }, body: file, type: file.type || "application/octet-stream" }); toast(`Saved ${file.name}`); }
+    catch (e) { toast(`${file.name}: ${e.message}`); }
+  }
+}
+
+$("gateForm").onsubmit = (e) => { e.preventDefault(); key = $("keyIn").value.trim(); localStorage.setItem("vk", key); show(); };
+$("lock").onclick = () => lock();
+$("sync").onclick = sync;
+$("q").oninput = render; $("sort").onchange = render;
+$("attach").onclick = () => $("picker").click();
+$("picker").onchange = (e) => { uploadFiles([...e.target.files]); e.target.value = ""; };
+$("composer").onsubmit = async (e) => {
+  e.preventDefault();
+  const title = $("cTitle").value, text = $("cText").value, tags = $("cTags").value;
+  if (!title.trim() && !text.trim()) return;
+  try { await post("add", { title, text, tags }); $("cTitle").value = $("cText").value = ""; toast("Saved"); } catch (er) { toast(er.message); }
+};
+$("cText").onkeydown = (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("composer").requestSubmit(); };
+addEventListener("paste", (e) => { const fs = [...(e.clipboardData?.files || [])]; if (fs.length) { e.preventDefault(); uploadFiles(fs); } });
+addEventListener("dragover", (e) => { e.preventDefault(); $("composer").classList.add("drag"); });
+addEventListener("dragleave", (e) => { if (!e.relatedTarget) $("composer").classList.remove("drag"); });
+addEventListener("drop", (e) => { e.preventDefault(); $("composer").classList.remove("drag"); uploadFiles([...e.dataTransfer.files]); });
+
+try { notes = JSON.parse(localStorage.getItem("vc") || "[]"); } catch { notes = []; }
+show();
+</script>
+</body>
+</html>
