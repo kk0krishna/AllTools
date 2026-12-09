@@ -79,17 +79,18 @@ export default function HomePage() {
             </dl>
           </div>
           <div className="lg:col-span-6 lg:col-start-7" style={{ ["--i" as string]: 3 }}>
+            {/* Above the search so it stays visible on mobile while the keyboard is open */}
+            <RhythmStrip
+              height={96}
+              labelStart="Lead II · 25 mm/s"
+              labelEnd={`${toolCount} tools on file`}
+              className="mb-4 border-y border-border"
+            />
             <p className="meta mb-3">Find a tool. Each keystroke adds a beat.</p>
             <ToolSearch />
           </div>
         </div>
       </section>
-
-      <RhythmStrip
-        labelStart="Lead II · 25 mm/s"
-        labelEnd={`${toolCount} tools on file`}
-        className="border-y border-border"
-      />
 
       <IndexSection />
 
