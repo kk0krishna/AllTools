@@ -1,76 +1,50 @@
-# pingdrop - send anything to your Telegram bot
+# pingdrop API
 
-URL: `https://pingdrop-swart.vercel.app`
-Key: set as RELAY_KEY in Vercel env (keep it out of git)
+Base URL: `https://pingdrop-swart.vercel.app`
+Auth: header `x-key: <key>` on every request. Wrong or missing key returns `404`.
+Limit: 40 requests/min per IP, then blocked for 15 min. Max body about 4.4 MB.
 
-Wrong or missing key returns 404, as if the site did not exist.
+Keys (set in Vercel env, never in git): `RELAY_KEY` for the relay, `VAULT_KEY` for the vault.
 
-## One-time setup on any computer
+## Relay: send to Telegram
 
-**cmd**
+`POST /` (alias of `/api/notify`)
+
+| Send | How |
+|---|---|
+| Text | request body, or `?text=` |
+| File (any type) | raw body plus `?name=report.pdf` |
+| Label | `&tag=job1` adds a prefix or caption |
+
+Text over about 3900 characters arrives as `output.txt`.
+
 ```
-setx TG_URL https://pingdrop-swart.vercel.app
-setx TG_KEY YOUR_RELAY_KEY
+# one-time: set TG_URL and TG_KEY as environment variables
+curl -s -H "x-key: $TG_KEY" -d "build done" "$TG_URL/?tag=ci"
+mycmd 2>&1 | curl -s -H "x-key: $TG_KEY" --data-binary @- "$TG_URL"
+curl -s -H "x-key: $TG_KEY" --data-binary @report.pdf "$TG_URL/?name=report.pdf"
 ```
-**PowerShell**
-```
-setx TG_URL https://pingdrop-swart.vercel.app; setx TG_KEY YOUR_RELAY_KEY
-```
-Open a new terminal afterwards. Linux/mac: `export TG_URL=... TG_KEY=...`.
 
-## Send text
+cmd: use `%TG_KEY%` and `%TG_URL%`. PowerShell helper: `.\tg.ps1 -Text "hi"`, `cmd | .\tg.ps1`, `.\tg.ps1 -File x.zip` (splits files over 4 MB into `.partNN`; rejoin with `copy /b name.part* name`).
+Success returns `{"ok":true}`.
 
-cmd (Windows 10+ has curl):
-```
-curl -s -H "x-key: %TG_KEY%" -d "build finished" %TG_URL%
-```
-PowerShell:
-```
-.\tg.ps1 -Text "build finished"
-Get-Process | Select -First 10 | .\tg.ps1 -Tag procs
-```
-Bash / pipe any command output:
-```
-mycmd 2>&1 | curl -s -H "x-key: $TG_KEY" --data-binary @- $TG_URL
-```
-Text over ~3900 characters arrives automatically as `output.txt`.
+## Vault: private notes and files
 
-## Send a file (any type)
+`/api/vault?op=...` with `x-key: <VAULT_KEY>`. Every call returns `{"notes":[...]}` (the full list), except `file`.
 
-Put the file name in `?name=`. Optional `&tag=label` adds a caption.
+| op | Method | Body / query | Does |
+|---|---|---|---|
+| `list` | GET | none | list all |
+| `add` | POST | JSON `{title,text,tags,pinned}` | new note |
+| `addfile` | POST | raw bytes, `?name=&title=&tags=` | new file note |
+| `update` | POST | JSON `{id,title,text,tags,pinned}` | edit or pin |
+| `delete` | POST | JSON `{id}` | delete note and its Telegram message |
+| `file` | GET | `?id=` | download the file bytes |
 
-cmd:
-```
-curl -s -H "x-key: %TG_KEY%" --data-binary @C:\path\report.pdf "%TG_URL%/?name=report.pdf"
-```
-PowerShell:
-```
-.\tg.ps1 -File C:\path\report.pdf -Tag nightly
-```
-Files are delivered as-is (as documents, so images/video keep full quality).
+Web UI: `https://clinikkit.web.app/vault/` (first time on a device: `/vault/#YOURKEY`).
 
-## Limits
+## Notes
 
-- One request is capped at **4.5 MB** by Vercel. `tg.ps1 -File` splits bigger files into `name.part01`, `.part02`... automatically.
-  Rejoin on Windows: `copy /b name.part* name`  (check the order is 01, 02, ...).
-- Telegram allows bots up to 50 MB per file; splitting keeps each piece well under it.
-- No rate limiting. Do not publish the key.
-
-## Maintenance
-
-- Source: `api/notify.js` (project name `pingdrop` on Vercel). Redeploy: `vercel deploy --prod`.
-- Rotate key: `vercel env rm RELAY_KEY production`, then `vercel env add RELAY_KEY production`, then redeploy; update `TG_KEY` on your machines.
-- Bot token and chat id live only in Vercel env vars (`TG_TOKEN`, `TG_CHAT_ID`).
-
-## Vault (private notes + files, like a notes app)
-
-Page: `<your site>/vault/` (hidden: not listed, not in the sitemap, `noindex`). Backend: `api/vault.js` on the same Vercel project.
-Key: set as RELAY_KEY in Vercel env (keep it out of git)
-`<your site>/vault/#YOUR_VAULT_KEY` - it is saved in that browser and removed from the address bar. "Lock" forgets it.
-
-- Save text (title, tags), attach or drag-drop or paste files (any type, up to ~4.4 MB each).
-- Search across text, titles, tags, file names; sort; filter by Notes / Files / #tag; pin to top; edit; copy; delete.
-- Storage is your Telegram bot chat: each note/file is a message, and the list (pins, tags, titles) is one pinned `index.json` there.
-  **Do not pin other messages in the bot chat** and do not delete `index.json`; the newest pin is treated as the index.
-- Deleting in the vault also deletes the Telegram message (best effort).
-- Wrong key: the API answers 404. Rotate: `vercel env rm VAULT_KEY production`, add it again, redeploy.
+- Telegram is the storage. The vault list is a pinned `index.json` in the bot chat: never pin other messages there or delete it.
+- Not end-to-end encrypted. Use a long random `VAULT_KEY` (16+ chars).
+- Rotate a key: `vercel env rm VAULT_KEY production`, `vercel env add VAULT_KEY production`, `vercel deploy --prod`.
