@@ -16,7 +16,8 @@ import { VercelTranscriptProvider } from './lib/providers/vercel-transcript-prov
 import { CorsProxyProvider } from './lib/providers/cors-proxy-provider';
 import { ManualTranscript } from "./components/ManualTranscript";
 import { VideoEmbed, VideoEmbedHandle } from "./components/VideoEmbed";
-import type { TranscriptSegment } from "./lib/providers/types";
+import type { TranscriptSegment, VideoMetadata } from "./lib/providers/types";
+import { AutoTranscriber } from "./components/AutoTranscriber";
 
 // Tried in order. YouTube often answers cloud IPs with a "confirm you're not a bot" wall
 // (checked Dec 2026), so when both fail the paste/upload panel takes over.
@@ -26,8 +27,7 @@ const PROVIDERS: { name: string; provider: TranscriptProvider }[] = [
   { name: "proxy", provider: new CorsProxyProvider() },
 ];
 const AUTO_FAILED =
-  "YouTube didn't let us fetch the captions automatically for this video (it blocks most automated requests). " +
-  "The video is loaded below: copy its transcript from YouTube and paste it here, or upload a caption file.";
+  "YouTube blocked the quick caption download for this video. Use Auto-transcribe below: it plays the video here and writes the transcript for you.";
 
 /** Pick the user's language, then English, then whatever comes first. */
 function pickInitialTrack(tracks: TranscriptTrackInfo[]): TranscriptTrackInfo {
@@ -56,21 +56,36 @@ export function YoutubeTranscriptTool({ metadata }: ToolComponentProps) {
   const [showManual, setShowManual] = useState(false);
   const playerRef = useRef<VideoEmbedHandle>(null);
 
-  const handleManualLoad = async (segments: TranscriptSegment[], label: string) => {
-    // oEmbed is CORS-enabled and not bot-walled; it falls back to a bare record on failure
-    const video = videoId
-      ? await SERVER.getVideoInfo(videoId)
+  // oEmbed is CORS-enabled and not bot-walled; it falls back to a bare record on failure
+  const videoInfoRef = useRef<Promise<VideoMetadata> | null>(null);
+
+  const loadSegments = async (segments: TranscriptSegment[], label: string, source: string) => {
+    const video = videoId && videoInfoRef.current
+      ? await videoInfoRef.current
       : { videoId: "", url: "https://www.youtube.com/watch?v=", title: label.replace(/^Uploaded: /, "") };
     setEditedHtml(null);
     setAvailableTracks([]);
     setError(null);
-    setShowManual(false);
     setDocument({
       video,
       selectedTrack: { languageCode: "", languageName: label, kind: "unknown", segments },
       fetchedAt: new Date().toISOString(),
-      source: "manual",
+      source,
     });
+  };
+
+  const handleManualLoad = (segments: TranscriptSegment[], label: string) => {
+    setShowManual(false);
+    void loadSegments(segments, label, "manual");
+  };
+
+  const handleAutoSegments = (segments: TranscriptSegment[], done: boolean) => {
+    if (segments.length === 0 && !done) return setDocument(null); // a new run started
+    if (done && segments.length === 0) {
+      setError("No speech was heard. Make sure the video played with sound, then try again.");
+      return;
+    }
+    void loadSegments(segments, done ? "Auto-transcribed" : "Auto-transcribing…", "whisper");
   };
 
   // URL validation regex for youtube (handles watch, shorts, live, embed, youtu.be, m.youtube.com)
@@ -96,6 +111,7 @@ export function YoutubeTranscriptTool({ metadata }: ToolComponentProps) {
     setAvailableTracks([]);
     setVideoId(videoId);
     setShowManual(false);
+    videoInfoRef.current = SERVER.getVideoInfo(videoId);
 
     try {
       for (const [i, { provider }] of PROVIDERS.entries()) {
@@ -120,7 +136,6 @@ export function YoutubeTranscriptTool({ metadata }: ToolComponentProps) {
       }
       // Route messages are unreliable here (a bot wall reads as "captions disabled"), so one honest message
       setError(AUTO_FAILED);
-      setShowManual(true);
     } finally {
       setLoading(false);
     }
@@ -230,7 +245,11 @@ export function YoutubeTranscriptTool({ metadata }: ToolComponentProps) {
           )}
 
           {error && (
-            <div className="mt-6 p-4 bg-destructive/10 text-destructive border border-destructive/20 rounded-lg flex items-start gap-3">
+            <div
+              className={`mt-6 p-4 rounded-lg flex items-start gap-3 border ${
+                error === AUTO_FAILED ? "bg-muted/40 text-foreground border-border" : "bg-destructive/10 text-destructive border-destructive/20"
+              }`}
+            >
               <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
               <p className="text-sm leading-relaxed">{error}</p>
             </div>
@@ -249,6 +268,10 @@ export function YoutubeTranscriptTool({ metadata }: ToolComponentProps) {
       </Card>
 
       {videoId && !loading && <VideoEmbed key={videoId} ref={playerRef} videoId={videoId} />}
+
+      {videoId && !loading && document?.source !== "youtube" && (
+        <AutoTranscriber key={`auto-${videoId}`} player={playerRef} onSegments={handleAutoSegments} />
+      )}
 
       {showManual && !loading && <ManualTranscript videoId={videoId} onLoad={handleManualLoad} />}
 

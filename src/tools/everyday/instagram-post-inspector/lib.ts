@@ -91,7 +91,8 @@ export interface CaptionStats {
 export const CAPTION_LIMIT = 2200;
 export const HASHTAG_LIMIT = 30;
 
-const HASHTAG = /#[\p{L}\p{N}_]+/gu;
+// Instagram tags need at least one letter, so "#4" (often an OCR-misread emoji) is not a tag
+const HASHTAG = /#[\p{N}_]*\p{L}[\p{L}\p{N}_]*/gu;
 const FILLER_LINE = /^[\s.•·_-]*$/; // the "." spacer lines people put above a hashtag block
 
 export function analyzeCaption(text: string): CaptionStats {
@@ -108,6 +109,80 @@ export function analyzeCaption(text: string): CaptionStats {
     emojis: (text.match(/\p{Extended_Pictographic}/gu) ?? []).length,
     withoutHashtags: lines.join("\n").replace(/\n{3,}/g, "\n\n").trim(),
   };
+}
+
+export interface EmbedReading {
+  username?: string;
+  likes?: string;
+  comments?: string;
+  caption: string;
+}
+
+const LIKES = /^([\d.,]+\s*[KMB]?)\s+(likes?|views?|plays?)\b/i;
+const COMMENTS = /view all ([\d.,]+\s*[KMB]?) comments?/i;
+const CAPTION_END = /^(view all [\d.,]+\s*[KMB]?\s+comments?|add a comment|view more on instagram|log in to like or comment)/i;
+const HANDLE = /^@?([a-z0-9._]{2,30})$/i;
+/** OCR of the heart/comment/share icons comes out as a few stray symbols or letters. */
+const isJunk = (l: string) => (l.match(/[\p{L}\p{N}]/gu) ?? []).length < 3 && !/\p{Extended_Pictographic}/u.test(l);
+
+/**
+ * Pull post details out of OCR text of Instagram's captioned embed. Layout, top to bottom:
+ * header (username, "View profile"), media, "View more on Instagram", icons, "N likes",
+ * username, caption, "View all N comments", "Add a comment...".
+ */
+export function parseEmbedText(text: string): EmbedReading {
+  const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
+  const header = lines.findIndex((l) => /view profile/i.test(l));
+  const headerName = header >= 0 ? (lines[header].replace(/view profile.*/i, "").trim() || lines[header - 1] || "") : "";
+  const username = headerName.split(/\s+/).map((w) => w.match(HANDLE)?.[1]).find(Boolean);
+
+  const likesAt = lines.findIndex((l) => LIKES.test(l));
+  const moreAt = lines.findIndex((l) => /view more on instagram/i.test(l));
+  let i = likesAt >= 0 ? likesAt + 1 : moreAt >= 0 ? moreAt + 1 : -1;
+  const comments = text.match(COMMENTS)?.[1]?.replace(/\s/g, "");
+  if (i < 0) return { username, comments, caption: "" };
+
+  while (i < lines.length && isJunk(lines[i])) i++;
+  const body: string[] = [];
+  for (; i < lines.length && !CAPTION_END.test(lines[i]); i++) body.push(lines[i]);
+  // The caption opens with the author's handle, alone (OCR may split it: "world _record_egg") or inline
+  const loneHandle = body[0] && body[0].split(/\s+/).length <= 3 ? body[0].replace(/\s+/g, "").match(HANDLE)?.[1] : undefined;
+  // Without a known username, only a handle-shaped word (has . _ or digits) counts, so "Beautiful" stays caption
+  const isAuthor = loneHandle && (username ? loneHandle.toLowerCase() === username.toLowerCase() : /[._\d]/.test(loneHandle));
+  if (isAuthor) {
+    body.shift();
+  } else if (body.length) {
+    const first = body[0].split(/\s+/);
+    const handle = first[0].match(HANDLE)?.[1];
+    if (handle && (username ? handle.toLowerCase() === username.toLowerCase() : /[._\d]/.test(handle))) {
+      first.shift();
+      body[0] = first.join(" ");
+      if (!body[0]) body.shift();
+    }
+  }
+  return {
+    username: username ?? loneHandle,
+    likes: likesAt >= 0 ? lines[likesAt].match(LIKES)?.[1].replace(/\s/g, "") : undefined,
+    comments,
+    caption: body.join("\n").trim(),
+  };
+}
+
+/** Join OCR texts of overlapping screen slices, dropping the lines read twice. */
+export function mergeSlices(slices: string[]): string {
+  const out: string[] = [];
+  for (const s of slices) {
+    const lines = s.split("\n").map((l) => l.trim()).filter(Boolean);
+    let skip = 0;
+    for (let k = Math.min(lines.length, out.length); k > 0; k--) {
+      if (out.slice(-k).join("\n") === lines.slice(0, k).join("\n")) {
+        skip = k;
+        break;
+      }
+    }
+    out.push(...lines.slice(skip));
+  }
+  return out.join("\n");
 }
 
 export const embedCode = (permalink: string) =>

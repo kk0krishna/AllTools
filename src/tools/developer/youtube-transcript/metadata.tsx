@@ -41,9 +41,11 @@ export const youtubeTranscriptToolEntry: ToolEntry = {
           If a video does not have any captions enabled, or if it is age-restricted or private, the transcript cannot be retrieved.
         </p>
         <p className="text-sm text-muted-foreground mt-2">
-          YouTube blocks many automated requests. When the automatic fetch is refused, the video still plays on this page:
-          open its <strong>Show transcript</strong> panel on YouTube, copy the text and paste it here, or upload an .srt, .vtt
-          or .xml caption file. Timestamps stay clickable and every download format still works.
+          YouTube blocks many automated caption downloads. When that happens, press <strong>Auto-transcribe</strong>: the video
+          plays on this page, your browser shares this tab&apos;s sound with the tool (you approve it once), and a speech model
+          running on your own device writes the transcript with timestamps. It is free, nothing is uploaded, and it works even for
+          videos without captions. The first run downloads the ~77 MB model; later runs start instantly. You can also paste a
+          transcript or upload an .srt, .vtt or .xml file.
         </p>
       </div>
     </div>

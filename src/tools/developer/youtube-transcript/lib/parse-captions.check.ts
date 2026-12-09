@@ -1,6 +1,7 @@
 // Self-check for parse-captions.ts. Run: node src/tools/developer/youtube-transcript/lib/parse-captions.check.ts
 import assert from "node:assert/strict";
 import { parseAnyTranscript, parseClock } from "./parse-captions.ts";
+import { concat, isSilent, quietestCut } from "./audio-chunks.ts";
 
 assert.equal(parseClock("1:02:03"), 3723);
 assert.equal(parseClock("00:00:01,500"), 1.5);
@@ -24,5 +25,14 @@ assert.equal(parseAnyTranscript("WEBVTT\n\n00:00.000 --> 00:01.000 align:start\n
 
 // No stamps: paragraphs
 assert.deepEqual(parseAnyTranscript("para one\nline two\n\npara two").map((s) => s.text), ["para one line two", "para two"]);
+
+// Audio chunking: cut lands in the silent gap, silence detected
+const sr = 1000;
+const tone = (n: number) => Float32Array.from({ length: n }, (_, i) => Math.sin(i) * 0.5);
+const buf = concat([tone(3000), new Float32Array(400), tone(1000)]);
+const cut = quietestCut(buf, sr);
+assert.ok(cut > 3000 && cut < 3400, `cut ${cut} should be in the gap`);
+assert.equal(isSilent(new Float32Array(100)), true);
+assert.equal(isSilent(tone(100)), false);
 
 console.log("parse-captions.check: ok");

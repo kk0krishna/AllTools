@@ -33,10 +33,12 @@ export const instagramPostInspectorEntry: ToolEntry = {
         </ul>
       </div>
       <div className="bg-muted/50 p-4 rounded-lg border border-border/50">
-        <h4 className="font-semibold mb-2">Why paste the caption?</h4>
+        <h4 className="font-semibold mb-2">How the caption is read</h4>
         <p className="text-sm text-muted-foreground">
-          Instagram does not let other websites read post text automatically. The embed shows it; select it there, copy, and paste it
-          into the caption box. Nothing you paste leaves your browser. Private posts, stories and profiles cannot be embedded.
+          Instagram does not let other websites read post text directly. Press <strong>Read caption &amp; likes automatically</strong>:
+          your browser asks once to share this tab, and the tool reads the text the embed shows (caption, likes, comment count) with
+          on-device text recognition. Nothing is uploaded. Emojis may come out wrong, so check before copying; you can also paste the
+          caption yourself. Private posts, stories and profiles cannot be embedded.
         </p>
       </div>
     </div>

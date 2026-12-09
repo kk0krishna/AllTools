@@ -1,12 +1,26 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { AlertCircle, Check, Copy, ExternalLink, Loader2, Search } from "lucide-react";
-import { analyzeCaption, CAPTION_LIMIT, embedCode, HASHTAG_LIMIT, ParsedLink, parseInstagramLink } from "./lib";
+import { AlertCircle, Check, Copy, ExternalLink, Loader2, ScanText, Search } from "lucide-react";
+import {
+  analyzeCaption,
+  CAPTION_LIMIT,
+  embedCode,
+  EmbedReading,
+  HASHTAG_LIMIT,
+  ParsedLink,
+  parseEmbedText,
+  parseInstagramLink,
+} from "./lib";
+import { readElementText } from "./ocr";
+import { isTabCaptureSupported } from "@/lib/tab-capture";
+
+const IG_ORIGIN = "https://www.instagram.com";
+const DEFAULT_EMBED_HEIGHT = 720;
 
 type Status = "checking" | "public" | "unavailable" | "unknown";
 
@@ -55,6 +69,45 @@ export function InstagramPostInspector() {
   const [error, setError] = useState<string | null>(null);
   const [caption, setCaption] = useState("");
   const stats = useMemo(() => analyzeCaption(caption), [caption]);
+  const [reading, setReading] = useState<EmbedReading | null>(null);
+  const [readStatus, setReadStatus] = useState<string | null>(null);
+  const [readError, setReadError] = useState<string | null>(null);
+  const [embedHeight, setEmbedHeight] = useState(DEFAULT_EMBED_HEIGHT);
+  const [canCapture, setCanCapture] = useState(false);
+  const frameRef = useRef<HTMLIFrameElement>(null);
+
+  useEffect(() => {
+    setCanCapture(isTabCaptureSupported()); // eslint-disable-line react-hooks/set-state-in-effect -- browser-only check after hydration
+    // The embed reports its full height, so it can be shown without an inner scrollbar
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== IG_ORIGIN || e.source !== frameRef.current?.contentWindow || typeof e.data !== "string") return;
+      try {
+        const msg = JSON.parse(e.data);
+        if (msg.type === "MEASURE" && msg.details?.height > 100) setEmbedHeight(Math.ceil(msg.details.height));
+      } catch {
+        /* not an embed message */
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+
+  const readAutomatically = async () => {
+    if (!frameRef.current) return;
+    setReadError(null);
+    setReadStatus("Waiting for you to share this tab…");
+    try {
+      const text = await readElementText(frameRef.current, setReadStatus);
+      const r = parseEmbedText(text);
+      if (!r.caption && !r.likes) throw new Error("Couldn't find the caption. Wait until the post has fully loaded, then try again.");
+      setReading(r);
+      if (r.caption) setCaption(r.caption);
+    } catch (e) {
+      setReadError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setReadStatus(null);
+    }
+  };
 
   const inspect = async () => {
     const parsed = parseInstagramLink(url);
@@ -66,6 +119,9 @@ export function InstagramPostInspector() {
     setError(null);
     setPost(parsed);
     setCaption("");
+    setReading(null);
+    setReadError(null);
+    setEmbedHeight(DEFAULT_EMBED_HEIGHT);
     if (parsed.embedUrl) {
       setStatus("checking");
       setStatus(await checkEmbeddable(parsed.permalink));
@@ -77,7 +133,9 @@ export function InstagramPostInspector() {
   const details: [string, React.ReactNode][] = post
     ? [
         ["Type", post.kind === "tv" ? "IGTV video" : post.kind[0].toUpperCase() + post.kind.slice(1)],
-        ...(post.username ? [["Account", `@${post.username}`] as [string, React.ReactNode]] : []),
+        ...((post.username ?? reading?.username) ? [["Account", `@${post.username ?? reading?.username}`] as [string, React.ReactNode]] : []),
+        ...(reading?.likes ? [["Likes", reading.likes] as [string, React.ReactNode]] : []),
+        ...(reading?.comments ? [["Comments", reading.comments] as [string, React.ReactNode]] : []),
         ...(post.kind !== "profile" && post.kind !== "story" ? [["Shortcode", post.code] as [string, React.ReactNode]] : []),
         ...(post.mediaId ? [["Media ID", post.mediaId] as [string, React.ReactNode]] : []),
         ...(post.postedAt
@@ -118,17 +176,18 @@ export function InstagramPostInspector() {
             <div className="flex flex-col gap-2">
               <div className="overflow-hidden rounded-lg border border-border bg-white">
                 <iframe
+                  ref={frameRef}
                   key={post.embedUrl}
-                  src={post.embedUrl}
+                  // cr/v/rd make the embed post its height to this page, as Instagram's embed.js does
+                  src={`${post.embedUrl}?cr=1&v=14&wp=540&rd=${encodeURIComponent(typeof window !== "undefined" ? window.location.origin : "")}`}
                   title="Instagram post"
-                  className="w-full h-[720px]"
-                  loading="lazy"
+                  className="w-full"
+                  style={{ height: embedHeight }}
+                  scrolling="no"
                   referrerPolicy="strict-origin-when-cross-origin"
                 />
               </div>
-              <p className="text-xs text-muted-foreground">
-                Official Instagram embed. Select the caption text inside it and copy, then paste it on the right.
-              </p>
+              <p className="text-xs text-muted-foreground">Official Instagram embed, shown live from Instagram.</p>
             </div>
           ) : (
             <div className="rounded-lg border border-border bg-muted/30 p-5 text-sm text-muted-foreground">
@@ -164,7 +223,25 @@ export function InstagramPostInspector() {
             {post.kind !== "profile" && (
               <Card className="border-border bg-card">
                 <CardContent className="p-5 flex flex-col gap-4">
-                  <h3 className="font-semibold">Caption</h3>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-semibold">Caption</h3>
+                    {post.embedUrl && canCapture && (
+                      <Button size="sm" onClick={readAutomatically} disabled={!!readStatus}>
+                        {readStatus ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ScanText className="w-4 h-4 mr-2" />}
+                        {readStatus ? "Reading…" : "Read caption & likes automatically"}
+                      </Button>
+                    )}
+                  </div>
+                  {readStatus && <p className="text-sm text-muted-foreground">{readStatus}</p>}
+                  {!readStatus && !reading && post.embedUrl && canCapture && (
+                    <p className="text-xs text-muted-foreground">
+                      Your browser asks to share this tab once; pick <strong>this tab</strong>. The post is read on your device, nothing is uploaded.
+                    </p>
+                  )}
+                  {readError && <p className="text-sm text-destructive">{readError}</p>}
+                  {reading?.caption && (
+                    <p className="text-xs text-muted-foreground">Read from the post. Check emojis and unusual characters, then edit if needed.</p>
+                  )}
                   <Textarea
                     aria-label="Caption text"
                     value={caption}
