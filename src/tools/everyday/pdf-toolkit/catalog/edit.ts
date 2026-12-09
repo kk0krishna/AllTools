@@ -161,7 +161,21 @@ export const PDFA_TOOL: Pick<ToolDef, "accept" | "fields" | "run"> = {
 };
 
 export const optimizeTools: ToolDef[] = [
-  { id: "compress", title: "Compress PDF", desc: "Make a PDF smaller, down to an exact KB limit.", icon: Shrink, group: "Optimize & repair", keywords: "reduce size shrink kb", href: "/tools/everyday/pdf-compressor/" },
+  {
+    id: "compress", title: "Compress PDF", desc: "Make a PDF smaller, down to an exact KB limit.", icon: Shrink, group: "Optimize & repair", keywords: "reduce size shrink kb compressor limit", accept: PDF,
+    fields: [
+      { key: "level", label: "Compression", type: "select", value: "medium", wide: true, options: [["low", "Keep text (lossless)"], ["medium", "Balanced"], ["high", "Smallest"], ["limit", "Exact KB limit"]] },
+      { key: "kb", label: "Largest file size (KB)", type: "number", value: 500, min: 1, required: true, hint: "Quality is lowered only as far as needed.", show: (o) => o.str("level") === "limit" },
+      { key: "gray", label: "Black and white (smaller scans)", type: "checkbox", value: false },
+    ],
+    run: async ([file], o, progress) => {
+      const limit = o.str("level") === "limit";
+      if (limit && !(o.num("kb") > 0)) throw new Error("Enter a size limit above 0 KB.");
+      const { compressPdf } = await import("../lib/compress");
+      const made = await compressPdf(file, { level: limit ? "medium" : (o.str("level") as "low" | "medium" | "high"), maxKB: limit ? o.num("kb") : undefined, grayscale: o.bool("gray") }, progress);
+      return { files: [made.file], notes: [made.note] };
+    },
+  },
   {
     id: "grayscale", title: "PDF to grayscale", desc: "Remove all colour; text stays sharp and selectable.", icon: Palette, group: "Optimize & repair", keywords: "black white gray", accept: PDF,
     run: async ([file]) => ({ files: [await (await import("../lib/page-ops")).recolorPdf(file, "gray")] }),

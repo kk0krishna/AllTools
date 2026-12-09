@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { saveJson } from "@/tools/office/shared/storage";
 import { FREQUENT, GROUPS, TOOLS } from "./catalog";
+import { HandoffContext } from "./components/handoff";
 import { ToolRunner } from "./components/ToolRunner";
 import type { ToolDef } from "./types";
 
@@ -128,7 +129,7 @@ function ToolPage({ tool }: { tool: ToolDef }) {
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{tool.title}</h1>
         <p className="mx-auto max-w-2xl text-muted-foreground">{tool.desc}</p>
       </header>
-      <div className={View ? "" : "mx-auto max-w-3xl"}>{View ? <View /> : <ToolRunner tool={tool} />}</div>
+      <div className={View ? "" : "mx-auto max-w-5xl"}>{View ? <View /> : <ToolRunner tool={tool} />}</div>
       <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck className="size-4" /> Everything runs on your device. Nothing is uploaded.</p>
       <nav aria-label="Related tools" className="flex flex-wrap justify-center gap-2 border-t pt-6">
         {related.map((t) => t.href
@@ -143,7 +144,21 @@ function ToolPage({ tool }: { tool: ToolDef }) {
 export function PdfToolkitTool() {
   const hash = useSyncExternalStore(subscribeHash, () => window.location.hash.slice(1), () => "");
   const tool = TOOLS.find((t) => t.id === hash && !t.href);
-  return <div className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">{tool ? <ToolPage key={tool.id} tool={tool} /> : <Hub />}</div>;
+  const [carried, setCarried] = useState<{ id: string; files: File[] }>({ id: "", files: [] });
+  const handoff = {
+    id: hash,
+    files: carried.id === hash ? carried.files : [],
+    open: (id: string, files: File[]) => {
+      setCarried({ id, files });
+      window.location.hash = id;
+      window.scrollTo(0, 0);
+    },
+  };
+  return (
+    <HandoffContext value={handoff}>
+      <div className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">{tool ? <ToolPage key={tool.id} tool={tool} /> : <Hub />}</div>
+    </HandoffContext>
+  );
 }
 
 export default PdfToolkitTool;

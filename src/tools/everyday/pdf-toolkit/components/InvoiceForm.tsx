@@ -9,7 +9,8 @@ import { friendlyPdfError } from "../engine";
 import { invoicePdf, pdfToEInvoice } from "../lib/e-invoice";
 import { emptyParty, invoiceHtml, money, totalsOf, type Invoice, type InvoiceLine, type Party } from "../lib/invoice";
 import { PDF, type ToolResult } from "../types";
-import { DropZone, ErrorNote, Results } from "./parts";
+import { DropZone, ErrorNote } from "./parts";
+import { Results } from "./Results";
 
 const SELLER_KEY = "toolverse.pdf.invoice-seller";
 const today = (plusDays = 0) => {

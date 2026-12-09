@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useReducer, useRef, useState, type PointerEvent } from "react";
-import { ChevronLeft, ChevronRight, FilePlus2, Loader2, Redo2, Save, Undo2, ZoomIn, ZoomOut } from "lucide-react";
+import { ChevronLeft, ChevronRight, FilePlus2, Loader2, Redo2, Save, Undo2, X, ZoomIn, ZoomOut } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { Button } from "@/components/ui/button";
 import { friendlyPdfError, pdfBlob, type OutputFile } from "../engine";
-import { DropZone, ErrorNote, Results } from "../components/parts";
+import { useHandoff } from "../components/handoff";
+import { DropZone, ErrorNote, Modal } from "../components/parts";
+import { Results } from "../components/Results";
+import { FullScreen } from "../components/preview";
 import { PageCanvas, usePdfDocument } from "../components/pdf-view";
 import { toBitmap } from "../lib/images";
 import { IMAGES, PDF } from "../types";
@@ -26,7 +29,8 @@ async function blankPdf(): Promise<File> {
 }
 
 export function PdfEditor({ mode }: { mode: EditorMode }) {
-  const [file, setFile] = useState<File | null>(null);
+  const handoff = useHandoff();
+  const [file, setFile] = useState<File | null>(handoff.files[0] ?? null);
   const { doc, error } = usePdfDocument(file);
   if (!file || error) {
     return (
@@ -75,8 +79,8 @@ function Workspace({ file, doc, mode, onClose }: { file: File; doc: PDFDocumentP
   const [room, setRoom] = useState(600);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  // Kept with the state it was made from, so an outdated file is never offered
-  const [output, setOutput] = useState<{ file: OutputFile; of: Snapshot; form: FormValues; flatten: boolean } | null>(null);
+  const [output, setOutput] = useState<OutputFile | null>(null);
+  const [saved, setSaved] = useState<{ of: Snapshot; form: FormValues } | null>(null);
   const stage = useRef<HTMLDivElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
   const gesture = useRef<Gesture | null>(null);
@@ -181,7 +185,7 @@ function Workspace({ file, doc, mode, onClose }: { file: File; doc: PDFDocumentP
   if (!page) return <ErrorNote>{error}</ErrorNote>;
 
   const shownWidth = page.rotate % 180 ? page.h : page.w;
-  const scale = zoom || Math.min(1.6, Math.max(0.2, (room - 32) / shownWidth));
+  const scale = zoom || Math.min(1.25, Math.max(0.2, (room - 32) / shownWidth));
   const css = rotation(page, scale);
 
   /** Pointer position in page points, undoing zoom and rotation. */
@@ -305,8 +309,8 @@ function Workspace({ file, doc, mode, onClose }: { file: File; doc: PDFDocumentP
     setBusy(true);
     setError("");
     try {
-      const made = await exportEdits({ file, pages, items: items.filter((i) => i.kind !== "text" || i.text.trim()), form, flatten });
-      setOutput({ file: made, of: history.now, form, flatten });
+      setOutput(await exportEdits({ file, pages, items: items.filter((i) => i.kind !== "text" || i.text.trim()), form, flatten }));
+      setSaved({ of: history.now, form });
     } catch (e) {
       setError(friendlyPdfError(e));
     } finally {
@@ -314,16 +318,25 @@ function Workspace({ file, doc, mode, onClose }: { file: File; doc: PDFDocumentP
     }
   };
 
+  const changed = history.past.length > 0 || Object.keys(form).length > 0;
+  const close = () => {
+    const upToDate = saved?.of === history.now && saved.form === form;
+    if (!changed || upToDate || window.confirm("Close without saving your changes?")) onClose();
+  };
+
   const step = (dir: 1 | -1) => setZoom(dir > 0 ? (ZOOMS.find((z) => z > scale + 0.01) ?? 3) : (ZOOMS.findLast((z) => z < scale - 0.01) ?? 0.5));
 
   return (
-    <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">
-        {setup.hint}
-        {mode === "fill" && !hasForm && " This PDF has no fillable fields."}
-      </p>
-      <div className="overflow-hidden rounded-xl border bg-card">
-        <div role="toolbar" aria-label="Editor tools" className="flex flex-wrap items-center gap-1 border-b p-2">
+    <FullScreen label={`Editing ${file.name}`}>
+        <div className="flex items-center gap-2 border-b bg-card px-2 py-1.5">
+          <Button size="icon-lg" variant="ghost" aria-label="Close this file" title="Close" onClick={close}><X /></Button>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold">{file.name}</p>
+            <p className="hidden truncate text-xs text-muted-foreground sm:block">{setup.hint}{mode === "fill" && !hasForm && " This PDF has no fillable fields."}</p>
+          </div>
+          <Button onClick={save} disabled={busy} className="h-10 rounded-full px-6 text-base font-semibold">{busy ? <Loader2 className="animate-spin" /> : <Save />} {setup.save}</Button>
+        </div>
+        <div role="toolbar" aria-label="Editor tools" className="flex shrink-0 items-center gap-1 overflow-x-auto border-b bg-card p-1.5 sm:justify-center">
           {setup.tools.map((t) => {
             const { label, icon: Icon } = TOOLS[t];
             return (
@@ -335,15 +348,15 @@ function Workspace({ file, doc, mode, onClose }: { file: File; doc: PDFDocumentP
           <span className="mx-1 h-6 w-px bg-border" />
           <Button size="icon-lg" variant="ghost" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={history.past.length === 0} onClick={() => dispatch({ type: "undo" })}><Undo2 /></Button>
           <Button size="icon-lg" variant="ghost" aria-label="Redo" title="Redo (Ctrl+Y)" disabled={history.future.length === 0} onClick={() => dispatch({ type: "redo" })}><Redo2 /></Button>
-          <Button onClick={save} disabled={busy} className="ml-auto h-9 px-4">{busy ? <Loader2 className="animate-spin" /> : <Save />} {setup.save}</Button>
         </div>
         <PropertyBar item={selected} tool={tool} look={look} onChange={changeLook} onDuplicate={() => selected && duplicate(selected)} onDelete={() => selected && remove(selected.id)} />
-        <div className="flex flex-col md:h-[78vh] md:flex-row">
+        <ErrorNote>{error}</ErrorNote>
+        <div className="flex min-h-0 flex-1 flex-col md:flex-row">
           <PageStrip doc={doc} pages={pages} current={page.id} editable={setup.pages} onSelect={goTo} onChange={(next) => {
             dispatch({ type: "apply", change: (s) => ({ ...s, pages: next }) });
             if (!next.some((p) => p.id === page.id)) setCurrentId(next[Math.min(pageIndex, next.length - 1)].id);
           }} />
-          <div ref={stage} className="min-h-[60vh] min-w-0 flex-1 overflow-auto bg-muted/60">
+          <div ref={stage} className="min-h-0 min-w-0 flex-1 overflow-auto bg-muted">
             <div className="flex min-h-full w-max min-w-full items-start justify-center p-4">
               <div style={css.outer} className="shrink-0 shadow-lg">
                 <div style={{ ...css.inner, position: "relative" }}>
@@ -372,7 +385,7 @@ function Workspace({ file, doc, mode, onClose }: { file: File; doc: PDFDocumentP
             </div>
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-2 border-t p-2 text-sm">
+        <div className="flex flex-wrap items-center justify-center gap-2 border-t bg-card p-1 text-sm">
           <Button size="icon" variant="ghost" aria-label="Previous page" disabled={pageIndex === 0} onClick={() => goTo(pages[pageIndex - 1].id)}><ChevronLeft /></Button>
           <span className="tabular-nums">Page {pageIndex + 1} of {pages.length}</span>
           <Button size="icon" variant="ghost" aria-label="Next page" disabled={pageIndex === pages.length - 1} onClick={() => goTo(pages[pageIndex + 1].id)}><ChevronRight /></Button>
@@ -380,19 +393,16 @@ function Workspace({ file, doc, mode, onClose }: { file: File; doc: PDFDocumentP
           <Button size="icon" variant="ghost" aria-label="Zoom out" onClick={() => step(-1)}><ZoomOut /></Button>
           <button type="button" className="w-14 tabular-nums" title="Fit the width" onClick={() => setZoom(0)}>{Math.round(scale * 100)}%</button>
           <Button size="icon" variant="ghost" aria-label="Zoom in" onClick={() => step(1)}><ZoomIn /></Button>
+          {setup.form && hasForm && (
+            <label className="flex items-center gap-2 px-2">
+              <input type="checkbox" checked={flatten} onChange={(e) => setFlatten(e.target.checked)} className="size-4 accent-primary" />
+              Make form entries permanent
+            </label>
+          )}
         </div>
-      </div>
-      {setup.form && hasForm && (
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={flatten} onChange={(e) => setFlatten(e.target.checked)} className="size-4 accent-primary" />
-          Make form entries permanent (nobody can change them later)
-        </label>
-      )}
-      <ErrorNote>{error}</ErrorNote>
-      {output && output.of === history.now && output.form === form && output.flatten === flatten && <Results result={{ files: [output.file] }} />}
-      <Button variant="ghost" onClick={onClose}>Close this file</Button>
+      {output && <Modal title="Saved" onClose={() => setOutput(null)}><Results result={{ files: [output] }} onBack={() => setOutput(null)} onReset={onClose} /></Modal>}
       <input ref={imageInput} type="file" accept={IMAGES} hidden aria-label="Choose picture" onChange={(e) => { void pickImage(e.target.files?.[0]); e.target.value = ""; }} />
       {signing && <SignaturePad onClose={() => setSigning(false)} onDone={(src) => { setSigning(false); void placePicture(src, 0.3); }} />}
-    </div>
+    </FullScreen>
   );
 }

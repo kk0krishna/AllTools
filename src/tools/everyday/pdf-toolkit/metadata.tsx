@@ -9,6 +9,9 @@ export const pdfToolkitEntry: ToolEntry = {
     category: "everyday",
     slug: "pdf-toolkit",
     keywords: [
+      "compress pdf",
+      "pdf compressor",
+      "reduce pdf size",
       "merge pdf",
       "split pdf",
       "reorder pdf pages",
@@ -47,7 +50,7 @@ export const pdfToolkitEntry: ToolEntry = {
         <li><strong>Convert to PDF:</strong> Word, Excel, PowerPoint, OpenDocument, pictures, e-mails, e-books, Markdown and more.</li>
         <li><strong>Convert from PDF:</strong> Word, Excel, PowerPoint, OpenDocument, RTF, EPUB, HTML, Markdown, text and pictures.</li>
         <li><strong>Security:</strong> add or remove passwords, black out text for good, remove metadata, verify signatures.</li>
-        <li><strong>Optimize:</strong> OCR for scans, repair, grayscale, web optimization, PDF/A archive copies.</li>
+        <li><strong>Optimize:</strong> smaller files down to an exact KB limit, OCR for scans, repair, grayscale, web optimization, PDF/A archive copies.</li>
         <li><strong>Invoices:</strong> create invoices with a live preview and e-invoices (ZUGFeRD / Factur-X).</li>
       </ul>
       <h3>Good to know</h3>

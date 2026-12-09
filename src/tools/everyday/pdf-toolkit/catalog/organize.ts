@@ -4,16 +4,17 @@ import {
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import {
-  cropMargins, deletePages, extractPages, getPageCount, insertBlankPages, mergePdfs, nUp, pdfToText, rotatePages, splitByRanges, splitEveryPage, type PerSheet,
+  baseName, cropMargins, deletePages, extractPages, getPageCount, insertBlankPages, mergePdfs, nUp, pdfToText, rotatePages, splitByRanges, splitEveryPage, type PerSheet,
 } from "../engine";
-import { parsePageRange } from "../page-range";
+import { parsePageRange, partsBySize, partsFromCuts } from "../page-range";
+import type { OutlineEntry } from "../lib/booklet";
 import { PDF, type Field, type Opts, type ToolDef } from "../types";
 
 const OrganizePages = dynamic(() => import("../components/OrganizePages").then((m) => m.OrganizePages), { ssr: false });
 const PrintView = dynamic(() => import("./views").then((m) => m.PdfPrint), { ssr: false });
 
 export const pagesField = (label = "Pages (leave empty for all)", required = false): Field => ({
-  key: "range", label, type: "text", wide: true, required, placeholder: "e.g. 1-3, 5, 8-", hint: 'Use commas and ranges. "5-" means page 5 to the end.',
+  key: "range", label, type: "pages", pick: "some", wide: true, required, placeholder: "e.g. 1-3, 5, 8-", hint: 'Use commas and ranges. "5-" means page 5 to the end.',
 });
 
 /** Page list typed by the user → zero-based indices; undefined = all pages. */
@@ -27,13 +28,32 @@ const PAPERS: [string, string][] = [["a4", "A4"], ["a3", "A3"], ["letter", "US L
 export const organizeTools: ToolDef[] = [
   {
     id: "merge", title: "Merge PDF", desc: "Combine several PDFs into one, in any order.", icon: Combine, group: "Organize", keywords: "join combine", accept: PDF, multi: true, minFiles: 2,
-    run: async (files) => ({ files: [await mergePdfs(files)] }),
+    detail: { id: "assemble", label: "Arrange single pages" },
+    fields: [
+      { key: "marks", label: "Add a bookmark for each file", type: "checkbox", value: false },
+      { key: "even", label: "Add a blank page after files with an odd page count (for double-sided printing)", type: "checkbox", value: false },
+    ],
+    run: async (files, o) => {
+      const merged = await mergePdfs(files, o.bool("even"));
+      if (!o.bool("marks")) return { files: [merged] };
+      const list: OutlineEntry[] = [];
+      let page = 1;
+      for (const file of files) {
+        list.push({ page, title: baseName(file.name), level: 0 });
+        const count = await getPageCount(file);
+        page += count + (o.bool("even") ? count % 2 : 0);
+      }
+      const marked = await (await import("../lib/page-ops")).setBookmarks(new File([merged.blob], merged.name, { type: merged.blob.type }), list);
+      return { files: [{ ...marked, name: merged.name }] };
+    },
   },
   { id: "assemble", title: "Assemble PDF", desc: "Mix pages from several PDFs: drag, rotate, duplicate, delete.", icon: Files, group: "Organize", keywords: "build combine pages", view: OrganizePages },
   {
     id: "split", title: "Split PDF", desc: "Cut a PDF into single pages or into parts you choose.", icon: Scissors, group: "Organize", keywords: "separate cut", accept: PDF,
     fields: [
-      { key: "how", label: "Split into", type: "select", value: "each", options: [["each", "One PDF per page"], ["every", "Parts of N pages"], ["parts", "Parts I choose"]] },
+      { key: "how", label: "Split into", type: "select", value: "each", options: [["each", "Single pages"], ["every", "Every few pages"], ["cut", "Cut where I click"], ["odd", "Odd and even pages"], ["size", "By file size"], ["parts", "Type the parts"]] },
+      { key: "cuts", label: "Click the last page of each part", type: "pages", pick: "cut", wide: true, required: true, show: (o) => o.str("how") === "cut" },
+      { key: "mb", label: "Largest size of a part (MB)", type: "number", value: 5, min: 0.1, step: 0.1, required: true, show: (o) => o.str("how") === "size" },
       { key: "every", label: "Pages per part", type: "number", value: 2, min: 1, show: (o) => o.str("how") === "every" },
       { key: "groups", label: "Parts, one per line", type: "textarea", wide: true, required: true, placeholder: "1-3\n4-6\n7-", hint: "Each line becomes its own PDF.", show: (o) => o.str("how") === "parts" },
     ],
@@ -41,6 +61,19 @@ export const organizeTools: ToolDef[] = [
       if (o.str("how") === "each") return { files: await splitEveryPage(file) };
       if (o.str("how") === "parts") return { files: await splitByRanges(file, o.str("groups"), parsePageRange) };
       const total = await getPageCount(file);
+      if (o.str("how") === "cut") return { files: await splitByRanges(file, partsFromCuts(parsePageRange(o.str("cuts"), total), total).join(";"), parsePageRange) };
+      if (o.str("how") === "odd") {
+        if (total < 2) throw new Error("This PDF has only one page.");
+        const half = async (rest: number, name: string) => ({ ...(await extractPages(file, Array.from({ length: total }, (_, i) => i).filter((i) => i % 2 === rest))), name: `${baseName(file.name)}_${name}.pdf` });
+        return { files: [await half(0, "odd"), await half(1, "even")] };
+      }
+      if (o.str("how") === "size") {
+        // shortcut: adds up single-page sizes, so shared fonts count twice and parts may end up smaller than needed
+        const limit = o.num("mb") * 1024 * 1024;
+        const sizes = (await splitEveryPage(file)).map((p) => p.blob.size);
+        const big = sizes.filter((s) => s > limit).length;
+        return { files: await splitByRanges(file, partsBySize(sizes, limit).join(";"), parsePageRange), notes: big ? [`${big} page(s) are bigger than the limit on their own.`] : [] };
+      }
       const size = Math.max(1, Math.round(o.num("every")));
       const parts = Array.from({ length: Math.ceil(total / size) }, (_, i) => `${i * size + 1}-${Math.min(total, (i + 1) * size)}`);
       return { files: await splitByRanges(file, parts.join(";"), parsePageRange) };
@@ -49,19 +82,19 @@ export const organizeTools: ToolDef[] = [
   { id: "rearrange", title: "Rearrange PDF pages", desc: "Drag pages into a new order.", icon: ListOrdered, group: "Organize", keywords: "reorder sort move", view: OrganizePages },
   {
     id: "delete", title: "Remove PDF pages", desc: "Delete blank or unwanted pages.", icon: FileMinus, group: "Organize", keywords: "delete", accept: PDF,
-    fields: [pagesField("Pages to delete", true)],
+    fields: [{ ...pagesField("Click the pages to remove", true), pick: "remove" }],
     run: async ([file], o) => ({ files: [await deletePages(file, (await pagesOf(file, o))!)] }),
   },
   {
     id: "extract", title: "Extract PDF pages", desc: "Save only the pages you need, in any order.", icon: Split, group: "Organize", keywords: "pick select", accept: PDF,
-    fields: [{ ...pagesField("Pages to keep, in order", true), placeholder: "e.g. 1-3, 5 or 3,1,2" }],
+    fields: [{ ...pagesField("Click the pages to keep, in the order you want", true), pick: "order", placeholder: "e.g. 1-3, 5 or 3,1,2" }],
     run: async ([file], o) => ({ files: [await extractPages(file, (await pagesOf(file, o))!)] }),
   },
   {
     id: "rotate", title: "Rotate PDF pages", desc: "Fix sideways or upside-down pages.", icon: RotateCw, group: "Organize", keywords: "turn", accept: PDF,
     fields: [
       { key: "angle", label: "Rotate by", type: "select", value: "90", options: [["90", "90° clockwise"], ["180", "180°"], ["270", "90° counter-clockwise"]] },
-      pagesField(),
+      { ...pagesField(), turn: (o) => o.num("angle") },
     ],
     run: async ([file], o) => ({ files: [await rotatePages(file, o.num("angle") as 90 | 180 | 270, await pagesOf(file, o))] }),
   },

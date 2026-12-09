@@ -8,7 +8,8 @@ import { straighten, type Corner } from "../lib/create";
 import { toBrowserImages } from "../lib/images";
 import { IMAGES } from "../types";
 import { newId } from "../editor/tools";
-import { DropZone, ErrorNote, Results } from "./parts";
+import { ACTION, ActionBar, DropZone, ErrorNote } from "./parts";
+import { Results } from "./Results";
 
 interface Shot {
   id: string;
@@ -202,7 +203,7 @@ export function Scanner({ camera }: { camera: boolean }) {
               </select>
             </label>
           </div>
-          <Button className="h-12 w-full text-base" disabled={Boolean(busy)} onClick={save}>{busy ? <><Loader2 className="animate-spin" /> {busy}</> : "Create PDF"}</Button>
+          <ActionBar><Button className={ACTION} disabled={Boolean(busy)} onClick={save}>{busy ? <><Loader2 className="animate-spin" /> {busy}</> : "Create PDF"}</Button></ActionBar>
         </>
       )}
       {output && <Results result={{ files: [output] }} />}

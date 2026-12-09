@@ -11,6 +11,18 @@
       "**/.*",
       "**/node_modules/**"
     ],
+    "redirects": [
+      {
+        "source": "/tools/everyday/pdf-compressor",
+        "destination": "/tools/everyday/pdf-toolkit/#compress",
+        "type": 301
+      },
+      {
+        "source": "/tools/everyday/pdf-compressor/",
+        "destination": "/tools/everyday/pdf-toolkit/#compress",
+        "type": 301
+      }
+    ],
     "rewrites": [
       {
         "source": "/pregnancy-calculator",

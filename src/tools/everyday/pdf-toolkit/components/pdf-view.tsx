@@ -38,6 +38,27 @@ export function usePdfDocument(file: File | null): OpenPdf {
   return state.file === file ? state : { file, doc: null, error: "" };
 }
 
+/** Displayed size of every page, in points. Empty until known. */
+export function usePageSizes(doc: PDFDocumentProxy | null): { w: number; h: number }[] {
+  const [state, setState] = useState<{ doc: PDFDocumentProxy | null; sizes: { w: number; h: number }[] }>({ doc: null, sizes: [] });
+  useEffect(() => {
+    if (!doc) return;
+    let alive = true;
+    void (async () => {
+      const sizes: { w: number; h: number }[] = [];
+      for (let n = 1; n <= doc.numPages; n++) {
+        const { width, height } = (await doc.getPage(n)).getViewport({ scale: 1 });
+        sizes.push({ w: width, h: height });
+      }
+      if (alive) setState({ doc, sizes });
+    })().catch(() => {}); // the document was closed meanwhile
+    return () => {
+      alive = false;
+    };
+  }, [doc]);
+  return state.doc === doc ? state.sizes : [];
+}
+
 const MAX_PIXEL_RATIO = 2;
 
 /** Draws one page when it scrolls into view. `index` -1 is an empty page. */

@@ -10,7 +10,9 @@ import { rotation } from "../editor/PageStrip";
 import type { EditorPage } from "../editor/model";
 import { newId } from "../editor/tools";
 import { PDF } from "../types";
-import { DropZone, ErrorNote, Results } from "./parts";
+import { useHandoff } from "./handoff";
+import { ACTION, ActionBar, AddTile, DropZone, ErrorNote, FileBox, accepts } from "./parts";
+import { Results } from "./Results";
 import { PageCanvas, usePdfDocument } from "./pdf-view";
 
 interface Source {
@@ -74,7 +76,8 @@ async function build(sources: Source[], tiles: Tile[]): Promise<OutputFile> {
 }
 
 export function OrganizePages() {
-  const [sources, setSources] = useState<Source[]>([]);
+  const handoff = useHandoff();
+  const [sources, setSources] = useState<Source[]>(() => handoff.files.map((file) => ({ id: newId(), file })));
   const [docs, setDocs] = useState<Record<string, PDFDocumentProxy>>({});
   const [tiles, setTiles] = useState<Tile[]>([]);
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
@@ -84,9 +87,10 @@ export function OrganizePages() {
   const [output, setOutput] = useState<OutputFile | null>(null);
 
   const addFiles = (files: File[]) => {
-    setError("");
+    const good = files.filter((f) => accepts(f, PDF));
+    setError(good.length < files.length ? `Skipped ${files.length - good.length} file(s) that are not PDFs.` : "");
     setOutput(null);
-    setSources((s) => [...s, ...files.map((file) => ({ id: newId(), file }))]);
+    setSources((s) => [...s, ...good.map((file) => ({ id: newId(), file }))]);
   };
   const change = (next: Tile[]) => {
     setTiles(next);
@@ -110,6 +114,12 @@ export function OrganizePages() {
     const next = new Set(picked);
     if (!next.delete(id)) next.add(id);
     setPicked(next);
+  };
+  const reset = () => {
+    setSources([]);
+    setDocs({});
+    change([]);
+    setPicked(new Set());
   };
   const save = async (list: Tile[]) => {
     setBusy(true);
@@ -141,10 +151,13 @@ export function OrganizePages() {
           }}
         />
       ))}
-      <DropZone accept={PDF} multi compact={sources.length > 0} onFiles={addFiles} hint="… or drop one or more PDFs here" />
+      {sources.length === 0 && <DropZone accept={PDF} multi onFiles={addFiles} hint="… or drop one or more PDFs here" />}
+      {loading && tiles.length === 0 && <p className="flex items-center justify-center gap-2 py-24 text-muted-foreground"><Loader2 className="size-5 animate-spin" /> Opening…</p>}
       <ErrorNote>{error}</ErrorNote>
-      {tiles.length > 0 && (
+      {output && <Results result={{ files: [output] }} onBack={() => setOutput(null)} onReset={reset} />}
+      {tiles.length > 0 && !output && (
         <>
+        <FileBox onFiles={addFiles} className="space-y-4 p-3 sm:p-5">
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="mr-auto text-muted-foreground">
               {tiles.length} pages{picked.size > 0 && `, ${picked.size} selected`}. Drag pages to reorder; click to select.
@@ -154,7 +167,7 @@ export function OrganizePages() {
             <Button size="sm" variant="outline" disabled={picked.size === 0} onClick={() => remove()}><Trash2 /> Delete</Button>
             <Button size="sm" variant="outline" disabled={picked.size === 0 || busy || loading} onClick={() => save(tiles.filter((t) => picked.has(t.id)))}>Save only selected</Button>
           </div>
-          <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+          <ol className="grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] gap-3">
             {tiles.map((t, i) => {
               const scale = THUMB / Math.max(t.w, t.h);
               const css = rotation(t, scale);
@@ -175,7 +188,7 @@ export function OrganizePages() {
                     e.preventDefault();
                     move(tiles.findIndex((x) => x.id === dragging), i);
                   }}
-                  className={`flex flex-col items-center gap-2 rounded-lg border-2 p-2 ${on ? "border-blue-600 bg-blue-600/10" : "border-border bg-card"} ${dragging === t.id ? "opacity-40" : ""}`}
+                  className={`flex flex-col items-center gap-2 rounded-lg border-2 p-2 ${on ? "border-primary bg-primary/15" : "border-transparent bg-card hover:border-primary/40"} ${dragging === t.id ? "opacity-40" : ""}`}
                 >
                   <button type="button" onClick={() => toggle(t.id)} aria-pressed={on} aria-label={`Page ${i + 1}`} className="grid place-items-center" style={{ height: THUMB }}>
                     <div style={css.outer} className="shadow"><div style={css.inner}><PageCanvas doc={docs[t.from] ?? null} index={t.source} width={t.w * scale} height={t.h * scale} /></div></div>
@@ -192,13 +205,16 @@ export function OrganizePages() {
                 </li>
               );
             })}
+            <li><AddTile accept={PDF} onFiles={addFiles} height={THUMB + 48} /></li>
           </ol>
-          <Button className="h-12 w-full text-base" disabled={busy || loading} onClick={() => save(tiles)}>
+        </FileBox>
+        <ActionBar>
+          <Button className={ACTION} disabled={busy || loading} onClick={() => save(tiles)}>
             {(busy || loading) && <Loader2 className="animate-spin" />} {loading ? "Reading files…" : "Save PDF"}
           </Button>
+        </ActionBar>
         </>
       )}
-      {output && <Results result={{ files: [output] }} />}
     </div>
   );
 }

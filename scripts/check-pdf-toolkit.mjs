@@ -5,11 +5,22 @@ import { bookletOrder, parseOutline } from "../src/tools/everyday/pdf-toolkit/li
 import { diffLines } from "../src/tools/everyday/pdf-toolkit/lib/diff.ts";
 import { checkInvoice, emptyParty, invoiceHtml, toCii, totalsOf, validIban } from "../src/tools/everyday/pdf-toolkit/lib/invoice.ts";
 import { cellValue, textOf, toBlocks, toGrid } from "../src/tools/everyday/pdf-toolkit/lib/layout.ts";
+import { formatPageRange, parsePageRange, partsBySize, partsFromCuts } from "../src/tools/everyday/pdf-toolkit/page-range.ts";
 import { rtfEscape, rtfToHtml } from "../src/tools/everyday/pdf-toolkit/lib/rtf.ts";
 
 // Booklet: 5 pages need 2 sheets (4 sides), missing pages are blank
 assert.deepEqual(bookletOrder(4), [[3, 0], [1, 2]]);
 assert.deepEqual(bookletOrder(5), [[-1, 0], [1, -1], [-1, 2], [3, 4]]);
+
+// Page picker: clicks and typed ranges say the same thing; order is kept
+assert.equal(formatPageRange([0, 1, 2, 4]), "1-3, 5");
+assert.equal(formatPageRange([2, 0, 1]), "3, 1-2");
+assert.deepEqual(parsePageRange(formatPageRange([4, 3, 0]), 5), [4, 3, 0]);
+assert.equal(formatPageRange([]), "");
+// Splitting: cut positions, a cut after the last page changes nothing, parts stay under the size limit
+assert.deepEqual(partsFromCuts([1, 3], 6), ["1-2", "3-4", "5-6"]);
+assert.deepEqual(partsFromCuts([5], 6), ["1-6"]);
+assert.deepEqual(partsBySize([3, 3, 3, 9, 1], 6), ["1-2", "3-3", "4-4", "5-5"]);
 
 // Bookmarks
 assert.deepEqual(parseOutline("1 Intro\n  2 Sub\n3 End", 3).map((e) => [e.page, e.title, e.level]), [[1, "Intro", 0], [2, "Sub", 1], [3, "End", 0]]);

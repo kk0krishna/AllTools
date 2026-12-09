@@ -84,14 +84,6 @@ const toolsData = [
     theme_color: "#3B82F6"
   },
   {
-    slug: "pdf-compressor",
-    category: "everyday",
-    name: "Client-Side PDF Compressor",
-    short_name: "PDF Compress",
-    description: "Compress and reduce PDF file sizes securely in your browser with multiple quality presets and full document privacy.",
-    theme_color: "#EF4444"
-  },
-  {
     slug: "tempo-routine",
     category: "everyday",
     name: "Tempo: Recurring Routine & Habit Engine",

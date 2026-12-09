@@ -33,7 +33,7 @@ async function copyPages(src: PDFDocument, indices: number[]): Promise<Blob> {
   return pdfBlob(await out.save({ useObjectStreams: true }));
 }
 
-export async function mergePdfs(files: File[]): Promise<OutputFile> {
+export async function mergePdfs(files: File[], evenOut = false): Promise<OutputFile> {
   if (files.length < 2) throw new Error("Add at least two PDFs to merge.");
   const out = await PDFDocument.create();
   for (const file of files) {
@@ -45,6 +45,7 @@ export async function mergePdfs(files: File[]): Promise<OutputFile> {
     }
     const pages = await out.copyPages(src, src.getPageIndices());
     pages.forEach((p) => out.addPage(p));
+    if (evenOut && pages.length % 2) out.addPage([pages[0].getWidth(), pages[0].getHeight()]);
   }
   return { name: "merged.pdf", blob: pdfBlob(await out.save({ useObjectStreams: true })) };
 }
