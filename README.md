@@ -188,10 +188,11 @@ Because this project uses Next.js Static Export, it is perfectly compatible with
 
 ### Everyday
 - [**Barcode Generator**](https://clinikkit.web.app/tools/everyday/barcode-generator): Generate high-density, vector-crisp barcodes for products, retail, inventory, and packaging with instant mobile scanner preview.
+- [**Instagram Post Inspector**](https://clinikkit.web.app/tools/everyday/instagram-post-inspector): Paste an Instagram post or reel link to preview it, see its exact posting date and media ID, and pull hashtags, mentions and counts from the caption.
 - [**Instant QR Code Generator**](https://clinikkit.web.app/tools/everyday/qr-code-generator): Generate high-quality QR codes for URLs, text, or contacts instantly.
 - [**OmniDrop: Universal Fast Cross-Device Transfer & Clipboard Bridge**](https://clinikkit.web.app/tools/everyday/send-to-pc): Ultra-fast P2P file transfer and cross-device clipboard bridge between any device (Phone, PC, Mac, Tablet). Zero data charge on local Wi-Fi, full drag & drop support, ToffeeShare-style streaming, and auto-download.
 - [**PDF Compressor**](https://clinikkit.web.app/tools/everyday/pdf-compressor): Compress PDFs to specific size limits by optimizing and rasterizing pages.
-- [**PDF Toolkit**](https://clinikkit.web.app/tools/everyday/pdf-toolkit): Merge, split, reorder, delete, rotate, number, watermark and convert PDFs privately in your browser.
+- [**PDF Toolkit**](https://clinikkit.web.app/tools/everyday/pdf-toolkit): Over 110 free PDF tools: edit, sign, merge, split, convert to and from Word, Excel and JPG, OCR, protect and redact. Private, in your browser.
 - [**Tempo: Routine Engine**](https://clinikkit.web.app/tools/everyday/tempo-routine): A recurring routine engine to schedule and manage your repeating tasks without setting multiple alarms.
 - [**Upload Ready: Image Requirements Solver**](https://clinikkit.web.app/tools/everyday/image-converter): Precise KB compression, dimension resizing, and format conversion.
 
@@ -210,6 +211,12 @@ Because this project uses Next.js Static Export, it is perfectly compatible with
 - [**Pregnancy Dating & Due Date Engine**](https://clinikkit.web.app/tools/obstetrics/pregnancy-calculator): Advanced obstetric calculator for estimating due date (EDD), gestational age (GA), viability milestones, and trimester progress by LMP, ultrasound scan, IVF transfer, or conception date.
 - [**Reverse Due Date & Conception Estimator**](https://clinikkit.web.app/tools/obstetrics/edd-reverse-calculator): Reverse obstetric calculator to determine exact conception window, ovulation date, LMP, and IVF embryo transfer schedule from any target Estimated Due Date (EDD).
 - [**WHO MEC Wheel (Contraceptive Eligibility)**](https://clinikkit.web.app/tools/obstetrics/who-mec-wheel): Official interactive digital edition of the World Health Organization (WHO) Medical Eligibility Criteria Wheel for Contraceptive Use (5th Edition). Quickly assess clinical safety across 6 contraceptive tracks and 36 medical conditions.
+
+### Office
+- [**Docs – Word Processor**](https://clinikkit.web.app/tools/office/docs): Write and format documents in your browser, open .docx files and export to Word, HTML or PDF. Free, private, no sign-up.
+- [**Notes**](https://clinikkit.web.app/tools/office/notes): Private rich-text notes with search, pinning and backup. Works offline and saves in your browser.
+- [**Sheets – Spreadsheet**](https://clinikkit.web.app/tools/office/sheets): An Excel-style spreadsheet with formulas, formatting and multiple sheets. Open and export .xlsx or .csv, all in your browser.
+- [**Slides – Presentation Maker**](https://clinikkit.web.app/tools/office/slides): Build a clean slide deck with themes and speaker notes, present full screen, and export to PowerPoint (.pptx).
 
 ### Oncology
 - [**Gleason Score**](https://clinikkit.web.app/tools/oncology/gleason-score): Determine the histologic grade and prognostic group for prostate cancer.

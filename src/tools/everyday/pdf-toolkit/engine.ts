@@ -1,17 +1,19 @@
 import { PDFDocument, PDFName, StandardFonts, degrees, rgb } from "pdf-lib";
 import { loadPdfjs, renderPageToCanvas, canvasToBlob } from "@/lib/pdfjs";
+import { toBrowserImages } from "./lib/images";
+import { drawUpright, embedUpright, fitUpright, makeLabel, visualSize } from "./lib/page-space";
 
 export interface OutputFile {
   name: string;
   blob: Blob;
 }
 
-const baseName = (name: string) => name.replace(/\.[^/.]+$/, "");
-const pdfBlob = (bytes: Uint8Array) => new Blob([bytes as BlobPart], { type: "application/pdf" });
+export const baseName = (name: string) => name.replace(/\.[^/.]+$/, "");
+export const pdfBlob = (bytes: Uint8Array) => new Blob([bytes as BlobPart], { type: "application/pdf" });
 
 export function friendlyPdfError(error: unknown): string {
   const msg = error instanceof Error ? error.message : String(error);
-  if (/encrypt|password/i.test(msg)) return "This PDF is password-protected. Remove the password first.";
+  if (/is encrypted|no password given/i.test(msg)) return "This PDF is password-protected. Use the Unlock PDF tool first.";
   if (/failed to parse|no pdf header|invalid pdf/i.test(msg)) return "This file is not a valid PDF or is damaged.";
   return msg || "Something went wrong while processing the PDF.";
 }
@@ -101,10 +103,11 @@ export async function addPageNumbers(
     const n = startAt + i;
     const label = format === "n-of-total" ? `${n} / ${startAt + total - 1}` : String(n);
     const textWidth = font.widthOfTextAtSize(label, size);
-    const { width, height } = page.getSize();
-    const x = position === "bottom-center" ? (width - textWidth) / 2 : width - margin - textWidth;
-    const y = position === "top-right" ? height - margin : margin - size / 2;
-    page.drawText(label, { x, y, size, font, color: rgb(0.25, 0.25, 0.25) });
+    drawUpright(page, (width, height) => {
+      const x = position === "bottom-center" ? (width - textWidth) / 2 : width - margin - textWidth;
+      const y = position === "top-right" ? height - margin : margin - size / 2;
+      page.drawText(label, { x, y, size, font, color: rgb(0.25, 0.25, 0.25) });
+    });
   });
   return { name: `${baseName(file.name)}_numbered.pdf`, blob: pdfBlob(await doc.save({ useObjectStreams: true })) };
 }
@@ -112,27 +115,27 @@ export async function addPageNumbers(
 export async function addWatermark(file: File, text: string, opacity: number): Promise<OutputFile> {
   const label = text.trim();
   if (!label) throw new Error("Enter the watermark text.");
-  // shortcut: built-in Helvetica is Latin-only; embed a Unicode font via fontkit if other scripts are needed
-  if (/[^ -ÿ]/.test(label)) throw new Error("Watermark text supports Latin letters, digits and basic symbols only.");
   const doc = await loadPdf(file);
   const font = await doc.embedFont(StandardFonts.HelveticaBold);
-  doc.getPages().forEach((page) => {
-    const { width, height } = page.getSize();
+  const BASE = 48;
+  const gray = rgb(0.6, 0.6, 0.6);
+  const unit = (await makeLabel(doc, font, label, BASE, gray, true)).width / BASE;
+  for (const page of doc.getPages()) {
     // Size the text so the diagonal fits the page
-    const diagonal = Math.hypot(width, height);
-    const size = Math.min(96, (diagonal * 0.7) / Math.max(1, font.widthOfTextAtSize(label, 1)));
-    const textWidth = font.widthOfTextAtSize(label, size);
-    const angle = Math.atan2(height, width);
-    page.drawText(label, {
-      x: width / 2 - (Math.cos(angle) * textWidth) / 2 + (Math.sin(angle) * size) / 3,
-      y: height / 2 - (Math.sin(angle) * textWidth) / 2 - (Math.cos(angle) * size) / 3,
-      size,
-      font,
-      color: rgb(0.6, 0.6, 0.6),
-      opacity: Math.min(1, Math.max(0.05, opacity)),
-      rotate: degrees((angle * 180) / Math.PI),
+    const { width: w, height: h } = visualSize(page);
+    const size = Math.min(96, (Math.hypot(w, h) * 0.7) / Math.max(1, unit));
+    const mark = await makeLabel(doc, font, label, size, gray, true);
+    drawUpright(page, (width, height) => {
+      const angle = Math.atan2(height, width);
+      mark.draw(
+        page,
+        width / 2 - (Math.cos(angle) * mark.width) / 2 + (Math.sin(angle) * size) / 3,
+        height / 2 - (Math.sin(angle) * mark.width) / 2 - (Math.cos(angle) * size) / 3,
+        Math.min(1, Math.max(0.05, opacity)),
+        (angle * 180) / Math.PI
+      );
     });
-  });
+  }
   return { name: `${baseName(file.name)}_watermarked.pdf`, blob: pdfBlob(await doc.save({ useObjectStreams: true })) };
 }
 
@@ -163,7 +166,15 @@ async function imageBytes(file: File): Promise<{ bytes: ArrayBuffer; kind: "jpg"
 export async function imagesToPdf(files: File[], pageSize: ImagePageSize, margin: number): Promise<OutputFile> {
   if (files.length === 0) throw new Error("Add at least one image.");
   const doc = await PDFDocument.create();
+  const pictures: File[] = [];
   for (const file of files) {
+    try {
+      pictures.push(...(await toBrowserImages(file)));
+    } catch {
+      throw new Error(`${file.name}: this image format could not be read.`);
+    }
+  }
+  for (const file of pictures) {
     let img;
     try {
       const { bytes, kind } = await imageBytes(file);
@@ -299,29 +310,24 @@ export async function cropMargins(file: File, marginMm: number, indices?: number
   return { name: `${baseName(file.name)}_cropped.pdf`, blob: pdfBlob(await doc.save({ useObjectStreams: true })) };
 }
 
-/** Print 2 or 4 pages per A4 sheet (handouts, saving paper). */
-export async function nUp(file: File, perSheet: 2 | 4): Promise<OutputFile> {
+const SHEET_GRID = { 2: [2, 1], 4: [2, 2], 6: [3, 2], 8: [4, 2], 9: [3, 3], 16: [4, 4] } as const;
+export type PerSheet = keyof typeof SHEET_GRID;
+
+/** Print several pages per A4 sheet (handouts, saving paper). */
+export async function nUp(file: File, perSheet: PerSheet): Promise<OutputFile> {
   const src = await loadPdf(file);
   const out = await PDFDocument.create();
-  const embedded = await out.embedPages(src.getPages());
-  // 2-up: landscape A4, two columns; 4-up: portrait A4, 2×2 grid
-  const [W, H] = perSheet === 2 ? [841.89, 595.28] : [595.28, 841.89];
-  const cols = 2;
-  const rows = perSheet === 2 ? 1 : 2;
+  const embedded = await embedUpright(out, src.getPages());
+  const [cols, rows] = SHEET_GRID[perSheet];
+  const [W, H] = cols > rows ? [841.89, 595.28] : [595.28, 841.89];
   const gap = 12;
-  const cellW = (W - gap * (cols + 1)) / cols;
-  const cellH = (H - gap * (rows + 1)) / rows;
+  const width = (W - gap * (cols + 1)) / cols;
+  const height = (H - gap * (rows + 1)) / rows;
   for (let i = 0; i < embedded.length; i += perSheet) {
     const sheet = out.addPage([W, H]);
-    embedded.slice(i, i + perSheet).forEach((pg, k) => {
-      const col = k % cols;
+    embedded.slice(i, i + perSheet).forEach((page, k) => {
       const row = Math.floor(k / cols);
-      const s = Math.min(cellW / pg.width, cellH / pg.height);
-      const w = pg.width * s;
-      const h = pg.height * s;
-      const x = gap + col * (cellW + gap) + (cellW - w) / 2;
-      const y = H - gap - (row + 1) * cellH - row * gap + (cellH - h) / 2;
-      sheet.drawPage(pg, { x, y, width: w, height: h });
+      fitUpright(sheet, page, { x: gap + (k % cols) * (width + gap), y: H - (row + 1) * (height + gap), width, height });
     });
   }
   return { name: `${baseName(file.name)}_${perSheet}up.pdf`, blob: pdfBlob(await out.save({ useObjectStreams: true })) };
@@ -340,7 +346,7 @@ export async function addImageStamp(
   const doc = await loadPdf(file);
   let img;
   try {
-    const { bytes, kind } = await imageBytes(image);
+    const { bytes, kind } = await imageBytes((await toBrowserImages(image))[0]);
     img = kind === "jpg" ? await doc.embedJpg(bytes) : await doc.embedPng(bytes);
   } catch {
     throw new Error(`${image.name}: this image format could not be read.`);
@@ -349,12 +355,13 @@ export async function addImageStamp(
   const margin = 28;
   doc.getPages().forEach((page, i) => {
     if (!targets.has(i)) return;
-    const { width, height } = page.getSize();
-    const w = (width * Math.min(90, Math.max(5, widthPct))) / 100;
-    const h = (w * img.height) / img.width;
-    const x = position.endsWith("left") ? margin : position === "center" ? (width - w) / 2 : width - margin - w;
-    const y = position.startsWith("top") ? height - margin - h : position === "center" ? (height - h) / 2 : margin;
-    page.drawImage(img, { x, y, width: w, height: h });
+    drawUpright(page, (width, height) => {
+      const w = (width * Math.min(90, Math.max(5, widthPct))) / 100;
+      const h = (w * img.height) / img.width;
+      const x = position.endsWith("left") ? margin : position === "center" ? (width - w) / 2 : width - margin - w;
+      const y = position.startsWith("top") ? height - margin - h : position === "center" ? (height - h) / 2 : margin;
+      page.drawImage(img, { x, y, width: w, height: h });
+    });
   });
   return { name: `${baseName(file.name)}_signed.pdf`, blob: pdfBlob(await doc.save({ useObjectStreams: true })) };
 }

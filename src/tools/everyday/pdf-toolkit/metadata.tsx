@@ -5,7 +5,7 @@ import { PdfToolkitTool } from ".";
 export const pdfToolkitEntry: ToolEntry = {
   metadata: {
     name: "PDF Toolkit",
-    description: "Merge, split, reorder, delete, rotate, number, watermark and convert PDFs privately in your browser.",
+    description: "Over 110 free PDF tools: edit, sign, merge, split, convert to and from Word, Excel and JPG, OCR, protect and redact. Private, in your browser.",
     category: "everyday",
     slug: "pdf-toolkit",
     keywords: [
@@ -18,29 +18,44 @@ export const pdfToolkitEntry: ToolEntry = {
       "pdf to jpg",
       "add page numbers to pdf",
       "watermark pdf",
+      "edit pdf",
+      "sign pdf",
+      "fill pdf form",
+      "word to pdf",
+      "pdf to word",
+      "pdf to excel",
+      "unlock pdf",
+      "protect pdf",
+      "redact pdf",
+      "pdf ocr",
+      "create invoice",
     ],
     hideHeader: true,
   },
   component: PdfToolkitTool,
   content: () => (
     <>
-      <h2>PDF Toolkit</h2>
+      <h2>All PDF jobs in one place</h2>
       <p>
-        Nine everyday PDF jobs in one place. Everything runs on your device: files are never uploaded, so it is safe for
-        certificates, ID scans and medical reports.
+        Every tool runs on your device. Files are never uploaded, so it is safe for certificates, ID scans and medical
+        reports. Star the tools you use most; they move to the top.
       </p>
       <h3>What it can do</h3>
       <ul>
-        <li><strong>Merge:</strong> combine PDFs and set their order before joining.</li>
-        <li><strong>Split:</strong> save each page as a separate PDF, downloaded as a ZIP.</li>
-        <li><strong>Extract / Reorder:</strong> type pages like <code>3,1,2</code> or <code>5-</code> to pick or reorder them.</li>
-        <li><strong>Delete pages:</strong> drop blank or unwanted pages.</li>
-        <li><strong>Rotate:</strong> turn all pages, or only the ones you list.</li>
-        <li><strong>Images to PDF:</strong> phone photos and scans become one PDF on A4, Letter or image-sized pages.</li>
-        <li><strong>PDF to images:</strong> export pages as JPG or PNG at 72, 150 or 300 DPI.</li>
-        <li><strong>Page numbers and watermark:</strong> stamp numbers or a diagonal label on every page.</li>
+        <li><strong>Edit:</strong> write, draw, highlight, comment, add pictures and signatures, fill in forms, rearrange pages.</li>
+        <li><strong>Organize:</strong> merge, split, rotate, extract, delete and reorder pages, make booklets and posters.</li>
+        <li><strong>Convert to PDF:</strong> Word, Excel, PowerPoint, OpenDocument, pictures, e-mails, e-books, Markdown and more.</li>
+        <li><strong>Convert from PDF:</strong> Word, Excel, PowerPoint, OpenDocument, RTF, EPUB, HTML, Markdown, text and pictures.</li>
+        <li><strong>Security:</strong> add or remove passwords, black out text for good, remove metadata, verify signatures.</li>
+        <li><strong>Optimize:</strong> OCR for scans, repair, grayscale, web optimization, PDF/A archive copies.</li>
+        <li><strong>Invoices:</strong> create invoices with a live preview and e-invoices (ZUGFeRD / Factur-X).</li>
       </ul>
-      <p>Need a smaller file? Use the PDF Compressor.</p>
+      <h3>Good to know</h3>
+      <ul>
+        <li>Conversions keep the text, structure and pictures. Complicated layouts are simplified.</li>
+        <li>Blacked-out pages are saved as pictures, so the hidden text cannot be copied or recovered.</li>
+        <li>OCR downloads its language data once from the internet; your document stays on your device.</li>
+      </ul>
     </>
   ),
 };
