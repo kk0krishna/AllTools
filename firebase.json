@@ -14,27 +14,27 @@
     "rewrites": [
       {
         "source": "/pregnancy-calculator",
-        "destination": "/tools/obstetrics/pregnancy-calculator.html"
+        "destination": "/tools/obstetrics/pregnancy-calculator/index.html"
       },
       {
         "source": "/edd-calculator",
-        "destination": "/tools/obstetrics/pregnancy-calculator.html"
+        "destination": "/tools/obstetrics/pregnancy-calculator/index.html"
       },
       {
         "source": "/lmp-calculator",
-        "destination": "/tools/obstetrics/pregnancy-calculator.html"
+        "destination": "/tools/obstetrics/pregnancy-calculator/index.html"
       },
       {
         "source": "/pregnancy-timeline",
-        "destination": "/tools/obstetrics/pregnancy-timeline.html"
+        "destination": "/tools/obstetrics/pregnancy-timeline/index.html"
       },
       {
         "source": "/edd-reverse",
-        "destination": "/tools/obstetrics/edd-reverse-calculator.html"
+        "destination": "/tools/obstetrics/edd-reverse-calculator/index.html"
       },
       {
         "source": "/gestational-age",
-        "destination": "/tools/obstetrics/gestational-age-calculator.html"
+        "destination": "/tools/obstetrics/gestational-age-calculator/index.html"
       },
       {
         "source": "/text-to-speech",
