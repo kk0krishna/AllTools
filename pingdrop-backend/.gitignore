@@ -1,0 +1,5 @@
+.vercel
+.env*
+node_modules
+secret.txt
+vault-key.txt
