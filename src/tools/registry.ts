@@ -16,6 +16,7 @@ import { calorieProteinTrackerEntry } from "./calculators/calorie-protein-tracke
 import { jsonFormatterEntry } from "./developer/json-formatter/metadata";
 import { faviconGeneratorEntry } from "./developer/favicon-generator/metadata";
 import { youtubeTranscriptToolEntry } from "./developer/youtube-transcript/metadata";
+import { instagramPostInspectorEntry } from "./everyday/instagram-post-inspector/metadata";
 import { qrCodeGeneratorEntry } from "./everyday/qr-code-generator/metadata";
 import { barcodeGeneratorEntry } from "./everyday/barcode-generator/metadata";
 import { imageConverterEntry } from "./everyday/image-converter/metadata";
@@ -78,6 +79,7 @@ export const toolsRegistry: ToolEntry[] = [
   jsonFormatterEntry,
   faviconGeneratorEntry,
   youtubeTranscriptToolEntry,
+  instagramPostInspectorEntry,
   qrCodeGeneratorEntry,
   barcodeGeneratorEntry,
   imageConverterEntry,

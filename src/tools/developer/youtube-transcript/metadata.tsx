@@ -40,6 +40,11 @@ export const youtubeTranscriptToolEntry: ToolEntry = {
           This tool relies on the captions provided by the video creator or YouTube&apos;s auto-generated captions. 
           If a video does not have any captions enabled, or if it is age-restricted or private, the transcript cannot be retrieved.
         </p>
+        <p className="text-sm text-muted-foreground mt-2">
+          YouTube blocks many automated requests. When the automatic fetch is refused, the video still plays on this page:
+          open its <strong>Show transcript</strong> panel on YouTube, copy the text and paste it here, or upload an .srt, .vtt
+          or .xml caption file. Timestamps stay clickable and every download format still works.
+        </p>
       </div>
     </div>
   ),

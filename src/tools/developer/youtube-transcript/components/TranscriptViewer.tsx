@@ -35,9 +35,11 @@ const escapeRegExp = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 interface TranscriptViewerProps {
   document: TranscriptDocument;
   onContentChange?: (html: string) => void;
+  /** When set, timestamps jump the embedded player instead of opening YouTube. */
+  onSeek?: (seconds: number) => void;
 }
 
-export function TranscriptViewer({ document, onContentChange }: TranscriptViewerProps) {
+export function TranscriptViewer({ document, onContentChange, onSeek }: TranscriptViewerProps) {
   const [viewMode, setViewMode] = useState<"clean" | "timestamped">("clean");
   const [searchQuery, setSearchQuery] = useState("");
   const [copied, setCopied] = useState(false);
@@ -199,15 +201,26 @@ export function TranscriptViewer({ document, onContentChange }: TranscriptViewer
                   id={`segment-${i}`}
                   className={`flex gap-4 p-2 rounded-lg transition-colors hover:bg-muted/30 ${isActiveMatch ? "bg-primary/10 border border-primary/20" : ""}`}
                 >
-                  <a 
-                    href={`${document.video.url}&t=${Math.floor(seg.start)}s`} 
-                    target="_blank" 
-                    rel="noreferrer"
-                    className="text-primary/70 hover:text-primary shrink-0 select-none cursor-pointer hover:underline"
-                    title="Open YouTube at this time"
-                  >
-                    [{formatTimestamp(seg.start, "short")}]
-                  </a>
+                  {onSeek ? (
+                    <button
+                      type="button"
+                      onClick={() => onSeek(seg.start)}
+                      className="text-primary/70 hover:text-primary shrink-0 select-none cursor-pointer hover:underline"
+                      title="Play the video from here"
+                    >
+                      [{formatTimestamp(seg.start, "short")}]
+                    </button>
+                  ) : (
+                    <a
+                      href={`${document.video.url}&t=${Math.floor(seg.start)}s`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-primary/70 hover:text-primary shrink-0 select-none cursor-pointer hover:underline"
+                      title="Open YouTube at this time"
+                    >
+                      [{formatTimestamp(seg.start, "short")}]
+                    </a>
+                  )}
                   <span className="text-foreground/90 font-sans text-base">
                     {highlightText(seg.text)}
                   </span>

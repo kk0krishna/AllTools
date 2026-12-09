@@ -14,15 +14,20 @@ import { saveAs } from "file-saver";
 import TurndownService from "turndown";
 import { VercelTranscriptProvider } from './lib/providers/vercel-transcript-provider';
 import { CorsProxyProvider } from './lib/providers/cors-proxy-provider';
-import { PipedTranscriptProvider } from './lib/providers/piped-provider';
+import { ManualTranscript } from "./components/ManualTranscript";
+import { VideoEmbed, VideoEmbedHandle } from "./components/VideoEmbed";
+import type { TranscriptSegment } from "./lib/providers/types";
 
-// Tried in order. YouTube blocks cloud-server IPs, so the browser-side Piped mirrors go first;
-// our own Vercel server and the Cloudflare proxy are backups.
+// Tried in order. YouTube often answers cloud IPs with a "confirm you're not a bot" wall
+// (checked Dec 2026), so when both fail the paste/upload panel takes over.
+const SERVER = new VercelTranscriptProvider("https://vercel-transcript-backend.vercel.app");
 const PROVIDERS: { name: string; provider: TranscriptProvider }[] = [
-  { name: "mirror", provider: new PipedTranscriptProvider() },
-  { name: "server", provider: new VercelTranscriptProvider("https://vercel-transcript-backend.vercel.app") },
+  { name: "server", provider: SERVER },
   { name: "proxy", provider: new CorsProxyProvider() },
 ];
+const AUTO_FAILED =
+  "YouTube didn't let us fetch the captions automatically for this video (it blocks most automated requests). " +
+  "The video is loaded below: copy its transcript from YouTube and paste it here, or upload a caption file.";
 
 /** Pick the user's language, then English, then whatever comes first. */
 function pickInitialTrack(tracks: TranscriptTrackInfo[]): TranscriptTrackInfo {
@@ -47,7 +52,27 @@ export function YoutubeTranscriptTool({ metadata }: ToolComponentProps) {
   const [editedHtml, setEditedHtml] = useState<string | null>(null);
   // Language changes must use the route that actually worked for this video
   const activeProviderRef = useRef<TranscriptProvider>(PROVIDERS[0].provider);
-  
+  const [videoId, setVideoId] = useState<string | null>(null);
+  const [showManual, setShowManual] = useState(false);
+  const playerRef = useRef<VideoEmbedHandle>(null);
+
+  const handleManualLoad = async (segments: TranscriptSegment[], label: string) => {
+    // oEmbed is CORS-enabled and not bot-walled; it falls back to a bare record on failure
+    const video = videoId
+      ? await SERVER.getVideoInfo(videoId)
+      : { videoId: "", url: "https://www.youtube.com/watch?v=", title: label.replace(/^Uploaded: /, "") };
+    setEditedHtml(null);
+    setAvailableTracks([]);
+    setError(null);
+    setShowManual(false);
+    setDocument({
+      video,
+      selectedTrack: { languageCode: "", languageName: label, kind: "unknown", segments },
+      fetchedAt: new Date().toISOString(),
+      source: "manual",
+    });
+  };
+
   // URL validation regex for youtube (handles watch, shorts, live, embed, youtu.be, m.youtube.com)
   const extractVideoId = (inputUrl: string): string | null => {
     const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts|live)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
@@ -69,9 +94,10 @@ export function YoutubeTranscriptTool({ metadata }: ToolComponentProps) {
     setDocument(null);
     setEditedHtml(null); // never let edits from the previous video leak into this download
     setAvailableTracks([]);
+    setVideoId(videoId);
+    setShowManual(false);
 
     try {
-      let firstError: unknown = null;
       for (const [i, { provider }] of PROVIDERS.entries()) {
         setStatusText(i === 0 ? "Finding captions..." : "Trying a backup route...");
         try {
@@ -90,13 +116,11 @@ export function YoutubeTranscriptTool({ metadata }: ToolComponentProps) {
           return;
         } catch (e) {
           console.warn(`Transcript route ${PROVIDERS[i].name} failed:`, e);
-          firstError ??= e; // the first route's message is usually the most specific
         }
       }
-      throw firstError;
-    } catch (err: unknown) {
-      console.error(err);
-      setError(err instanceof Error && err.message ? err.message : "Failed to retrieve the transcript. Please try again.");
+      // Route messages are unreliable here (a bot wall reads as "captions disabled"), so one honest message
+      setError(AUTO_FAILED);
+      setShowManual(true);
     } finally {
       setLoading(false);
     }
@@ -211,8 +235,22 @@ export function YoutubeTranscriptTool({ metadata }: ToolComponentProps) {
               <p className="text-sm leading-relaxed">{error}</p>
             </div>
           )}
+
+          {!loading && !showManual && (
+            <button
+              type="button"
+              onClick={() => setShowManual(true)}
+              className="mt-4 text-sm text-muted-foreground hover:text-foreground underline underline-offset-4"
+            >
+              Already have the transcript or a caption file? Paste or upload it
+            </button>
+          )}
         </CardContent>
       </Card>
+
+      {videoId && !loading && <VideoEmbed key={videoId} ref={playerRef} videoId={videoId} />}
+
+      {showManual && !loading && <ManualTranscript videoId={videoId} onLoad={handleManualLoad} />}
 
       {/* Results Section */}
       {document && !loading && (
@@ -281,6 +319,7 @@ export function YoutubeTranscriptTool({ metadata }: ToolComponentProps) {
           <TranscriptViewer 
             document={document} 
             onContentChange={setEditedHtml}
+            onSeek={videoId && document.video.videoId === videoId ? (t) => playerRef.current?.seekTo(t) : undefined}
           />
         </div>
       )}
