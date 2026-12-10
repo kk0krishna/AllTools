@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, CopyPlus, FilePlus2, Loader2, RotateCw, Trash2 } from "lucide-react";
+import { ArrowDownUp, ArrowLeft, ArrowRight, CopyPlus, FilePlus2, Loader2, Redo2, RotateCw, Trash2, Undo2 } from "lucide-react";
 import { PDFDocument, degrees, type PDFPage } from "pdf-lib";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,8 @@ interface Tile extends EditorPage {
   from: string; // Source id, "" = blank
 }
 
-const THUMB = 150;
+const THUMB_SIZES = { sm: 120, md: 155, lg: 205 } as const;
+type ThumbSize = keyof typeof THUMB_SIZES;
 
 /** Opens one source file and reports its pages once. */
 function Loader({ source, onReady, onError }: {
@@ -80,11 +81,21 @@ export function OrganizePages() {
   const [sources, setSources] = useState<Source[]>(() => handoff.files.map((file) => ({ id: newId(), file })));
   const [docs, setDocs] = useState<Record<string, PDFDocumentProxy>>({});
   const [tiles, setTiles] = useState<Tile[]>([]);
+  const [past, setPast] = useState<Tile[][]>([]);
+  const [future, setFuture] = useState<Tile[][]>([]);
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  const [thumbSize, setThumbSize] = useState<ThumbSize>("md");
   const [dragging, setDragging] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [output, setOutput] = useState<OutputFile | null>(null);
+
+  const thumbPx = THUMB_SIZES[thumbSize];
+  const gridCols: Record<ThumbSize, string> = {
+    sm: "grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))]",
+    md: "grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))]",
+    lg: "grid-cols-[repeat(auto-fill,minmax(13.5rem,1fr))]",
+  };
 
   const addFiles = (files: File[]) => {
     const good = files.filter((f) => accepts(f, PDF));
@@ -93,7 +104,23 @@ export function OrganizePages() {
     setSources((s) => [...s, ...good.map((file) => ({ id: newId(), file }))]);
   };
   const change = (next: Tile[]) => {
+    setPast((p) => [...p.slice(-24), tiles]);
+    setFuture([]);
     setTiles(next);
+    setOutput(null);
+  };
+  const undo = () => {
+    if (past.length === 0) return;
+    setFuture((f) => [tiles, ...f]);
+    setTiles(past[past.length - 1]);
+    setPast((p) => p.slice(0, -1));
+    setOutput(null);
+  };
+  const redo = () => {
+    if (future.length === 0) return;
+    setPast((p) => [...p, tiles]);
+    setTiles(future[0]);
+    setFuture((f) => f.slice(1));
     setOutput(null);
   };
   /** Act on the selection, or on this one page when it is not part of it. */
@@ -118,7 +145,10 @@ export function OrganizePages() {
   const reset = () => {
     setSources([]);
     setDocs({});
-    change([]);
+    setPast([]);
+    setFuture([]);
+    setTiles([]);
+    setOutput(null);
     setPicked(new Set());
   };
   const save = async (list: Tile[]) => {
@@ -162,16 +192,32 @@ export function OrganizePages() {
             <span className="mr-auto text-muted-foreground">
               {tiles.length} pages{picked.size > 0 && `, ${picked.size} selected`}. Drag pages to reorder; click to select.
             </span>
+            <div className="inline-flex rounded-md border bg-background p-0.5 text-xs">
+              {(["sm", "md", "lg"] as const).map((sz) => (
+                <button
+                  key={sz}
+                  type="button"
+                  onClick={() => setThumbSize(sz)}
+                  className={`rounded px-2 py-1 uppercase transition-colors ${thumbSize === sz ? "bg-primary text-primary-foreground font-semibold" : "text-muted-foreground hover:text-foreground"}`}
+                >
+                  {sz}
+                </button>
+              ))}
+            </div>
+            <Button size="icon-sm" variant="outline" aria-label="Undo" title="Undo" disabled={past.length === 0} onClick={undo}><Undo2 /></Button>
+            <Button size="icon-sm" variant="outline" aria-label="Redo" title="Redo" disabled={future.length === 0} onClick={redo}><Redo2 /></Button>
+            <Button size="sm" variant="outline" disabled={tiles.length < 2} onClick={() => change([...tiles].reverse())} title="Reverse page order"><ArrowDownUp /> Reverse</Button>
             <Button size="sm" variant="outline" onClick={() => setPicked(picked.size === tiles.length ? new Set() : new Set(tiles.map((t) => t.id)))}>{picked.size === tiles.length ? "Select none" : "Select all"}</Button>
             <Button size="sm" variant="outline" disabled={picked.size === 0} onClick={() => rotate()}><RotateCw /> Rotate</Button>
             <Button size="sm" variant="outline" disabled={picked.size === 0} onClick={() => remove()}><Trash2 /> Delete</Button>
             <Button size="sm" variant="outline" disabled={picked.size === 0 || busy || loading} onClick={() => save(tiles.filter((t) => picked.has(t.id)))}>Save only selected</Button>
           </div>
-          <ol className="grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] gap-3">
+          <ol className={`grid ${gridCols[thumbSize]} gap-3`}>
             {tiles.map((t, i) => {
-              const scale = THUMB / Math.max(t.w, t.h);
+              const scale = thumbPx / Math.max(t.w, t.h);
               const css = rotation(t, scale);
               const on = picked.has(t.id);
+              const sourceIndex = sources.findIndex((s) => s.id === t.from);
               return (
                 <li
                   key={t.id}
@@ -188,9 +234,14 @@ export function OrganizePages() {
                     e.preventDefault();
                     move(tiles.findIndex((x) => x.id === dragging), i);
                   }}
-                  className={`flex flex-col items-center gap-2 rounded-lg border-2 p-2 ${on ? "border-primary bg-primary/15" : "border-transparent bg-card hover:border-primary/40"} ${dragging === t.id ? "opacity-40" : ""}`}
+                  className={`relative flex flex-col items-center gap-2 rounded-lg border-2 p-2 transition-colors ${on ? "border-primary bg-primary/15" : "border-transparent bg-card hover:border-primary/40"} ${dragging === t.id ? "opacity-40" : ""}`}
                 >
-                  <button type="button" onClick={() => toggle(t.id)} aria-pressed={on} aria-label={`Page ${i + 1}`} className="grid place-items-center" style={{ height: THUMB }}>
+                  {sources.length > 1 && sourceIndex >= 0 && (
+                    <span className="absolute top-1.5 left-1.5 rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground" title={sources[sourceIndex].file.name}>
+                      File {sourceIndex + 1}
+                    </span>
+                  )}
+                  <button type="button" onClick={() => toggle(t.id)} aria-pressed={on} aria-label={`Page ${i + 1}`} className="grid place-items-center" style={{ height: thumbPx }}>
                     <div style={css.outer} className="shadow"><div style={css.inner}><PageCanvas doc={docs[t.from] ?? null} index={t.source} width={t.w * scale} height={t.h * scale} /></div></div>
                   </button>
                   <div className="flex items-center">
@@ -205,7 +256,7 @@ export function OrganizePages() {
                 </li>
               );
             })}
-            <li><AddTile accept={PDF} onFiles={addFiles} height={THUMB + 48} /></li>
+            <li><AddTile accept={PDF} onFiles={addFiles} height={thumbPx + 48} /></li>
           </ol>
         </FileBox>
         <ActionBar>

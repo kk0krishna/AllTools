@@ -45,7 +45,7 @@ export function PageStrip({ doc, pages, current, editable, onSelect, onChange }:
               onClick={() => onSelect(p.id)}
               aria-label={`Page ${i + 1}`}
               aria-current={p.id === current ? "page" : undefined}
-              className={`overflow-hidden rounded-sm border-2 ${p.id === current ? "border-blue-600" : "border-border hover:border-foreground/40"}`}
+              className={`overflow-hidden rounded-sm border-2 ${p.id === current ? "border-primary" : "border-border hover:border-foreground/40"}`}
             >
               <div style={css.outer}><div style={css.inner}><PageCanvas doc={doc} index={p.source} width={p.w * scale} height={p.h * scale} /></div></div>
             </button>

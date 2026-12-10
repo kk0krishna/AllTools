@@ -14,6 +14,11 @@ export interface OutlineEntry {
   title: string;
   page: number; // 1-based
   level: number; // 0 = top
+  bold?: boolean;
+  italic?: boolean;
+  color?: string; // "#rrggbb"
+  url?: string;
+  namedDest?: string;
 }
 
 /** One bookmark per line: "3 Chapter title". Leading spaces, tabs or dashes make it a sub-bookmark. */
@@ -31,4 +36,9 @@ export function parseOutline(text: string, pageCount: number): OutlineEntry[] {
   }
   if (out.length === 0) throw new Error("Add at least one bookmark.");
   return out;
+}
+
+/** Serialize outline entries into indented "page title" text lines. */
+export function serializeOutline(entries: OutlineEntry[]): string {
+  return entries.map((e) => `${"  ".repeat(Math.max(0, e.level))}${e.page} ${e.title}`).join("\n");
 }

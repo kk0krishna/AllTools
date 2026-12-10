@@ -1,5 +1,5 @@
 import {
-  PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFNumber, PDFPage, StandardFonts, fill, popGraphicsState, pushGraphicsState, rectangle,
+  PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFNumber, PDFPage, PDFString, StandardFonts, fill, popGraphicsState, pushGraphicsState, rectangle,
   setFillingRgbColor, setGraphicsState,
   NonFullScreenPageMode, ReadingDirection,
 } from "pdf-lib";
@@ -151,6 +151,11 @@ export async function recolorPdf(file: File, mode: "gray" | "invert"): Promise<O
 export async function setBookmarks(file: File, entries: OutlineEntry[]): Promise<OutputFile> {
   const doc = await loadPdf(file);
   const ctx = doc.context;
+  if (entries.length === 0) {
+    doc.catalog.delete(PDFName.of("Outlines"));
+    doc.catalog.set(PDFName.of("PageMode"), PDFName.of("UseNone"));
+    return finish(doc, file, "bookmarks");
+  }
   const pages = doc.getPages();
   const root = ctx.nextRef();
   const refs = entries.map(() => ctx.nextRef());
@@ -159,26 +164,50 @@ export async function setBookmarks(file: File, entries: OutlineEntry[]): Promise
     return -1;
   });
   const childrenOf = (p: number) => entries.map((_, i) => i).filter((i) => parentOf[i] === p);
-  const link = (dict: PDFDict, kids: number[]) => {
+  const visibleCount = (p: number): number => {
+    const kids = childrenOf(p);
+    return kids.reduce((sum, k) => sum + 1 + visibleCount(k), 0);
+  };
+  const link = (dict: PDFDict, p: number) => {
+    const kids = childrenOf(p);
     if (kids.length === 0) return;
     dict.set(PDFName.of("First"), refs[kids[0]]);
     dict.set(PDFName.of("Last"), refs[kids[kids.length - 1]]);
-    dict.set(PDFName.of("Count"), PDFNumber.of(kids.length));
+    dict.set(PDFName.of("Count"), PDFNumber.of(visibleCount(p)));
   };
   entries.forEach((e, i) => {
     const siblings = childrenOf(parentOf[i]);
     const k = siblings.indexOf(i);
     const dict = ctx.obj({}) as PDFDict;
-    dict.set(PDFName.of("Title"), PDFHexString.fromText(e.title));
+    dict.set(PDFName.of("Title"), PDFHexString.fromText(e.title.trim() || "Untitled"));
     dict.set(PDFName.of("Parent"), parentOf[i] < 0 ? root : refs[parentOf[i]]);
-    dict.set(PDFName.of("Dest"), ctx.obj([pages[e.page - 1].ref, PDFName.of("Fit")]));
+    const url = e.url?.trim();
+    const namedDest = e.namedDest?.trim();
+    if (url) {
+      dict.set(PDFName.of("A"), ctx.obj({ Type: "Action", S: "URI", URI: PDFString.of(url) }));
+    } else if (namedDest) {
+      dict.set(PDFName.of("Dest"), PDFString.of(namedDest));
+    } else {
+      const idx = Math.max(0, Math.min(pages.length - 1, Math.round(e.page) - 1));
+      dict.set(PDFName.of("Dest"), ctx.obj([pages[idx].ref, PDFName.of("Fit")]));
+    }
+    const flags = (e.italic ? 1 : 0) | (e.bold ? 2 : 0);
+    if (flags > 0) dict.set(PDFName.of("F"), PDFNumber.of(flags));
+    const rgbMatch = e.color ? /^#([0-9a-f]{6})$/i.exec(e.color.trim()) : null;
+    if (rgbMatch) {
+      const hex = rgbMatch[1];
+      const r = Number((parseInt(hex.slice(0, 2), 16) / 255).toFixed(3));
+      const g = Number((parseInt(hex.slice(2, 4), 16) / 255).toFixed(3));
+      const b = Number((parseInt(hex.slice(4, 6), 16) / 255).toFixed(3));
+      dict.set(PDFName.of("C"), ctx.obj([r, g, b]));
+    }
     if (k > 0) dict.set(PDFName.of("Prev"), refs[siblings[k - 1]]);
     if (k < siblings.length - 1) dict.set(PDFName.of("Next"), refs[siblings[k + 1]]);
-    link(dict, childrenOf(i));
+    link(dict, i);
     ctx.assign(refs[i], dict);
   });
   const rootDict = ctx.obj({ Type: "Outlines" }) as PDFDict;
-  link(rootDict, childrenOf(-1));
+  link(rootDict, -1);
   ctx.assign(root, rootDict);
   doc.catalog.set(PDFName.of("Outlines"), root);
   doc.catalog.set(PDFName.of("PageMode"), PDFName.of("UseOutlines"));

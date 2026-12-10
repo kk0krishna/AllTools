@@ -1,7 +1,7 @@
 // Self-check for the pure logic of the PDF toolkit. Run: node scripts/check-pdf-toolkit.mjs
 // (Node 23.6+ strips TypeScript types natively.)
 import assert from "node:assert/strict";
-import { bookletOrder, parseOutline } from "../src/tools/everyday/pdf-toolkit/lib/booklet.ts";
+import { bookletOrder, parseOutline, serializeOutline } from "../src/tools/everyday/pdf-toolkit/lib/booklet.ts";
 import { diffLines } from "../src/tools/everyday/pdf-toolkit/lib/diff.ts";
 import { checkInvoice, emptyParty, invoiceHtml, toCii, totalsOf, validIban } from "../src/tools/everyday/pdf-toolkit/lib/invoice.ts";
 import { cellValue, textOf, toBlocks, toGrid } from "../src/tools/everyday/pdf-toolkit/lib/layout.ts";
@@ -24,6 +24,7 @@ assert.deepEqual(partsBySize([3, 3, 3, 9, 1], 6), ["1-2", "3-3", "4-4", "5-5"]);
 
 // Bookmarks
 assert.deepEqual(parseOutline("1 Intro\n  2 Sub\n3 End", 3).map((e) => [e.page, e.title, e.level]), [[1, "Intro", 0], [2, "Sub", 1], [3, "End", 0]]);
+assert.equal(serializeOutline(parseOutline("1 Intro\n  2 Sub\n3 End", 3)), "1 Intro\n  2 Sub\n3 End");
 assert.equal(parseOutline("      1 Deep first line", 1)[0].level, 0);
 assert.throws(() => parseOutline("9 Nope", 3), /does not exist/);
 assert.throws(() => parseOutline("Intro", 3), /start each line/);

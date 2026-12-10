@@ -30,9 +30,9 @@ async function downloadAll(files: File[]) {
 }
 
 const NEXT_STEPS: [id: string, label: string][] = [
-  ["compress", "Compress"], ["merge", "Merge"], ["edit", "Edit"], ["sign", "Sign"], ["assemble", "Arrange pages"], ["numbers", "Page numbers"], ["protect", "Protect"], ["split", "Split"],
+  ["bookmarks", "Bookmarks"], ["compress", "Compress"], ["merge", "Merge"], ["edit", "Edit"], ["sign", "Sign"], ["assemble", "Arrange pages"], ["numbers", "Page numbers"], ["protect", "Protect"], ["split", "Split"], ["view", "Reader"],
 ];
-const ONE_FILE = new Set(["edit", "sign", "split"]);
+const ONE_FILE = new Set(["edit", "sign", "split", "bookmarks", "view"]);
 const MAX_THUMBS = 12;
 
 /** What a tool shows when it is done: the files, what to do with them, and where to go next. */

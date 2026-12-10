@@ -1,5 +1,6 @@
 "use client";
 
+import { BookmarkStudio } from "../components/BookmarkStudio";
 import { InvoiceForm } from "../components/InvoiceForm";
 import { PdfViewer } from "../components/PdfViewer";
 import { Scanner } from "../components/Scanner";
@@ -19,5 +20,6 @@ export const StraightenView = () => <Scanner camera={false} />;
 export const InvoiceView = () => <InvoiceForm kind="plain" />;
 export const EInvoiceView = () => <InvoiceForm kind="electronic" />;
 export const AttachInvoiceView = () => <InvoiceForm kind="attach" />;
+export const BookmarkView = () => <BookmarkStudio />;
 export const PdfPrint = () => <PdfViewer accept={PDF} />;
 export const AnyView = () => <PdfViewer accept={`${PDF},${TO_PDF_ACCEPT}`} />;

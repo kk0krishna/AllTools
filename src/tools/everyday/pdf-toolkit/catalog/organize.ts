@@ -11,6 +11,7 @@ import type { OutlineEntry } from "../lib/booklet";
 import { PDF, type Field, type Opts, type ToolDef } from "../types";
 
 const OrganizePages = dynamic(() => import("../components/OrganizePages").then((m) => m.OrganizePages), { ssr: false });
+const BookmarkView = dynamic(() => import("./views").then((m) => m.BookmarkView), { ssr: false });
 const PrintView = dynamic(() => import("./views").then((m) => m.PdfPrint), { ssr: false });
 
 export const pagesField = (label = "Pages (leave empty for all)", required = false): Field => ({
@@ -137,16 +138,13 @@ export const organizeTools: ToolDef[] = [
     run: async ([file], o) => ({ files: [await (await import("../lib/page-ops")).halvePages(file, o.str("cut") === "v", await pagesOf(file, o))] }),
   },
   {
-    id: "bookmarks", title: "Bookmark PDF", desc: "Add or change the clickable table of contents.", icon: Bookmark, group: "Organize", keywords: "outline contents chapters", accept: PDF,
-    fields: [{
-      key: "list", label: "Bookmarks: page number, then title", type: "textarea", wide: true, required: true, placeholder: "1 Introduction\n3 Chapter one\n  4 First section\n9 Summary",
-      hint: "Two spaces at the start of a line make a sub-bookmark. This replaces the existing bookmarks.",
-    }],
-    prefill: async (file) => ({ list: await (await import("../lib/outline")).readOutline(file) }),
-    run: async ([file], o) => {
-      const { parseOutline } = await import("../lib/booklet");
-      return { files: [await (await import("../lib/page-ops")).setBookmarks(file, parseOutline(o.str("list"), await getPageCount(file)))] };
-    },
+    id: "bookmarks",
+    title: "Bookmark PDF",
+    desc: "Visual table-of-contents editor with heading detection, nesting, styles, and live preview.",
+    icon: Bookmark,
+    group: "Organize",
+    keywords: "outline contents chapters toc",
+    view: BookmarkView,
   },
   {
     id: "extract-images", title: "Extract PDF images", desc: "Save the pictures inside a PDF as PNG files.", icon: FileImage, group: "Organize", keywords: "photos pictures", accept: PDF,
