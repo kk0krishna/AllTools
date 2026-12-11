@@ -2,15 +2,23 @@
 
 import { useState } from "react";
 import { Choice, formatTime, GameLayout, useBest, useGameKeys, useTicker, type GameProps } from "../kit";
-import { canFinish, cardsAt, dealKlondike, drawStock, finishStep, isKlondikeWon, moveCards, SUIT_NAMES, SUITS, type Pile, type Target } from "../logic/cards";
+import { canFinish, dealKlondike, drawStock, finishStep, isKlondikeWon, klondikeTarget, moveCards, SUIT_NAMES, SUITS, type Pile, type Target } from "../logic/cards";
 import { EmptySlot, PlayingCard } from "./card";
+import { useCardDrag } from "./drag";
 
-const samePile = (a: Pile | null, b: Pile) => a !== null && JSON.stringify(a) === JSON.stringify(b);
+/** Keys for dragging: "waste:0", "home-2:0" and "column-3:1" are cards; the part before the colon is a place to drop. */
+const pileOf = (key: string): Pile => {
+  const [place, at] = key.split(":");
+  const [kind, number] = place.split("-");
+  if (kind === "waste") return { kind };
+  return kind === "home" ? { kind: "foundation", suit: Number(number) } : { kind: "column", column: Number(number), at: Number(at) };
+};
+const targetOf = (key: string): Target => (key.startsWith("column") ? { kind: "column", column: Number(key.split("-")[1]) } : { kind: "foundation" });
 
 export default function Solitaire({ slug }: GameProps) {
   const [drawCount, setDrawCount] = useState(1);
   const [history, setHistory] = useState(() => [dealKlondike()]);
-  const [chosen, setChosen] = useState<Pile | null>(null);
+  const [note, setNote] = useState("");
   const [seconds, setSeconds] = useState(0);
   const [best, report] = useBest(`${slug}-${drawCount}`, "lower");
   const game = history[history.length - 1];
@@ -22,13 +30,13 @@ export default function Solitaire({ slug }: GameProps) {
   const restart = (count = drawCount) => {
     setDrawCount(count);
     setHistory([dealKlondike()]);
-    setChosen(null);
+    setNote("");
     setSeconds(0);
   };
   const go = (next: typeof game | null) => {
     if (!next || next === game) return false;
     setHistory([...history, next]);
-    setChosen(null);
+    setNote("");
     if (isKlondikeWon(next)) report(seconds);
     return true;
   };
@@ -38,24 +46,23 @@ export default function Solitaire({ slug }: GameProps) {
   const draw = () => go(drawStock(game, drawCount));
   const undo = () => {
     setHistory(history.slice(0, Math.max(moves, 1)));
-    setChosen(null);
+    setNote("");
   };
 
-  /** Moves the chosen card here; otherwise chooses what was pressed. Pressing a chosen card again sends it home. */
-  const press = (pile: Pile | null, target: Target | null) => {
+  const tap = (pile: Pile) => {
     if (finishing || won) return;
-    if (chosen && pile && samePile(chosen, pile)) {
-      if (!go(moveCards(game, chosen, { kind: "foundation" }))) setChosen(null);
-    } else if (!(chosen && target && go(moveCards(game, chosen, target)))) {
-      setChosen(pile && cardsAt(game, pile).length > 0 ? pile : null);
-    }
+    const to = klondikeTarget(game, pile);
+    if (!to || !go(moveCards(game, pile, to))) setNote("No place for that card yet");
   };
+  const { table, dragging, carried } = useCardDrag((from, to) => {
+    if (!go(moveCards(game, pileOf(from), targetOf(to)))) setNote("It does not fit there");
+  });
+  const lifted = dragging ? pileOf(dragging) : null;
 
   useGameKeys((event) => {
     const key = event.key.toLowerCase();
     if (key === "d") draw();
     else if (key === "u") undo();
-    else if (key === "escape") setChosen(null);
     else return false;
     return true;
   });
@@ -63,7 +70,7 @@ export default function Solitaire({ slug }: GameProps) {
   const waste = game.waste.slice(-Math.min(drawCount, 3));
   return (
     <GameLayout
-      status={won ? `Solved in ${formatTime(seconds)}. You win!` : finishing ? "Finishing for you…" : chosen ? "Now choose where it goes" : "Choose a card"}
+      status={won ? `Solved in ${formatTime(seconds)}. You win!` : finishing ? "Finishing for you…" : note || "Tap or drag a card"}
       stats={[["Time", formatTime(seconds)], ["Moves", moves], ["Best", best === null ? "–" : formatTime(best)]]}
       over={won}
       onRestart={() => restart()}
@@ -77,14 +84,16 @@ export default function Solitaire({ slug }: GameProps) {
         </>
       }
     >
-      <div className="mx-auto max-w-2xl">
+      <div {...table} className="mx-auto max-w-(--wide) touch-none">
         <div className="grid grid-cols-7 gap-1 sm:gap-3">
           {game.stock.length > 0 ? <PlayingCard card={null} onPress={draw} /> : <EmptySlot label="Turn the pile over" sign="↻" onPress={draw} />}
           <div className="relative col-span-2">
             {waste.map((card, index) => (
               <div key={card} className="absolute top-0 w-[calc(50%-0.125rem)] sm:w-[calc(50%-0.375rem)]" style={{ left: `${index * 22}%` }}>
                 {index === waste.length - 1 ? (
-                  <PlayingCard card={card} selected={chosen?.kind === "waste"} onPress={() => press({ kind: "waste" }, null)} />
+                  <div data-drag="waste:0" style={lifted?.kind === "waste" ? carried : undefined}>
+                    <PlayingCard card={card} onPress={() => tap({ kind: "waste" })} />
+                  </div>
                 ) : (
                   <PlayingCard card={card} />
                 )}
@@ -93,21 +102,23 @@ export default function Solitaire({ slug }: GameProps) {
           </div>
           {game.foundations.map((count, suit) => {
             const pile: Pile = { kind: "foundation", suit };
-            const onPress = () => press(pile, { kind: "foundation" });
-            return count > 0 ? (
-              <PlayingCard key={suit} card={suit * 13 + count - 1} selected={samePile(chosen, pile)} onPress={onPress} />
-            ) : (
-              <EmptySlot key={suit} label={`Foundation of ${SUIT_NAMES[suit]}, empty`} sign={`${SUITS[suit]}︎`} onPress={onPress} />
+            return (
+              <div key={suit} data-drop={`home-${suit}`} {...(count > 0 ? { "data-drag": `home-${suit}:0` } : {})} style={lifted?.kind === "foundation" && lifted.suit === suit ? carried : undefined}>
+                {count > 0 ? (
+                  <PlayingCard card={suit * 13 + count - 1} onPress={() => tap(pile)} />
+                ) : (
+                  <EmptySlot label={`Foundation of ${SUIT_NAMES[suit]}, empty`} sign={`${SUITS[suit]}\uFE0E`} onPress={() => setNote("Build up from the ace")} />
+                )}
+              </div>
             );
           })}
         </div>
 
         <div className="mt-4 grid min-h-72 grid-cols-7 items-start gap-1 sm:mt-6 sm:min-h-96 sm:gap-3">
           {game.columns.map((column, index) => {
-            const target: Target = { kind: "column", column: index };
-            if (column.up.length === 0) return <EmptySlot key={index} label={`Column ${index + 1}, empty`} onPress={() => press(null, target)} />;
             return (
-              <div key={index}>
+              <div key={index} data-drop={`column-${index}`} className="min-h-72 sm:min-h-96">
+                {column.up.length === 0 && <EmptySlot label={`Column ${index + 1}, empty`} onPress={() => setNote("Only a king can go here")} />}
                 {column.down.map((card, at) => (
                   <div key={card} className={at > 0 ? "-mt-[125%]" : ""}>
                     <PlayingCard card={null} />
@@ -116,13 +127,13 @@ export default function Solitaire({ slug }: GameProps) {
                 {column.up.map((card, at) => {
                   const pile: Pile = { kind: "column", column: index, at };
                   return (
-                    <div key={card} className={at > 0 ? "-mt-[98%]" : column.down.length > 0 ? "-mt-[125%]" : ""}>
-                      <PlayingCard
-                        card={card}
-                        className="relative"
-                        selected={chosen?.kind === "column" && chosen.column === index && at >= chosen.at}
-                        onPress={() => press(pile, target)}
-                      />
+                    <div
+                      key={card}
+                      data-drag={`column-${index}:${at}`}
+                      className={at > 0 ? "-mt-[98%]" : column.down.length > 0 ? "-mt-[125%]" : ""}
+                      style={lifted?.kind === "column" && lifted.column === index && at >= lifted.at ? carried : undefined}
+                    >
+                      <PlayingCard card={card} className="relative" onPress={() => tap(pile)} />
                     </div>
                   );
                 })}

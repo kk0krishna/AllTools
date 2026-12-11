@@ -77,7 +77,7 @@ export default function WhackAMole({ slug }: GameProps) {
       onRestart={start}
       restartLabel={running ? "Restart" : "Start"}
     >
-      <div className="mx-auto grid max-w-md grid-cols-3 gap-3">
+      <div className="mx-auto grid max-w-(--board) grid-cols-3 gap-3">
         {Array.from({ length: HOLES }, (_, hole) => {
           const visitor = holes[hole];
           return (

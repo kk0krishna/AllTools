@@ -21,7 +21,7 @@ const { EnglishDraughts, EnglishDraughtsComputerFactory } = await import("rapid-
 
 // --- Catalogue ---
 assert.equal(new Set(data.GAMES.map((game) => game.slug)).size, data.GAMES.length);
-assert.ok(data.GAMES.length >= 21);
+assert.ok(data.GAMES.length >= 60);
 for (const game of data.GAMES) assert.ok(game.rules.length >= 2 && game.controls && game.sources.every((id) => data.SOURCES[id]), game.slug);
 
 // --- 2048 ---
@@ -285,5 +285,159 @@ const draughts = EnglishDraughts.setup(undefined, { moves: [], boards: [] });
 const computer = EnglishDraughtsComputerFactory.alphaBeta({ maxDepth: 4 });
 for (let i = 0; i < 200 && draughts.status === "playing"; i++) draughts.move(draughts.player === "dark" ? draughts.moves[0] : await computer(draughts));
 assert.equal(draughts.status, "light_won");
+
+// --- Twisty cube ---
+const twisty = await load("logic/twisty");
+const mixed = twisty.scramble(25);
+const turnedCube = mixed.reduce(twisty.applyTurn, twisty.newCube());
+assert.equal(twisty.isSolved(twisty.newCube()), true);
+assert.equal(twisty.isSolved(turnedCube), false);
+assert.equal(twisty.isSolved([...mixed].reverse().map((turn) => ({ ...turn, way: -turn.way })).reduce(twisty.applyTurn, turnedCube)), true);
+const sexy = [{ axis: 0, layer: 1, way: -1 }, { axis: 1, layer: 1, way: -1 }, { axis: 0, layer: 1, way: 1 }, { axis: 1, layer: 1, way: 1 }]; // R U R' U' six times is the identity
+assert.equal(twisty.isSolved(Array(6).fill(sexy).flat().reduce(twisty.applyTurn, twisty.newCube())), true);
+assert.equal(twisty.isSolved(Array(5).fill(sexy).flat().reduce(twisty.applyTurn, twisty.newCube())), false);
+assert.equal(twisty.isSolved([-1, 0, 1].map((layer) => ({ axis: 1, layer, way: 1 })).reduce(twisty.applyTurn, twisty.newCube())), true); // the whole cube turned
+
+// --- Ludo, Snakes and Ladders ---
+const ludo = await load("logic/ludo");
+assert.equal(new Set(ludo.TRACK.map(String)).size, 52);
+ludo.TRACK.forEach(([x, y], i) => { const [nx, ny] = ludo.TRACK[(i + 1) % 52]; assert.ok(Math.max(Math.abs(nx - x), Math.abs(ny - y)) === 1); });
+let race = ludo.newLudo([0, 2]);
+assert.deepEqual(ludo.movable(race, 5), []);
+assert.deepEqual(ludo.movable(race, 6), [0, 1, 2, 3]);
+race = { ...race, tokens: [[10, -1, -1, -1], [-1, -1, -1, -1], [39, -1, -1, -1], [-1, -1, -1, -1]] }; // yellow 39 stands on red's 13, a start
+assert.equal(ludo.moveToken(race, 0, 3).captured, false);
+race = { ...race, tokens: [[9, -1, -1, -1], [-1, -1, -1, -1], [38, -1, -1, -1], [-1, -1, -1, -1]] };
+const struck = ludo.moveToken(race, 0, 3);
+assert.deepEqual([struck.captured, struck.game.tokens[2][0], struck.game.turn], [true, -1, 0]);
+assert.deepEqual(ludo.movable({ ...race, tokens: [[54, 56, -1, -1], [], [], []] }, 3), []); // needs an exact roll
+for (let i = 0; i < 20; i++) {
+  let game = ludo.newLudo([0, 1, 2, 3]);
+  let rolls = 0;
+  while (game.winner === null && rolls++ < 5000) {
+    const roll = 1 + Math.floor(Math.random() * 6);
+    game = ludo.movable(game, roll).length ? ludo.moveToken(game, ludo.chooseToken(game, roll), roll).game : ludo.passTurn(game);
+  }
+  assert.notEqual(game.winner, null);
+}
+assert.deepEqual([ludo.walk(0, 4), ludo.walk(97, 5), ludo.walk(94, 5)], [{ landed: 4, to: 25 }, { landed: 97, to: 97 }, { landed: 99, to: 78 }]);
+for (const [from, to] of Object.entries(ludo.JUMPS)) assert.ok(!(to in ludo.JUMPS) && Number(from) !== to);
+
+// --- Backgammon ---
+const bg = await load("logic/backgammon");
+const opening = bg.newBackgammon(0);
+assert.equal(bg.pipCount(opening, 0), 167);
+assert.equal(bg.canStep(opening, { from: 23, die: 5 }), false); // blocked by five checkers
+assert.equal(bg.canStep(opening, { from: 12, die: 5 }), true);
+const empty24 = () => Array(24).fill(0);
+const onBar = { points: [empty24().with(5, 14), empty24().with(5, 2).with(4, 2)], bar: [1, 0], off: [0, 0], turn: 0 };
+assert.equal(bg.canStep(onBar, { from: 5, die: 1 }), false); // the bar comes first
+assert.equal(bg.canStep(onBar, { from: bg.BAR, die: 6 }), false);
+assert.equal(bg.canStep(onBar, { from: bg.BAR, die: 3 }), true);
+const homeward = { points: [empty24().with(2, 1).with(0, 1), empty24().with(23, 1)], bar: [0, 0], off: [13, 14], turn: 0 };
+assert.deepEqual([bg.canStep(homeward, { from: 2, die: 6 }), bg.canStep(homeward, { from: 0, die: 6 })], [true, false]);
+let smart = 0;
+for (let i = 0; i < 30; i++) {
+  let game = bg.newBackgammon(i % 2);
+  while (bg.winnerOf(game) === null) {
+    const dice = bg.rollDice();
+    const plays = game.turn === 0 ? bg.allPlays(game, dice) : null;
+    const play = plays ? (plays[Math.floor(Math.random() * plays.length)] ?? []) : bg.choosePlay(game, dice, false);
+    game = play.reduce((now, step) => { assert.ok(bg.canStep(now, step)); return bg.takeStep(now, step); }, game);
+    for (const side of [0, 1]) assert.equal(game.points[side].reduce((a, b) => a + b, 0) + game.bar[side] + game.off[side], 15);
+    game = { ...game, turn: 1 - game.turn };
+  }
+  if (bg.winnerOf(game) === 1) smart++;
+}
+assert.ok(smart > 22, `backgammon computer won only ${smart} of 30`);
+
+// --- Spider and FreeCell ---
+const patience = await load("logic/patience");
+for (const suits of [1, 2, 4]) {
+  let game = patience.dealSpider(suits);
+  assert.equal(new Set([...game.columns.flat(), ...game.stock].map(({ id }) => id)).size, 104);
+  for (let i = 0; i < 400; i++) {
+    const moves = game.columns.flatMap((cards, from) => cards.flatMap((_, at) => game.columns.flatMap((_, to) => patience.moveSpider(game, from, at, to) ?? [])));
+    game = (moves.length && Math.random() < 0.9 ? moves[Math.floor(Math.random() * moves.length)] : patience.dealRow(game)) ?? game;
+    assert.equal(game.columns.flat().length + game.stock.length + game.done.length * 13, 104);
+    assert.ok(game.columns.every((cards) => cards.length === 0 || cards.at(-1).up));
+  }
+}
+const run = Array.from({ length: 13 }, (_, i) => ({ id: i, card: 12 - i, up: true }));
+const nearly = { columns: [run.slice(0, 12), [{ id: 99, card: 5, up: false }, run[12]], ...Array(8).fill([])], stock: [], done: Array(7).fill(0) };
+const finished = patience.moveSpider(nearly, 1, 1, 0);
+assert.ok(patience.isSpiderWon(finished) && finished.columns[1][0].up);
+const free = { columns: [[card("KS")], [card("QH"), card("JS"), card("10H")], ...Array(6).fill([card("2S")])], cells: [0, 1, 2, null], foundations: [0, 0, 0, 0] };
+assert.equal(patience.carryLimit(free, false), 2);
+assert.equal(patience.moveFree(free, { kind: "column", column: 1, at: 0 }, { kind: "column", column: 0 }), null); // three cards, room for two
+assert.ok(patience.moveFree({ ...free, cells: [0, 1, null, null] }, { kind: "column", column: 1, at: 0 }, { kind: "column", column: 0 }));
+for (let i = 0; i < 40; i++) {
+  let game = patience.dealFreeCell(cards.newDeck());
+  for (let turn = 0; turn < 150; turn++) {
+    const spots = [...game.columns.flatMap((column, at) => column.map((_, k) => ({ kind: "column", column: at, at: k }))), ...[0, 1, 2, 3].map((cell) => ({ kind: "cell", cell }))];
+    const spot = spots[Math.floor(Math.random() * spots.length)];
+    const target = patience.freeTarget(game, spot);
+    if (target) game = patience.moveFree(game, spot, target);
+    assert.equal(game.columns.flat().length + game.cells.filter((cell) => cell !== null).length + game.foundations.reduce((a, b) => a + b, 0), 52);
+  }
+}
+
+// --- Hearts ---
+const hearts = await load("logic/hearts");
+for (let i = 0; i < 60; i++) {
+  let hand = hearts.dealHearts([0, 0, 0, 0], i);
+  hand = hearts.startHand(hand, hearts.choosePass(hand.hands[0]));
+  assert.ok(hand.hands.every((own) => own.length === 13) && new Set(hand.hands.flat()).size === 52);
+  while (hand.tricks < 13) {
+    while (hand.trick.length < 4) {
+      const choice = hearts.chooseHeartsCard(hand);
+      assert.ok(hearts.legalCards(hand).includes(choice));
+      hand = hearts.playCard(hand, choice);
+    }
+    hand = hearts.clearTrick(hand);
+  }
+  assert.ok([26, 78].includes(hand.totals.reduce((a, b) => a + b, 0)));
+}
+assert.equal(hearts.winnerOfTrick([{ seat: 2, card: card("5D") }, { seat: 3, card: card("AD") }, { seat: 0, card: card("KS") }, { seat: 1, card: card("KD") }]), 3);
+
+// --- Mahjong, Dominoes, Yacht Dice, Gem Swap ---
+const pieces = await load("logic/tiles");
+assert.equal(pieces.PLACES.length, 144);
+for (let i = 0; i < 20; i++) {
+  const faces = pieces.dealMahjong();
+  for (let face = 0; face < 36; face++) assert.equal(faces.filter((own) => own === face).length, 4);
+  const left = new Set(faces.keys());
+  for (let pair = pieces.findPair(faces, left); pair; pair = pieces.findPair(faces, left)) pair.forEach((tile) => left.delete(tile));
+  const again = left.size > 0 ? pieces.reshuffle(faces, left) : null;
+  if (again) assert.ok(pieces.findPair(again, left));
+}
+for (let i = 0; i < 100; i++) {
+  let game = pieces.dealDominoes(i % 2);
+  while (!pieces.dominoResult(game)) {
+    const play = pieces.chooseBone(game);
+    game = play ? pieces.playBone(game, play.bone, play.end) : game.stock.length ? pieces.drawBone(game) : pieces.passBone(game);
+    game.line.forEach((bone, at) => at > 0 && assert.equal(bone[0], game.line[at - 1][1]));
+    assert.equal(game.hands.flat().length + game.stock.length + game.line.length, 28);
+  }
+}
+const scores = (dice) => pieces.CATEGORIES.map((_, category) => pieces.scoreDice(dice, category));
+assert.deepEqual(scores([3, 3, 3, 5, 5]), [0, 0, 9, 0, 10, 0, 19, 0, 25, 0, 0, 0, 19]);
+assert.deepEqual(scores([2, 3, 4, 5, 6]), [0, 2, 3, 4, 5, 6, 0, 0, 0, 30, 40, 0, 20]);
+assert.deepEqual(scores([6, 6, 6, 6, 6]), [0, 0, 0, 0, 0, 30, 30, 30, 0, 0, 0, 50, 30]);
+assert.deepEqual(pieces.totalOf([3, 6, 9, 12, 15, 18, ...Array(7).fill(null)]), { upper: 63, bonus: 35, total: 98 });
+for (let i = 0; i < 10; i++) {
+  let gems = pieces.newGems();
+  assert.ok(pieces.gemRuns(gems).length === 0 && pieces.hasGemMove(gems));
+  for (let turn = 0; turn < 40; turn++) {
+    const a = Math.floor(Math.random() * 64);
+    const b = [a + 1, a + 8].filter((to) => to < 64 && pieces.areBeside(a, to))[0];
+    if (b === undefined) continue;
+    const swapped = pieces.swapGems(gems, a, b);
+    let { cleared, made } = pieces.clearedBy(swapped, a, b);
+    if (cleared.size === 0) continue;
+    for (gems = swapped; cleared.size > 0; { cleared, made } = pieces.matchGems(gems)) gems = pieces.dropGems(gems, cleared, made);
+    assert.ok(gems.length === 64 && gems.every(Boolean) && new Set(gems.map(({ id }) => id)).size === 64);
+  }
+}
 
 console.log(`games: all checks passed (${data.GAMES.length} games)`);

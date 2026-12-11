@@ -36,7 +36,7 @@ export default function LightsOff({ slug }: GameProps) {
       restartLabel="New board"
       options={<Choice label="Board" value={size} onChange={restart} options={[[3, "3 × 3"], [5, "5 × 5"], [7, "7 × 7"]]} />}
     >
-      <div data-grid className="mx-auto grid max-w-md gap-1.5" style={{ gridTemplateColumns: `repeat(${size}, 1fr)` }}>
+      <div data-grid className="mx-auto grid max-w-(--board) gap-1.5" style={{ gridTemplateColumns: `repeat(${size}, 1fr)` }}>
         {lights.map((on, index) => (
           <button
             key={index}

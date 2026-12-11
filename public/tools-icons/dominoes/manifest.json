@@ -1,0 +1,38 @@
+{
+  "name": "Dominoes",
+  "short_name": "Dominoes",
+  "description": "Match ends, block and draw against the computer. First to 50 points.",
+  "start_url": "/tools/games/dominoes/",
+  "scope": "/tools/games/dominoes/",
+  "id": "/tools/games/dominoes/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f4f1",
+  "theme_color": "#f3f4f1",
+  "icons": [
+    {
+      "src": "/tools-icons/dominoes/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/dominoes/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/tools-icons/dominoes/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/dominoes/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

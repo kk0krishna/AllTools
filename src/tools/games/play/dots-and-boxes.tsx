@@ -65,7 +65,7 @@ export default function DotsAndBoxes({}: GameProps) {
         </>
       }
     >
-      <div data-grid className="mx-auto grid max-w-md" style={{ gridTemplateColumns: `repeat(${size}, 1.4rem 1fr) 1.4rem`, gridTemplateRows: `repeat(${size}, 1.4rem 1fr) 1.4rem`, aspectRatio: "1" }}>
+      <div data-grid className="mx-auto grid max-w-(--board)" style={{ gridTemplateColumns: `repeat(${size}, 1.4rem 1fr) 1.4rem`, gridTemplateRows: `repeat(${size}, 1.4rem 1fr) 1.4rem`, aspectRatio: "1" }}>
         {Array.from({ length: side * side }, (_, index) => {
           const row = Math.floor(index / side);
           const col = index % side;

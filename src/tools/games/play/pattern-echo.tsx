@@ -91,7 +91,7 @@ export default function PatternEcho({ slug }: GameProps) {
       restartLabel={phase === "idle" ? "Start" : "Restart"}
       options={<Choice label="Sound" value={sound} onChange={setSound} options={[[0, "Off"], [1, "On"]]} />}
     >
-      <div className="mx-auto grid max-w-sm grid-cols-2 gap-3">
+      <div className="mx-auto grid max-w-[min(30rem,var(--board))] grid-cols-2 gap-3">
         {PADS.map((pad, index) => (
           <button
             key={pad.name}

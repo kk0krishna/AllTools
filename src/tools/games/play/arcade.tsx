@@ -33,12 +33,22 @@ export interface Sim {
   draw(ctx: CanvasRenderingContext2D, colours: Colours): void;
 }
 
+export interface HoldButton {
+  key: Key;
+  label: string;
+  sign: string;
+  /** Which thumb it is for. */
+  side: "left" | "right";
+}
+
 export interface ArcadeConfig {
   width: number;
   height: number;
   create: (mode: Mode) => Sim;
   /** Show swipe control and on-screen arrows. */
   arrows?: boolean;
+  /** On-screen buttons that are held down, for games steered with more than a drag. */
+  buttons?: readonly HoldButton[];
   twoPlayers?: boolean;
   /** Set when the score is not a number worth keeping as a best. */
   noBest?: boolean;
@@ -67,7 +77,7 @@ function readColours(): Colours {
 
 type Phase = "ready" | "playing" | "paused" | "over";
 
-export function Arcade({ slug, width, height, create, arrows, twoPlayers, noBest }: ArcadeConfig & { slug: string }) {
+export function Arcade({ slug, width, height, create, arrows, buttons, twoPlayers, noBest }: ArcadeConfig & { slug: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const simRef = useRef<Sim | null>(null);
   const held = useRef({ all: new Set<Key>(), left: new Set<Key>() });
@@ -101,7 +111,7 @@ export function Arcade({ slug, width, height, create, arrows, twoPlayers, noBest
     if (!sim.over) return;
     endedAt.current = performance.now();
     setPhase("over");
-    if (!noBest) report(sim.score);
+    if (!noBest && sim.score > 0) report(sim.score);
   });
 
   // The drawing loop. It restarts on a theme change to read the new colours.
@@ -111,9 +121,15 @@ export function Arcade({ slug, width, height, create, arrows, twoPlayers, noBest
     if (!canvas || !ctx) return;
     simRef.current ??= create("computer");
     const colours = readColours();
-    const scale = Math.min(window.devicePixelRatio || 1, 2) * 1.5;
-    canvas.width = width * scale;
-    canvas.height = height * scale;
+    let scale = 1;
+    let shown = 0;
+    /** Draws exactly as many pixels as the screen shows, so a small board costs little on a phone. */
+    const fit = () => {
+      shown = canvas.clientWidth;
+      scale = (Math.max(shown, 200) / width) * Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+    };
     let frame = 0;
     let last = performance.now();
     let spare = 0;
@@ -124,6 +140,7 @@ export function Arcade({ slug, width, height, create, arrows, twoPlayers, noBest
       const steps = Math.min(Math.floor(spare / STEP_MS), MAX_STEPS_PER_FRAME);
       spare = steps === MAX_STEPS_PER_FRAME ? 0 : spare - steps * STEP_MS;
       onFrame(steps);
+      if (canvas.clientWidth !== shown) fit();
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
       ctx.fillStyle = colours.card;
       ctx.fillRect(0, 0, width, height);
@@ -193,6 +210,15 @@ export function Arcade({ slug, width, height, create, arrows, twoPlayers, noBest
   };
   const swipe = useSwipe(steer);
 
+  const hold = (key: Key, down: boolean) => {
+    if (!down) {
+      held.current.all.delete(key);
+      return;
+    }
+    held.current.all.add(key);
+    if (!wake()) simRef.current?.press?.(key);
+  };
+
   const point = (event: PointerEvent<HTMLCanvasElement>, kind: "down" | "move" | "up") => {
     const rect = event.currentTarget.getBoundingClientRect();
     const x = ((event.clientX - rect.left) / rect.width) * width;
@@ -200,7 +226,9 @@ export function Arcade({ slug, width, height, create, arrows, twoPlayers, noBest
     simRef.current?.pointer?.(x, y, kind);
   };
 
-  const prompt = { ready: "Press Space or tap to start", paused: "Paused. Space or tap to carry on", playing: "", over: "Space or tap to play again" }[phase];
+  // Games only run in the browser, so the kind of pointer can be asked for while drawing.
+  const how = window.matchMedia("(pointer: coarse)").matches ? "Tap" : "Space or click";
+  const prompt = { ready: `${how} to start`, paused: `Paused. ${how} to carry on`, playing: "", over: `${how} to play again` }[phase];
   const status = phase === "over" ? (view.result ?? `Game over. You scored ${view.score}`) : phase === "playing" ? "Playing" : prompt;
 
   return (
@@ -222,7 +250,7 @@ export function Arcade({ slug, width, height, create, arrows, twoPlayers, noBest
     >
       <div
         className="relative mx-auto overflow-hidden rounded-[var(--radius)] border border-border"
-        style={{ aspectRatio: `${width} / ${height}`, maxWidth: `min(100%, calc(max(20rem, 100svh - 19rem) * ${width / height}))` }}
+        style={{ aspectRatio: `${width} / ${height}`, maxWidth: `min(100%, calc(var(--board-room) * ${width / height}))` }}
       >
         <canvas
           ref={canvasRef}
@@ -258,6 +286,33 @@ export function Arcade({ slug, width, height, create, arrows, twoPlayers, noBest
         )}
       </div>
       {arrows && <ArrowPad onPress={steer} />}
+      {buttons && (
+        <div className="touch-pad hold-pad">
+          {(["left", "right"] as const).map((side) => (
+            <div key={side} className={`hold-pad__side hold-pad__side--${side}`}>
+              {buttons
+                .filter((button) => button.side === side)
+                .map((button) => (
+                  <button
+                    key={button.key}
+                    type="button"
+                    aria-label={button.label}
+                    className="hold-pad__button"
+                    onPointerDown={(event) => {
+                      event.currentTarget.setPointerCapture(event.pointerId);
+                      hold(button.key, true);
+                    }}
+                    onPointerUp={() => hold(button.key, false)}
+                    onPointerCancel={() => hold(button.key, false)}
+                    onContextMenu={(event) => event.preventDefault()}
+                  >
+                    <span aria-hidden>{button.sign}</span>
+                  </button>
+                ))}
+            </div>
+          ))}
+        </div>
+      )}
     </GameLayout>
   );
 }

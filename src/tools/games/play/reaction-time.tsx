@@ -73,7 +73,7 @@ export default function ReactionTime({ slug }: GameProps) {
           press(event.timeStamp);
         }}
         className={cn(
-          "grid h-[min(26rem,60svh)] w-full touch-manipulation place-content-center gap-2 rounded-[var(--radius)] border text-center",
+          "grid h-[min(26rem,var(--board-room))] in-data-full:h-(--board-room) w-full touch-manipulation place-content-center gap-2 rounded-[var(--radius)] border text-center",
           phase === "go" ? "border-chart-3 bg-chart-3 text-white" : phase === "early" ? "border-signal bg-signal text-signal-foreground" : phase === "wait" ? "border-foreground bg-foreground text-background" : "border-border bg-card",
         )}
       >

@@ -182,7 +182,7 @@ export default function StonesGame({ slug }: GameProps) {
       }
     >
       <div className="overflow-x-auto">
-        <div data-grid className="relative mx-auto max-w-[min(38rem,max(20rem,100svh-19rem))] overflow-hidden rounded-[var(--radius)] border border-black/20 bg-(--nb-wood)" style={{ "--nb-wood-deep": "transparent", ...SKINS[game.skin], minWidth: game.minWidth } as CSSProperties}>
+        <div data-grid className="relative mx-auto max-w-(--board) overflow-hidden rounded-[var(--radius)] border border-black/20 bg-(--nb-wood)" style={{ "--nb-wood-deep": "transparent", ...SKINS[game.skin], minWidth: game.minWidth } as CSSProperties}>
           {/* Drawn by the rules library from numbers only, so there is no outside text in this markup. */}
           <div aria-hidden dangerouslySetInnerHTML={{ __html: svg }} />
           <svg viewBox={viewBox} className="absolute inset-0 size-full" role="group" aria-label="Board">

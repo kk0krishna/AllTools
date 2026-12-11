@@ -61,7 +61,7 @@ export default function Tiles2048({ slug }: GameProps) {
         )
       }
     >
-      <div {...swipe} role="group" aria-label="Board" className="mx-auto grid max-w-md touch-none grid-cols-4 gap-2 rounded-[var(--radius)] border border-border bg-card p-2 sm:gap-3 sm:p-3">
+      <div {...swipe} role="group" aria-label="Board" className="mx-auto grid max-w-(--board) touch-none grid-cols-4 gap-2 rounded-[var(--radius)] border border-border bg-card p-2 sm:gap-3 sm:p-3">
         {game.cells.map((value, index) => (
           <div
             // A new key replays the pop when a tile appears or merges.

@@ -117,7 +117,7 @@ export default function Checkers({}: GameProps) {
         </>
       }
     >
-      <div data-grid className="mx-auto grid max-w-[min(36rem,max(20rem,100svh-19rem))] grid-cols-8 overflow-hidden rounded-[var(--radius)] border border-border">
+      <div data-grid className="mx-auto grid max-w-(--board) grid-cols-8 overflow-hidden rounded-[var(--radius)] border border-border">
         {shown.map(({ dark, piece, position, index }, at) => {
           const target = movable.some(({ origin, destination }) => origin === selected && destination === position);
           const canMove = movable.some(({ origin }) => origin === position);

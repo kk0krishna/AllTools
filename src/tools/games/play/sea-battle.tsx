@@ -101,7 +101,7 @@ export default function SeaBattle({ slug }: GameProps) {
         </button>
       }
     >
-      <div className="mx-auto grid max-w-3xl gap-6 sm:grid-cols-2">
+      <div className="mx-auto grid max-w-(--wide) gap-6 sm:grid-cols-2">
         <Sea title="Enemy sea" fleet={theirs} shots={myShots} open={over} onFire={fire} />
         <Sea title="Your sea" fleet={mine} shots={theirShots} open />
       </div>

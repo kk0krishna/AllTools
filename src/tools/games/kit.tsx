@@ -30,16 +30,23 @@ function releaseButton(event: MouseEvent) {
   if (event.detail > 0 && focused instanceof HTMLButtonElement && !focused.closest("[data-grid]")) focused.blur();
 }
 
+const BUZZ_MS = 8;
+
+/** A light tap under the finger when a touch lands on something that can be pressed. Phones without it ignore this. */
+function buzz(event: PointerEvent) {
+  if (event.pointerType === "touch" && event.target instanceof Element && event.target.closest("button, [role=button]") && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(BUZZ_MS);
+}
+
 /** Board on the left, score and options on the right; stacked as score, board, options on a phone. */
 export function GameLayout({ status, stats = [], over, onRestart, restartLabel = "Restart", options, children }: GameLayoutProps) {
   return (
-    <div className="grid gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_18rem] lg:grid-rows-[auto_1fr]" onClick={releaseButton}>
-      <div className="lg:col-start-2 lg:row-start-1">
-        <p role="status" className="font-heading text-xl leading-tight font-semibold tracking-tight lg:min-h-[3.2rem] lg:text-2xl">
+    <div className="game-layout" onClick={releaseButton} onPointerDown={buzz}>
+      <div className="game-info">
+        <p role="status" className="game-status">
           {status}
         </p>
         {stats.length > 0 && (
-          <dl className="mt-3 flex flex-wrap gap-x-8 gap-y-2 border-t border-border pt-3">
+          <dl className="game-stats">
             {stats.map(([label, value]) => (
               <div key={label}>
                 <dt className="meta">{label}</dt>
@@ -50,9 +57,9 @@ export function GameLayout({ status, stats = [], over, onRestart, restartLabel =
         )}
       </div>
 
-      <div className="min-w-0 select-none lg:col-start-1 lg:row-span-2 lg:row-start-1">{children}</div>
+      <div className="game-board">{children}</div>
 
-      <div className="flex flex-col items-start gap-5 lg:col-start-2 lg:row-start-2">
+      <div className="game-options">
         <button type="button" className="btn-flood" data-variant={over ? "solid" : undefined} onClick={onRestart}>
           {over ? "Play again" : restartLabel}
         </button>
@@ -216,26 +223,47 @@ const PAD = [
   ["Right", ArrowRight, 1, 0, "col-start-3 row-start-2"],
 ] as const;
 
-/** On-screen arrows, shown on touch devices and narrow screens. */
+const REPEAT_AFTER_MS = 300;
+const REPEAT_EVERY_MS = 140;
+
+/** On-screen arrows for touch. Holding one down repeats it. */
 export function ArrowPad({ onPress }: { onPress: (dx: number, dy: number) => void }) {
+  const press = useEffectEvent(onPress);
+  const [held, setHeld] = useState<readonly [dx: number, dy: number] | null>(null);
+  useEffect(() => {
+    if (!held) return;
+    press(held[0], held[1]);
+    let every: ReturnType<typeof setInterval>;
+    const after = setTimeout(() => {
+      every = setInterval(() => press(held[0], held[1]), REPEAT_EVERY_MS);
+    }, REPEAT_AFTER_MS);
+    return () => {
+      clearTimeout(after);
+      clearInterval(every);
+    };
+  }, [held]);
+
   return (
-    <div className="mx-auto mt-4 hidden w-fit grid-cols-3 gap-2 max-md:grid pointer-coarse:grid">
+    <div className="touch-pad mx-auto mt-4 w-fit grid-cols-3 gap-2">
       {PAD.map(([label, Icon, dx, dy, place]) => (
         <button
           key={label}
           type="button"
           aria-label={label}
-          className={cn("icon-button size-14! touch-none bg-card active:bg-muted", place)}
+          className={cn("icon-button size-16! touch-none bg-card active:bg-foreground active:text-background", place)}
           onPointerDown={(event) => {
-            event.preventDefault();
-            onPress(dx, dy);
+            event.currentTarget.setPointerCapture(event.pointerId);
+            setHeld([dx, dy]);
           }}
+          onPointerUp={() => setHeld(null)}
+          onPointerCancel={() => setHeld(null)}
+          onContextMenu={(event) => event.preventDefault()}
           // Pointer presses already acted on pointerdown; detail is 0 only for keyboard and assistive clicks.
           onClick={(event) => {
             if (event.detail === 0) onPress(dx, dy);
           }}
         >
-          <Icon aria-hidden className="size-5" />
+          <Icon aria-hidden className="size-6" />
         </button>
       ))}
     </div>

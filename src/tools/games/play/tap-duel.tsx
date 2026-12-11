@@ -61,7 +61,7 @@ export default function TapDuel({}: GameProps) {
       onRestart={restart}
       restartLabel={phase === "idle" ? "Start" : "Restart"}
     >
-      <div className="grid h-[min(34rem,58svh)] grid-rows-2 gap-2">
+      <div className="grid h-[min(34rem,var(--board-room))] in-data-full:h-(--board-room) grid-rows-2 gap-2">
         {([0, 1] as const).map((player) => (
           <button
             key={player}

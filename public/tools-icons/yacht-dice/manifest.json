@@ -1,0 +1,38 @@
+{
+  "name": "Yacht Dice",
+  "short_name": "Yacht Dice",
+  "description": "Roll five dice, keep the best and fill thirteen scores, alone or against a friend.",
+  "start_url": "/tools/games/yacht-dice/",
+  "scope": "/tools/games/yacht-dice/",
+  "id": "/tools/games/yacht-dice/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f4f1",
+  "theme_color": "#f3f4f1",
+  "icons": [
+    {
+      "src": "/tools-icons/yacht-dice/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/yacht-dice/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/tools-icons/yacht-dice/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/yacht-dice/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

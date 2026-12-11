@@ -71,7 +71,7 @@ export default function Nonogram({}: GameProps) {
         </>
       }
     >
-      <div data-grid className={cn("mx-auto grid", size === 5 ? "max-w-sm" : "max-w-lg")} style={{ gridTemplateColumns: `auto repeat(${size}, 1fr)` }}>
+      <div data-grid className={cn("mx-auto grid", size === 5 ? "max-w-[min(24rem,var(--board))]" : "max-w-(--board)")} style={{ gridTemplateColumns: `auto repeat(${size}, 1fr)` }}>
         <span />
         {clues.cols.map((runs, col) => (
           <span key={`c${col}`} className="contents">

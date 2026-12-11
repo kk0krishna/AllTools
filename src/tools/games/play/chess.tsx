@@ -169,7 +169,7 @@ export default function ChessGame({}: GameProps) {
         </>
       }
     >
-      <div data-grid className="mx-auto grid max-w-[min(36rem,max(20rem,100svh-19rem))] grid-cols-8 overflow-hidden rounded-[var(--radius)] border border-border [container-type:inline-size]">
+      <div data-grid className="mx-auto grid max-w-(--board) grid-cols-8 overflow-hidden rounded-[var(--radius)] border border-border [container-type:inline-size]">
         {shown.map(({ piece, square, dark }, index) => {
           const target = targets.find((move) => move.to === square);
           const inCheck = game.isCheck() && piece?.type === "k" && piece.color === turn;

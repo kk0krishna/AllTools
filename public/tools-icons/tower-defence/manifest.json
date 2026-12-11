@@ -1,0 +1,38 @@
+{
+  "name": "Tower Defence",
+  "short_name": "Tower Defence",
+  "description": "Build, upgrade and place four kinds of tower to hold a winding road through 25 waves.",
+  "start_url": "/tools/games/tower-defence/",
+  "scope": "/tools/games/tower-defence/",
+  "id": "/tools/games/tower-defence/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f4f1",
+  "theme_color": "#f3f4f1",
+  "icons": [
+    {
+      "src": "/tools-icons/tower-defence/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/tower-defence/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/tools-icons/tower-defence/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/tower-defence/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

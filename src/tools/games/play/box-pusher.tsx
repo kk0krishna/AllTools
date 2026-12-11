@@ -75,7 +75,7 @@ export default function BoxPusher({ slug }: GameProps) {
         {...swipe}
         role="img"
         aria-label={`Warehouse, ${[...room.crates].filter((crate) => room.goals.has(crate)).length} of ${room.crates.size} crates in place`}
-        className="mx-auto grid max-w-lg touch-none overflow-hidden rounded-[var(--radius)] border border-border bg-card"
+        className="mx-auto grid max-w-(--board) touch-none overflow-hidden rounded-[var(--radius)] border border-border bg-card"
         style={{ gridTemplateColumns: `repeat(${room.width}, 1fr)` }}
       >
         {Array.from({ length: room.width * room.height }, (_, at) => (

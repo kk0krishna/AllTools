@@ -1,0 +1,38 @@
+{
+  "name": "Star Defender",
+  "short_name": "Star Defender",
+  "description": "Fly through growing waves, collect stronger guns and beat the boss every fifth wave.",
+  "start_url": "/tools/games/star-defender/",
+  "scope": "/tools/games/star-defender/",
+  "id": "/tools/games/star-defender/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f4f1",
+  "theme_color": "#f3f4f1",
+  "icons": [
+    {
+      "src": "/tools-icons/star-defender/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/star-defender/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/tools-icons/star-defender/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/star-defender/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

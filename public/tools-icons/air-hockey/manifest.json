@@ -1,0 +1,38 @@
+{
+  "name": "Air Hockey",
+  "short_name": "Air Hockey",
+  "description": "Fast table hockey against the computer or a friend across the screen. First to seven.",
+  "start_url": "/tools/games/air-hockey/",
+  "scope": "/tools/games/air-hockey/",
+  "id": "/tools/games/air-hockey/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f4f1",
+  "theme_color": "#f3f4f1",
+  "icons": [
+    {
+      "src": "/tools-icons/air-hockey/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/air-hockey/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/tools-icons/air-hockey/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/air-hockey/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

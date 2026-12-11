@@ -1,0 +1,38 @@
+{
+  "name": "Gem Swap",
+  "short_name": "Gem Swap",
+  "description": "Swap gems to line up three or more, set off chains and reach each goal.",
+  "start_url": "/tools/games/gem-swap/",
+  "scope": "/tools/games/gem-swap/",
+  "id": "/tools/games/gem-swap/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f4f1",
+  "theme_color": "#f3f4f1",
+  "icons": [
+    {
+      "src": "/tools-icons/gem-swap/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/gem-swap/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/tools-icons/gem-swap/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/gem-swap/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

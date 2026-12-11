@@ -80,7 +80,7 @@ export default function Mancala({}: GameProps) {
         </>
       }
     >
-      <div className="mx-auto grid max-w-2xl grid-cols-[2.6rem_1fr_2.6rem] gap-1.5 rounded-3xl bg-[#8a6543] p-2 sm:grid-cols-[4.5rem_1fr_4.5rem] sm:gap-3 sm:p-4">
+      <div className="mx-auto grid max-w-(--wide) grid-cols-[2.6rem_1fr_2.6rem] gap-1.5 rounded-3xl bg-[#8a6543] p-2 sm:grid-cols-[4.5rem_1fr_4.5rem] sm:gap-3 sm:p-4">
         {store(13, names[1])}
         <div data-grid className="grid grid-cols-6 gap-1.5 sm:gap-3">
           {shown.map((pit, index) => {

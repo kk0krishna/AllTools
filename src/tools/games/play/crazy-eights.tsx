@@ -133,7 +133,7 @@ export default function CrazyEights({}: GameProps) {
       over={winner !== null}
       onRestart={() => update(deal())}
     >
-      <div className="mx-auto max-w-2xl space-y-6 rounded-[var(--radius)] border border-border bg-card p-3 sm:p-6">
+      <div className="mx-auto max-w-(--wide) space-y-6 rounded-[var(--radius)] border border-border bg-card p-3 sm:p-6">
         <div aria-label={`The computer holds ${hands.computer.length} cards`} role="img" className="flex justify-center">
           {hands.computer.map((card, index) => (
             <div key={card} className={cn("w-11 shrink-0 sm:w-14", index > 0 && "-ml-6")}>

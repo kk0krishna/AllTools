@@ -77,7 +77,7 @@ export default function MemoryMatch({ slug }: GameProps) {
         </>
       }
     >
-      <div data-grid className="mx-auto grid max-w-[min(32rem,max(20rem,100svh-19rem))] gap-1.5 sm:gap-2.5" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
+      <div data-grid className="mx-auto grid max-w-(--board) gap-1.5 sm:gap-2.5" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
         {cards.map((name, index) => {
           const open = shown.includes(index) || index in owners;
           const Picture = PICTURES[name];

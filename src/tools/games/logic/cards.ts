@@ -89,6 +89,14 @@ export function moveCards(state: Klondike, from: Pile, to: Target): Klondike | n
   return { ...state, waste: from.kind === "waste" ? state.waste.slice(0, -1) : state.waste, foundations, columns };
 }
 
+/** Best place for a tapped card: home, then a column it fits. A king already at the bottom of its column stays put. */
+export function klondikeTarget(state: Klondike, from: Pile): Target | null {
+  const columns = state.columns.map((own, column) => ({ own, to: { kind: "column", column } as const }));
+  const settled = from.kind === "column" && from.at === 0 && state.columns[from.column].down.length === 0;
+  const options: Target[] = [{ kind: "foundation" }, ...columns.filter(({ own }) => own.up.length > 0).map(({ to }) => to), ...(settled ? [] : columns.filter(({ own }) => own.up.length === 0).map(({ to }) => to))];
+  return options.find((to) => moveCards(state, from, to) !== null) ?? null;
+}
+
 export const isKlondikeWon = ({ foundations }: Klondike) => foundations.every((count) => count === 13);
 
 /** Every card is face up and no card is left to draw, so the rest can be played automatically. */

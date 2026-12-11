@@ -46,7 +46,7 @@ export default function SlidingPuzzle({ slug }: GameProps) {
       restartLabel="Shuffle"
       options={<Choice label="Board" value={size} onChange={restart} options={[[3, "3 × 3"], [4, "4 × 4"], [5, "5 × 5"]]} />}
     >
-      <div className="relative mx-auto aspect-square max-w-md rounded-[var(--radius)] border border-border bg-muted">
+      <div className="relative mx-auto aspect-square max-w-(--board) rounded-[var(--radius)] border border-border bg-muted">
         {/* Tiles stay in number order in the page and slide by position, so each move is animated. */}
         {Array.from({ length: size * size - 1 }, (_, index) => {
           const tile = index + 1;

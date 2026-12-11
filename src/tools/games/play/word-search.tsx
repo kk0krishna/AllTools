@@ -76,7 +76,7 @@ export default function WordSearch({ slug }: GameProps) {
     >
       <div
         data-grid
-        className="mx-auto grid max-w-[min(34rem,max(20rem,100svh-19rem))] touch-none rounded-[var(--radius)] border border-border bg-card p-1.5 sm:p-3"
+        className="mx-auto grid max-w-(--board) touch-none rounded-[var(--radius)] border border-border bg-card p-1.5 sm:p-3"
         style={{ gridTemplateColumns: `repeat(${size}, 1fr)` }}
         onPointerMove={(event) => {
           if (event.buttons === 0 || start === null) return;
@@ -118,7 +118,7 @@ export default function WordSearch({ slug }: GameProps) {
           </button>
         ))}
       </div>
-      <ul aria-label="Words to find" className="mx-auto mt-4 grid max-w-[min(34rem,max(20rem,100svh-19rem))] grid-cols-3 gap-x-4 gap-y-1 font-medium sm:grid-cols-4">
+      <ul aria-label="Words to find" className="mx-auto mt-4 grid max-w-(--board) grid-cols-3 gap-x-4 gap-y-1 font-medium sm:grid-cols-4">
         {words.map((word) => (
           <li key={word} className={cn("capitalize", found[word] && "text-muted-foreground line-through")}>
             {word}

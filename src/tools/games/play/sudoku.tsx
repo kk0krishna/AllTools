@@ -72,7 +72,7 @@ export default function Sudoku({ slug }: GameProps) {
         </>
       }
     >
-      <div data-grid className="mx-auto grid max-w-[min(32rem,max(18rem,100svh-23rem))] grid-cols-9 overflow-hidden rounded-[var(--radius)] border-2 border-foreground bg-card">
+      <div data-grid className="mx-auto grid max-w-[calc(var(--board)-4rem)] grid-cols-9 overflow-hidden rounded-[var(--radius)] border-2 border-foreground bg-card">
         {values.map((value, square) => {
           const row = Math.floor(square / 9);
           const col = square % 9;
@@ -109,7 +109,7 @@ export default function Sudoku({ slug }: GameProps) {
           );
         })}
       </div>
-      <div className="mx-auto mt-4 grid max-w-[min(32rem,max(18rem,100svh-23rem))] grid-cols-6 gap-1.5 sm:grid-cols-[repeat(9,1fr)_1.5fr_1.5fr]">
+      <div className="mx-auto mt-4 grid max-w-[calc(var(--board)-4rem)] grid-cols-6 gap-1.5 sm:grid-cols-[repeat(9,1fr)_1.5fr_1.5fr]">
         {DIGITS.map((digit) => (
           <button key={digit} type="button" aria-label={`Enter ${digit}`} className="icon-button h-12! w-full! bg-card text-xl font-semibold" onClick={() => enter(digit)}>
             {digit}
