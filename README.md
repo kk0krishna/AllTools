@@ -198,6 +198,48 @@ Because this project uses Next.js Static Export, it is perfectly compatible with
 ### Freelancing
 - [**Project Reality Matrix (Free · Fast · Cheap · Quality)**](https://clinikkit.web.app/tools/freelancing/project-reality-matrix): Interactive 4-circle freelancing Venn diagram exploring Free, Fast, Cheap, and Quality trade-offs—with client reply scripts, shareable PNG/SVG cards, and field guides.
 
+### Games
+- [**2048**](https://clinikkit.web.app/tools/games/2048): Slide numbered tiles, merge equal pairs and work up to 2048.
+- [**Blackjack**](https://clinikkit.web.app/tools/games/blackjack): Get closer to 21 than the dealer without going over. Pretend chips only, no money.
+- [**Box Pusher**](https://clinikkit.web.app/tools/games/box-pusher): Push every crate onto a marked spot across ten warehouse levels.
+- [**Brick Breaker**](https://clinikkit.web.app/tools/games/brick-breaker): Bounce the ball off your paddle and clear the wall of bricks.
+- [**Bubble Shooter**](https://clinikkit.web.app/tools/games/bubble-shooter): Aim, match three of a colour and bring the rest crashing down.
+- [**Cave Flyer**](https://clinikkit.web.app/tools/games/cave-flyer): Hold to climb and let go to sink. How far into the cave can you fly?
+- [**Checkers**](https://clinikkit.web.app/tools/games/checkers): Jump and capture on the dark squares. Also called draughts, with forced captures and kings.
+- [**Chess**](https://clinikkit.web.app/tools/games/chess): Full chess with every rule, against a computer with three levels or a friend.
+- [**Chinese Checkers**](https://clinikkit.web.app/tools/games/chinese-checkers): Race your marbles across the star, hopping over any piece in the way. For two players.
+- [**Code Breaker**](https://clinikkit.web.app/tools/games/code-breaker): Work out the secret four-colour code in ten guesses using the clues.
+- [**Crazy Eights**](https://clinikkit.web.app/tools/games/crazy-eights): Shed your hand by matching suit or rank. Eights are wild.
+- [**Dots and Boxes**](https://clinikkit.web.app/tools/games/dots-and-boxes): Draw lines between dots and claim every box you close. Closing one earns another turn.
+- [**Four in a Row**](https://clinikkit.web.app/tools/games/four-in-a-row): Drop discs into seven columns and line up four before your opponent does.
+- [**Go 9×9**](https://clinikkit.web.app/tools/games/go): Surround territory and capture stones on the quick nine-line board. For two players.
+- [**Gomoku**](https://clinikkit.web.app/tools/games/gomoku): Five in a row: place stones on the crossings and be the first to line up five.
+- [**Hangman**](https://clinikkit.web.app/tools/games/hangman): Guess the hidden word letter by letter, or set a secret word for a friend.
+- [**Hex**](https://clinikkit.web.app/tools/games/hex): Build a chain across the board while blocking your opponent's. A draw is impossible.
+- [**Klondike Solitaire**](https://clinikkit.web.app/tools/games/solitaire): The classic patience game. Draw one or three, with undo and automatic finish.
+- [**Lights Off**](https://clinikkit.web.app/tools/games/lights-off): Each press flips a light and its neighbours. Turn the whole board dark.
+- [**Mancala**](https://clinikkit.web.app/tools/games/mancala): Sow stones around the board and collect the most in your store.
+- [**Math Sprint**](https://clinikkit.web.app/tools/games/math-sprint): Solve as many sums as you can in sixty seconds.
+- [**Memory Match**](https://clinikkit.web.app/tools/games/memory-match): Turn over two cards at a time and find all the pairs, alone or against a friend.
+- [**Minesweeper**](https://clinikkit.web.app/tools/games/minesweeper): Clear the field using the number clues. The first square is always safe.
+- [**Nine Men's Morris**](https://clinikkit.web.app/tools/games/nine-mens-morris): Form rows of three to remove enemy pieces in this strategy game known since Roman times.
+- [**Nonogram**](https://clinikkit.web.app/tools/games/nonogram): Use the number clues to fill in squares and uncover a small picture.
+- [**Paddle Duel**](https://clinikkit.web.app/tools/games/paddle-duel): Table tennis at its simplest, against the computer or a friend. First to seven.
+- [**Pattern Echo**](https://clinikkit.web.app/tools/games/pattern-echo): Watch the pads light up, then repeat the growing sequence from memory.
+- [**Reaction Time**](https://clinikkit.web.app/tools/games/reaction-time): How fast can you press when the panel changes? The average of five tries.
+- [**Reversi**](https://clinikkit.web.app/tools/games/reversi): Trap your opponent's discs between yours to flip them. Most discs at the end wins.
+- [**Road Hopper**](https://clinikkit.web.app/tools/games/road-hopper): Dodge the traffic, ride the logs and fill all five bays on the far bank.
+- [**Sea Battle**](https://clinikkit.web.app/tools/games/sea-battle): Hunt down a hidden fleet of five ships before the computer finds yours.
+- [**Sky Hopper**](https://clinikkit.web.app/tools/games/sky-hopper): Bounce from ledge to ledge and climb as high as you can.
+- [**Sliding Puzzle**](https://clinikkit.web.app/tools/games/sliding-puzzle): Put the numbered tiles back in order using the one empty space.
+- [**Snake**](https://clinikkit.web.app/tools/games/snake): Eat, grow and don't bite your own tail. The edges wrap around.
+- [**Sudoku**](https://clinikkit.web.app/tools/games/sudoku): Fresh number puzzles in three levels, each with exactly one solution.
+- [**Tap Duel**](https://clinikkit.web.app/tools/games/tap-duel): Two players, one screen. First to press after the signal takes the point.
+- [**Tic-Tac-Toe**](https://clinikkit.web.app/tools/games/tic-tac-toe): Noughts and crosses against the computer or a friend. Three in a row wins.
+- [**Whack-a-Mole**](https://clinikkit.web.app/tools/games/whack-a-mole): Hit the moles as they pop up for thirty seconds, but leave the bombs alone.
+- [**Word Guess**](https://clinikkit.web.app/tools/games/word-guess): Find the five-letter word in six tries, with as many rounds as you like.
+- [**Word Search**](https://clinikkit.web.app/tools/games/word-search): Find every hidden word, forwards, backwards and diagonally. Six themes.
+
 ### Neurology
 - [**Glasgow Coma Scale (GCS)**](https://clinikkit.web.app/tools/neurology/glasgow-coma-scale): Assess level of consciousness in trauma and acute medical patients.
 

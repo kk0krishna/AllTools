@@ -1,0 +1,38 @@
+{
+  "name": "Klondike Solitaire",
+  "short_name": "Klondike Solitaire",
+  "description": "The classic patience game. Draw one or three, with undo and automatic finish.",
+  "start_url": "/tools/games/solitaire/",
+  "scope": "/tools/games/solitaire/",
+  "id": "/tools/games/solitaire/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f4f1",
+  "theme_color": "#f3f4f1",
+  "icons": [
+    {
+      "src": "/tools-icons/solitaire/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/solitaire/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/tools-icons/solitaire/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/solitaire/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

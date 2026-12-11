@@ -1,0 +1,38 @@
+{
+  "name": "Road Hopper",
+  "short_name": "Road Hopper",
+  "description": "Dodge the traffic, ride the logs and fill all five bays on the far bank.",
+  "start_url": "/tools/games/road-hopper/",
+  "scope": "/tools/games/road-hopper/",
+  "id": "/tools/games/road-hopper/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f4f1",
+  "theme_color": "#f3f4f1",
+  "icons": [
+    {
+      "src": "/tools-icons/road-hopper/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/road-hopper/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/tools-icons/road-hopper/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/road-hopper/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

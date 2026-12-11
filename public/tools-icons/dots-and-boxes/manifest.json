@@ -1,0 +1,38 @@
+{
+  "name": "Dots and Boxes",
+  "short_name": "Dots and Boxes",
+  "description": "Draw lines between dots and claim every box you close. Closing one earns another turn.",
+  "start_url": "/tools/games/dots-and-boxes/",
+  "scope": "/tools/games/dots-and-boxes/",
+  "id": "/tools/games/dots-and-boxes/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f4f1",
+  "theme_color": "#f3f4f1",
+  "icons": [
+    {
+      "src": "/tools-icons/dots-and-boxes/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/dots-and-boxes/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/tools-icons/dots-and-boxes/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/dots-and-boxes/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

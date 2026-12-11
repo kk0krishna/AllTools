@@ -5,6 +5,7 @@ import { getCategoryLabel } from "@/config/categories";
 import { siteConfig } from "@/config/site";
 import { getAllTools, getToolBySlug } from "@/tools/registry";
 import { getIndexedTools, formatEntryNumber } from "@/tools/catalog";
+import { getGame } from "@/tools/games/metadata";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { ToolIndexList } from "@/components/tools/ToolIndexList";
 
@@ -42,6 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 function applicationCategory(category: string): string {
+  if (category === "games") return "GameApplication";
   if (category === "entertainment") return "EntertainmentApplication";
   if (category === "office") return "BusinessApplication";
   if (["calculators", "everyday", "developer", "audio", "freelancing"].includes(category)) return "UtilitiesApplication";
@@ -57,8 +59,12 @@ export default async function ToolPage({ params }: Props) {
   const categoryLabel = getCategoryLabel(category);
   const indexed = getIndexedTools();
   const entry = indexed.find((item) => item.tool === tool);
+  const genre = category === "games" ? getGame(slug)?.genre : undefined;
+  const sameGenre = (other: string) => genre !== undefined && getGame(other)?.genre === genre;
   const related = indexed
     .filter((item) => item.tool.metadata.category === category && item.tool !== tool)
+    // For a game, the same kind of game comes first.
+    .sort((a, b) => Number(sameGenre(b.tool.metadata.slug)) - Number(sameGenre(a.tool.metadata.slug)))
     .slice(0, RELATED_LIMIT);
 
   const jsonLd = {

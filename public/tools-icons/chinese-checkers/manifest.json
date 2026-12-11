@@ -1,0 +1,38 @@
+{
+  "name": "Chinese Checkers",
+  "short_name": "Chinese Checkers",
+  "description": "Race your marbles across the star, hopping over any piece in the way. For two players.",
+  "start_url": "/tools/games/chinese-checkers/",
+  "scope": "/tools/games/chinese-checkers/",
+  "id": "/tools/games/chinese-checkers/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f4f1",
+  "theme_color": "#f3f4f1",
+  "icons": [
+    {
+      "src": "/tools-icons/chinese-checkers/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/chinese-checkers/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/tools-icons/chinese-checkers/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/chinese-checkers/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

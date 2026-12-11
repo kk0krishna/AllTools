@@ -20,11 +20,12 @@ export const CATEGORY_IDS = [
   "audio",
   "freelancing",
   "entertainment",
+  "games",
 ] as const;
 
 export type CategoryId = (typeof CATEGORY_IDS)[number];
 
-export type CategoryGroup = "clinical" | "utility";
+export type CategoryGroup = "clinical" | "utility" | "games";
 
 export interface CategoryDefinition {
   id: CategoryId;
@@ -124,6 +125,12 @@ export const CATEGORIES: Record<CategoryId, CategoryDefinition> = {
     label: "Entertainment",
     group: "utility",
     summary: "Film and series recommendations, now on a dedicated site.",
+  },
+  games: {
+    id: "games",
+    label: "Games",
+    group: "games",
+    summary: "Board, puzzle, arcade, card and word games for one player or two on the same device. No adverts, and they work offline once opened.",
   },
 };
 

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { CATEGORIES, type CategoryGroup } from "@/config/categories";
-import { getIndexedTools, type IndexedTool } from "@/tools/catalog";
+import { getIndexedTools, isGame, type IndexedTool } from "@/tools/catalog";
 import { useTrendingTools } from "@/hooks/useTrendingTools";
 import { triggerBeat } from "@/stores/pulse-store";
 import { ToolIndexList } from "@/components/tools/ToolIndexList";
@@ -10,10 +10,11 @@ import { ToolIndexList } from "@/components/tools/ToolIndexList";
 type Filter = "all" | "popular" | CategoryGroup;
 
 const FILTERS: { id: Filter; label: string }[] = [
-  { id: "all", label: "All" },
+  { id: "all", label: "All tools" },
   { id: "popular", label: "Most opened" },
   { id: "clinical", label: "Clinical" },
   { id: "utility", label: "Utilities" },
+  { id: "games", label: "Games" },
 ];
 
 function groupOf(item: IndexedTool): CategoryGroup | undefined {
@@ -28,12 +29,13 @@ export function IndexSection() {
   const lists = useMemo<Record<Filter, IndexedTool[]>>(() => {
     const bySlug = new Map(all.map((item) => [item.tool.metadata.slug, item]));
     return {
-      all,
+      all: all.filter((item) => !isGame(item.tool)),
       popular: trending
         .map((tool) => bySlug.get(tool.metadata.slug))
         .filter((item): item is IndexedTool => item !== undefined),
       clinical: all.filter((item) => groupOf(item) === "clinical"),
       utility: all.filter((item) => groupOf(item) === "utility"),
+      games: all.filter((item) => isGame(item.tool)),
     };
   }, [all, trending]);
 

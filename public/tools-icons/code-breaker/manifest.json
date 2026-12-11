@@ -1,0 +1,38 @@
+{
+  "name": "Code Breaker",
+  "short_name": "Code Breaker",
+  "description": "Work out the secret four-colour code in ten guesses using the clues.",
+  "start_url": "/tools/games/code-breaker/",
+  "scope": "/tools/games/code-breaker/",
+  "id": "/tools/games/code-breaker/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f4f1",
+  "theme_color": "#f3f4f1",
+  "icons": [
+    {
+      "src": "/tools-icons/code-breaker/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/code-breaker/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/tools-icons/code-breaker/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/code-breaker/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

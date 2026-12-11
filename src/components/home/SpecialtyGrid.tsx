@@ -1,5 +1,8 @@
 import Link from "next/link";
+import type { CategoryGroup } from "@/config/categories";
 import { getCategoriesWithCounts } from "@/tools/catalog";
+
+const GROUP_LABELS: Record<CategoryGroup, string> = { clinical: "Clinical", utility: "Utility", games: "Play" };
 
 /**
  * Specialties as a wall of facts: the real tool count per specialty in large
@@ -8,7 +11,7 @@ import { getCategoriesWithCounts } from "@/tools/catalog";
 export function SpecialtyGrid() {
   const categories = getCategoriesWithCounts();
   const clinical = categories.filter((category) => category.group === "clinical").length;
-  const utility = categories.length - clinical;
+  const utility = categories.filter((category) => category.group === "utility").length;
 
   return (
     <section id="specialties" aria-labelledby="specialties-title" className="scroll-mt-20 border-y border-border bg-card">
@@ -18,7 +21,7 @@ export function SpecialtyGrid() {
             By specialty
           </h2>
           <p className="max-w-[46ch] text-muted-foreground lg:col-span-5 lg:col-start-8 lg:self-end">
-            {clinical} clinical specialties and {utility} kinds of everyday utility. Each page lists its tools and what they are for.
+            {clinical} clinical specialties, {utility} kinds of everyday utility and a shelf of games. Each page lists what is in it and what it is for.
           </p>
         </div>
 
@@ -35,13 +38,13 @@ export function SpecialtyGrid() {
                 />
                 <span className="flex items-start justify-between gap-3">
                   <span className="font-heading text-lg font-semibold tracking-tight sm:text-xl">{category.label}</span>
-                  <span className="meta pt-1">{category.group === "clinical" ? "Clinical" : "Utility"}</span>
+                  <span className="meta pt-1">{GROUP_LABELS[category.group]}</span>
                 </span>
                 <span className="flex items-end justify-between gap-3">
                   <span className="line-clamp-3 max-w-[28ch] text-sm text-muted-foreground max-sm:hidden">{category.summary}</span>
                   <span className="font-heading text-5xl leading-none font-semibold tracking-tighter tabular-nums transition-transform duration-[var(--dur-m)] ease-[var(--ease-beat)] group-hover:-translate-y-1 sm:text-6xl">
                     {String(category.count).padStart(2, "0")}
-                    <span className="sr-only"> {category.count === 1 ? "tool" : "tools"}</span>
+                    <span className="sr-only"> {category.group === "games" ? "games" : category.count === 1 ? "tool" : "tools"}</span>
                   </span>
                 </span>
               </Link>

@@ -56,6 +56,11 @@ export function getActiveCategoryIds(): string[] {
   return getCategoriesWithCounts().map((category) => category.id);
 }
 
+/** Games have their own page and filters, so counts and lists of tools leave them out. */
+export function isGame(tool: ToolEntry): boolean {
+  return tool.metadata.category === "games";
+}
+
 export interface IndexedTool {
   tool: ToolEntry;
   /** Stable entry number in the master index (specialty order, then registry order). */

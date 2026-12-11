@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { siteConfig } from "@/config/site";
-import { getCategoriesWithCounts, getIndexedTools } from "@/tools/catalog";
+import { getCategoriesWithCounts, getIndexedTools, isGame } from "@/tools/catalog";
 import { RhythmStrip } from "@/components/home/RhythmStrip";
 import { IndexSection } from "@/components/home/IndexSection";
 import { SpecialtyGrid } from "@/components/home/SpecialtyGrid";
@@ -29,7 +30,8 @@ const PRINCIPLES = [
 ] as const;
 
 export default function HomePage() {
-  const toolCount = getIndexedTools().length;
+  const gameCount = getIndexedTools().filter((item) => isGame(item.tool)).length;
+  const toolCount = getIndexedTools().length - gameCount;
   const specialties = getCategoriesWithCounts();
   const clinicalCount = specialties.filter((category) => category.group === "clinical").length;
 
@@ -61,7 +63,11 @@ export default function HomePage() {
           <div className="lg:col-span-5" style={{ ["--i" as string]: 2 }}>
             <p className="max-w-[44ch] text-lg leading-relaxed text-muted-foreground">
               {toolCount} calculators, eligibility wheels, scores and everyday utilities for clinicians, students and
-              anyone with a browser. No install, no account, no adverts.
+              anyone with a browser, plus{" "}
+              <Link href="/categories/games" className="text-foreground underline decoration-signal underline-offset-4">
+                {gameCount} games
+              </Link>{" "}
+              for the break. No install, no account, no adverts.
             </p>
             <dl className="mt-8 grid grid-cols-3 gap-4 border-t border-border pt-4">
               <div>

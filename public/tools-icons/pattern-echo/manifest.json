@@ -1,0 +1,38 @@
+{
+  "name": "Pattern Echo",
+  "short_name": "Pattern Echo",
+  "description": "Watch the pads light up, then repeat the growing sequence from memory.",
+  "start_url": "/tools/games/pattern-echo/",
+  "scope": "/tools/games/pattern-echo/",
+  "id": "/tools/games/pattern-echo/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f4f1",
+  "theme_color": "#f3f4f1",
+  "icons": [
+    {
+      "src": "/tools-icons/pattern-echo/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/pattern-echo/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/tools-icons/pattern-echo/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/pattern-echo/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

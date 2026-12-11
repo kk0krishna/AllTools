@@ -71,6 +71,9 @@ import { notesEntry } from "./office/notes/metadata";
 // Freelancing
 import { projectRealityMatrixEntry } from "./freelancing/project-reality-matrix/metadata";
 
+// Games
+import { gameEntries } from "./games/entries";
+
 export const toolsRegistry: ToolEntry[] = [
   ageCalculatorEntry,
   bmiCalculatorEntry,
@@ -112,6 +115,7 @@ export const toolsRegistry: ToolEntry[] = [
   spreadsheetEntry,
   slidesEntry,
   notesEntry,
+  ...gameEntries,
 ];
 
 export function getToolBySlug(category: string, slug: string): ToolEntry | undefined {

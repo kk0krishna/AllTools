@@ -21,19 +21,23 @@ getFiles(toolsDir);
 
 const tools = [];
 files.forEach(f => {
-  const content = fs.readFileSync(f, 'utf8');
-  const nameMatch = content.match(/name:\s*"(.*?)"/);
-  const descMatch = content.match(/description:\s*"(.*?)"/);
-  const slugMatch = content.match(/slug:\s*"(.*?)"/);
-  const catMatch = content.match(/category:\s*"(.*?)"/);
-  if (nameMatch && slugMatch && catMatch) {
-    tools.push({
-      name: nameMatch[1],
-      desc: descMatch ? descMatch[1] : '',
-      category: catMatch[1],
-      slug: slugMatch[1]
-    });
-  }
+  // src/tools/games/metadata.ts lists many tools, each starting with its slug; there the folder is the category.
+  const folder = path.relative(toolsDir, f).split(path.sep)[0];
+  const parts = fs.readFileSync(f, 'utf8').split(/(?=\bslug:\s*"[^"]+",\s*name:)/);
+  parts.forEach(content => {
+    const nameMatch = content.match(/name:\s*"(.*?)"/);
+    const descMatch = content.match(/description:\s*"(.*?)"/);
+    const slugMatch = content.match(/slug:\s*"(.*?)"/);
+    const catMatch = content.match(/category:\s*"(.*?)"/);
+    if (nameMatch && slugMatch) {
+      tools.push({
+        name: nameMatch[1],
+        desc: descMatch ? descMatch[1] : '',
+        category: catMatch ? catMatch[1] : folder,
+        slug: slugMatch[1]
+      });
+    }
+  });
 });
 
 tools.sort((a,b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));

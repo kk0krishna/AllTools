@@ -1,0 +1,38 @@
+{
+  "name": "Sky Hopper",
+  "short_name": "Sky Hopper",
+  "description": "Bounce from ledge to ledge and climb as high as you can.",
+  "start_url": "/tools/games/sky-hopper/",
+  "scope": "/tools/games/sky-hopper/",
+  "id": "/tools/games/sky-hopper/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f4f1",
+  "theme_color": "#f3f4f1",
+  "icons": [
+    {
+      "src": "/tools-icons/sky-hopper/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/sky-hopper/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/tools-icons/sky-hopper/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/sky-hopper/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

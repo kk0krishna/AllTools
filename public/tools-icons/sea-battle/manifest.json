@@ -1,0 +1,38 @@
+{
+  "name": "Sea Battle",
+  "short_name": "Sea Battle",
+  "description": "Hunt down a hidden fleet of five ships before the computer finds yours.",
+  "start_url": "/tools/games/sea-battle/",
+  "scope": "/tools/games/sea-battle/",
+  "id": "/tools/games/sea-battle/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f4f1",
+  "theme_color": "#f3f4f1",
+  "icons": [
+    {
+      "src": "/tools-icons/sea-battle/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/sea-battle/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/tools-icons/sea-battle/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tools-icons/sea-battle/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
