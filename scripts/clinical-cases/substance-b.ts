@@ -176,11 +176,14 @@ const cases: Cases = {
   "wast-woman-abuse-screen": {
     source: "woman-abuse-screening-tool-wast",
     cases: [
-      // 1 + 1, extra questions not triggered
-      { given: {}, value: 2, verdict: "Opening questions" },
-      { given: { one: 3, two: 2 }, value: 5, verdict: "Opening questions" },
+      // All eight at Never: 8 x 1 = 8
+      { given: {}, value: 8, verdict: "Negative" },
+      // Opening answers 3 + 2 (not both extreme) still lead to the rest: 3 + 2 + six at 1 = 11
+      { given: { one: 3, two: 2 }, value: 11, verdict: "Negative" },
       // 3 + 3 + six Never answers at 1 each = 12
       { given: { one: 3, two: 3 }, value: 12, verdict: "Negative" },
+      // 3 + 2 + 3 + 3 + 3 + 3 + 3 + 3 = 23, positive although the opening answers were not both 3
+      { given: { one: 3, two: 2, three: 3, four: 3, five: 3, six: 3, seven: 3, eight: 3 }, value: 23, verdict: "Positive" },
       // 12 + 1 = 13
       { given: { one: 3, two: 3, three: 2 }, value: 13, verdict: "Positive" },
       // 6 + 6 x 3 = 24

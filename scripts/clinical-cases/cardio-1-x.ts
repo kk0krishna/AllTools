@@ -23,6 +23,9 @@ const cases: Cases = {
       { given: { age: 55, sex: 1, race: 2, chol_total: 213, chol_hdl: 50, sbp: 120 }, value: 6.1, verdict: "Borderline" },
       // white man, same profile: 5.4%; the "other" race group uses the white equations
       { given: { age: 55, sex: 1, race: 3, chol_total: 213, chol_hdl: 50, sbp: 120 }, value: 5.4, verdict: "Borderline" },
+      // white woman 40, TC 170, HDL 60, SBP 110, diabetic: sum = -109.92 + 66.46 + 69.54 - 59.00 - 55.59 + 47.56 + 9.20 + 0.661 = -31.09, risk = 1 - 0.9665^e^(-31.09 + 29.18) = 0.5%
+      // low risk, but diabetes at 40 to 75 still needs a statin, so the advice must not say one is seldom needed
+      { given: { age: 40, sex: 0, race: 1, chol_total: 170, chol_hdl: 60, sbp: 110, diabetes: 1 }, value: 0.5, verdict: "Low risk" },
       // white woman 60, TC 200, HDL 45, SBP 140 treated, diabetic: 11.4%
       { given: { age: 60, sex: 0, race: 1, chol_total: 200, chol_hdl: 45, sbp: 140, bptreated: 1, diabetes: 1 }, value: 11.4, verdict: "Intermediate" },
       // white man 65, TC 240, HDL 40, SBP 150 treated, smoker, diabetic: 53.1%
@@ -37,6 +40,8 @@ const cases: Cases = {
       { given: { ascvd: 1, age: 80 }, value: "Moderate or high-intensity statin" },
       { given: { ascvd: 0, ldl: 1 }, value: "High-intensity statin", verdict: "190" },
       { given: { ascvd: 0, ldl: 0, age2: 55, sex: 0, race: 1, chol_total: 213, chol_hdl: 50, sbp: 120 }, value: "2.1% over 10 years", verdict: "Low risk" },
+      // same low-risk diabetic woman as the pooled cohort case: 0.5%, tone raised to elevated by the diabetes rule
+      { given: { ascvd: 0, ldl: 0, age2: 40, sex: 0, race: 1, chol_total: 170, chol_hdl: 60, sbp: 110, diabetes: 1 }, value: "0.5% over 10 years", verdict: "Low risk" },
       { given: { ascvd: 0, ldl: 0, age2: 50, sex: 0, race: 2, chol_total: 220, chol_hdl: 50, sbp: 130, smoker: 1 }, value: "5% over 10 years", verdict: "Borderline" },
       { given: { ascvd: 0, ldl: 0, age2: 65, sex: 1, race: 1, chol_total: 240, chol_hdl: 40, sbp: 150, bptreated: 1, smoker: 1, diabetes: 1 }, value: "53.1% over 10 years", verdict: "High risk" },
     ],

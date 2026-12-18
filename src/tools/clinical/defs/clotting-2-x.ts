@@ -262,15 +262,17 @@ const calcs: Calc[] = [
       const limits = age === 1 ? BROOME_CHILD : BROOME_ADULT;
       const lipidsMet = round(tchol) > limits.total || round(ldl) > limits.ldl;
       const rows: [string, string][] = [["Lipid limits", `Total above ${limits.total} mg/dL or LDL above ${limits.ldl} mg/dL`]];
+      // A DNA-proven variant is definite FH whatever the cholesterol, for example on treatment or in cascade testing.
+      if (dna === 1) return { value: "Definite FH", tone: "alarm", verdict: "Definite familial hypercholesterolaemia", detail: "Plan lipid-lowering treatment, look for secondary causes and offer family testing.", rows };
       if (!lipidsMet) return { value: "Unlikely", tone: "ok", verdict: "Lipid criteria not met, so FH is unlikely by these criteria", detail: "Treated or borderline values can hide FH. Keep the clinical picture in mind.", rows };
-      if (xan === 1 || dna === 1) return { value: "Definite FH", tone: "alarm", verdict: "Definite familial hypercholesterolaemia", detail: "Plan lipid-lowering treatment, look for secondary causes and offer family testing.", rows };
+      if (xan === 1) return { value: "Definite FH", tone: "alarm", verdict: "Definite familial hypercholesterolaemia", detail: "Plan lipid-lowering treatment, look for secondary causes and offer family testing.", rows };
       if (cvd === 1 || fam === 1) return { value: "Possible FH", tone: "elevated", verdict: "Possible familial hypercholesterolaemia", detail: "Consider genetic testing and specialist review.", rows };
       return { value: "Unlikely", tone: "caution", verdict: "Lipids are high but no further criterion is met", detail: "FH is not confirmed or excluded. Repeat testing and review the family history.", rows };
     },
     guide: {
       use: "Use it to classify suspected familial hypercholesterolaemia, mainly in UK practice.",
-      method: ["Lipids must be high first: total cholesterol above 290 mg/dL or LDL above 190 mg/dL in adults, above 260 or 155 under age 16.", "Definite: high lipids plus tendon xanthomas or a DNA-proven variant.", "Possible: high lipids plus an early heart attack or very high cholesterol in the family."],
-      cautions: ["Use cholesterol from before treatment. Treated values can fall under the limits.", "It may perform less well outside British populations.", "Mmol/L entries are converted at 38.67 and rounded to a whole mg/dL before comparing."],
+      method: ["Lipids must be high first: total cholesterol above 290 mg/dL or LDL above 190 mg/dL in adults, above 260 or 155 under age 16.", "Definite: high lipids plus tendon xanthomas, or a DNA-proven variant whatever the lipids.", "Possible: high lipids plus an early heart attack or very high cholesterol in the family."],
+      cautions: ["Use cholesterol from before treatment. Treated values can fall under the limits, which a DNA-proven variant overrides.", "It may perform less well outside British populations.", "Mmol/L entries are converted at 38.67 and rounded to a whole mg/dL before comparing."],
     },
     references: [
       { text: "Scientific Steering Committee, Simon Broome Register Group. BMJ. 1991;303(6807):893-896.", url: "https://pubmed.ncbi.nlm.nih.gov/1933004/" },

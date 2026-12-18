@@ -422,14 +422,15 @@ const calcs: Calc[] = [
       yes("ahx", "Hypertension, cardiovascular disease, diabetes or obesity", 1, { initial: undefined }),
       yes("ctox", "Exposure to cardiotoxic agents", 1, { initial: undefined }),
       yes("cm", "Cardiomyopathy gene variant or family history of cardiomyopathy", 1, { initial: undefined }),
-      yes("bhx1", "Structural heart disease", 1, { initial: undefined, when: (v) => v.ahx === 1 || v.ctox === 1 || v.cm === 1 }),
-      yes("bhx2", "Evidence of raised filling pressures", 1, { initial: undefined, when: (v) => v.ahx === 1 || v.ctox === 1 || v.cm === 1 }),
+      yes("bhx1", "Structural heart disease", 1, { initial: undefined }),
+      yes("bhx2", "Evidence of raised filling pressures", 1, { initial: undefined }),
       yes("bhx3", "Raised natriuretic peptide, or troponin that stays raised, with no other explanation", 1, { initial: undefined, when: (v) => v.ahx === 1 || v.ctox === 1 || v.cm === 1 }),
       yes("chx", "Heart failure symptoms now or in the past", 1, { initial: undefined, hint: "For example breathlessness or fatigue", when: (v) => v.bhx1 === 1 || v.bhx2 === 1 || v.bhx3 === 1 }),
       yes("dhx", "Marked symptoms limiting daily life with repeated admissions despite optimised guideline therapy", 1, { initial: undefined, when: (v) => v.chx === 1 }),
     ],
     compute: ({ ahx, ctox, cm, bhx1, bhx2, bhx3, chx, dhx }) => {
-      if (ahx !== 1 && ctox !== 1 && cm !== 1) {
+      // Structural disease or raised filling pressure makes stage B on its own; only the biomarker needs a risk factor.
+      if (ahx !== 1 && ctox !== 1 && cm !== 1 && bhx1 !== 1 && bhx2 !== 1) {
         return { value: "No stage", tone: "ok", verdict: "No listed risk factor, so stage A is not met", detail: "Staging applies to people at risk of heart failure or who already have it." };
       }
       if (bhx1 !== 1 && bhx2 !== 1 && bhx3 !== 1) {
@@ -452,7 +453,7 @@ const calcs: Calc[] = [
         "Stage D: marked symptoms and repeated admissions despite guideline-directed therapy.",
       ],
       cautions: [
-        "A patient with heart failure symptoms but none of the first three answers cannot be staged here. Recheck for risk factors.",
+        "A patient with symptoms but no risk factor, no structural disease and no raised filling pressure cannot be staged here. Recheck the history.",
         "Treatment notes are a short summary of the 2022 guideline. Use the full text for decisions.",
       ],
     },

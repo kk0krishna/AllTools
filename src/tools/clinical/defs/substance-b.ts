@@ -84,8 +84,6 @@ const PAWSS_ITEMS = ["drunk", "previousep", "seizures", "dts", "rehab", "blackou
 const pawssOn = (v: Values) => v.threshold === 1;
 
 const WAST_SCALE: [string, number][] = [["Never", 1], ["Sometimes", 2], ["Often", 3]];
-const wastExtra = (v: Values) => v.one === 3 && v.two === 3;
-const WAST_IDS = ["one", "two", "three", "four", "five", "six", "seven", "eight"];
 
 const FREQUENCY: [string, number][] = [["Never", 1], ["Rarely", 2], ["Sometimes", 3], ["Fairly often", 4], ["Frequently", 5]];
 
@@ -602,7 +600,7 @@ const calcs: Calc[] = [
   {
     slug: "wast-woman-abuse-screen",
     name: "Woman Abuse Screening Tool (WAST)",
-    description: "Opening two-question screen for partner abuse in women, with six follow-up questions when tension is high.",
+    description: "Eight-question screen for partner abuse in women, scored 8 to 24 with 13 or more positive.",
     category: "forensic-medicine",
     alsoIn: ["community-medicine", "obstetrics", "psychiatry"],
     keywords: ["wast", "woman abuse", "intimate partner violence", "domestic violence", "screening", "family practice"],
@@ -610,26 +608,21 @@ const calcs: Calc[] = [
     fields: [
       pick("one", "Relationship tension", [["No tension", 1], ["Some tension", 2], ["A lot of tension", 3]], { initial: 0 }),
       pick("two", "Working out arguments", [["No difficulty", 1], ["Some difficulty", 2], ["Great difficulty", 3]], { initial: 0 }),
-      pick("three", "Arguments leave you feeling bad", WAST_SCALE, { initial: 0, when: wastExtra }),
-      pick("four", "Arguments turn physical", WAST_SCALE, { initial: 0, when: wastExtra }),
-      pick("five", "Frightened by partner", WAST_SCALE, { initial: 0, when: wastExtra }),
-      pick("six", "Physical abuse", WAST_SCALE, { initial: 0, when: wastExtra }),
-      pick("seven", "Emotional abuse", WAST_SCALE, { initial: 0, when: wastExtra }),
-      pick("eight", "Sexual abuse", WAST_SCALE, { initial: 0, when: wastExtra }),
+      pick("three", "Arguments leave you feeling bad", WAST_SCALE, { initial: 0 }),
+      pick("four", "Arguments turn physical", WAST_SCALE, { initial: 0 }),
+      pick("five", "Frightened by partner", WAST_SCALE, { initial: 0 }),
+      pick("six", "Physical abuse", WAST_SCALE, { initial: 0 }),
+      pick("seven", "Emotional abuse", WAST_SCALE, { initial: 0 }),
+      pick("eight", "Sexual abuse", WAST_SCALE, { initial: 0 }),
     ],
-    compute: (values) => {
-      if (!wastExtra(values)) {
-        return { value: sum(values, ["one", "two"]), unit: "points", tone: "ok", verdict: "Opening questions do not lead to the full set", detail: "Only the top answer on both opening questions brings in the other six. Ask again if concerns remain." };
-      }
-      return banded(sum(values, WAST_IDS), [
-        { upTo: 12, tone: "ok", verdict: "Negative screen", detail: "Below the usual cut-off of 13. Stay alert to other signs of abuse." },
-        { upTo: Infinity, tone: "alarm", verdict: "Positive screen: partner abuse likely", detail: "Check safety, listen without judgement, document and offer support and referral." },
-      ]);
-    },
+    bands: [
+      { upTo: 12, tone: "ok", verdict: "Negative screen", detail: "Below the usual cut-off of 13. Stay alert to other signs of abuse." },
+      { upTo: Infinity, tone: "alarm", verdict: "Positive screen: partner abuse likely", detail: "Check safety, listen without judgement, document and offer support and referral." },
+    ],
     guide: {
       use: "Use it in private with women in primary care, obstetrics or mental health, or when injuries or symptoms suggest abuse.",
-      method: ["Score each answer 1 to 3.", "The six further questions appear only when both opening answers are 3.", "With all eight answered, 13 or more is positive."],
-      cautions: [SHORTENED, "Ask only when the woman is alone, never with the partner or others.", "It is not clear how useful further questions are when the opening two do not trigger them."],
+      method: ["Score each answer 1 to 3.", "All eight answers are added, giving 8 to 24.", "13 or more is positive."],
+      cautions: [SHORTENED, "Ask only when the woman is alone, never with the partner or others."],
     },
     references: [
       { text: "Brown JB, Lent B, Brett PJ, Sas G, Pederson LL. Development of the Woman Abuse Screening Tool for use in family practice. Fam Med. 1996;28(6):422-428.", url: "https://pubmed.ncbi.nlm.nih.gov/8791071/" },

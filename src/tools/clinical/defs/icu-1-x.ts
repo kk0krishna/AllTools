@@ -325,18 +325,19 @@ const calcs: Calc[] = [
     compute: ({ height, gender }) => {
       const depth = round(CHULA_SLOPE * height + CHULA_OFFSET, 1);
       const ibw = (gender === 1 ? 50 : 45.5) + 2.3 * (height / CM_PER_INCH - 60);
-      const rows: [string, string][] = [
+      const short = height < MIN_ADULT_HEIGHT_CM;
+      // The Devine formula can go to zero or below for short adults, so no weight or volume is shown there.
+      const rows: [string, string][] = short ? [] : [
         ["Ideal body weight", `${round(ibw, 1)} kg`],
         ["Tidal volume at 6 mL/kg", `${round(ibw * 6)} mL`],
         ["Tidal volume at 8 mL/kg", `${round(ibw * 8)} mL`],
       ];
-      const short = height < MIN_ADULT_HEIGHT_CM;
       return {
         value: depth,
         unit: "cm",
         tone: short ? "caution" : "info",
         verdict: `Place the tube so the mark at the front teeth reads about ${depth} cm`,
-        detail: short ? "Below 152 cm (60 in) the weight formula is less reliable. Check tube position clinically and on X-ray." : "Confirm the position by capnography, auscultation and chest X-ray.",
+        detail: short ? "Below 152 cm (60 in) the ideal body weight formula does not hold, so no weight or tidal volume is given. Set volumes by clinical judgement, and check tube position clinically and on X-ray." : "Confirm the position by capnography, auscultation and chest X-ray.",
         rows,
       };
     },

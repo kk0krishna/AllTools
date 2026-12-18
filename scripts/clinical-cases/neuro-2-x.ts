@@ -38,6 +38,8 @@ const cases: Cases = {
       { given: { therapy: 0, d1: 0, neuro: 1 }, value: "Grade II" },
       // walking limited (D3) outranks no treatment (T1)
       { given: { therapy: 0, d1: 1, d2: 1, d3: 0, neuro: 0 }, value: "Grade III" },
+      // walking not limited (D2 answered No) stops the disability questions at grade II
+      { given: { therapy: 0, d1: 1, d2: 0, neuro: 0 }, value: "Grade II" },
       // procedure T3, bedridden D4, deficit N2: highest is 4
       { given: { therapy: 2, d1: 1, d2: 1, d3: 1, neuro: 1 }, value: "Grade IV" },
       { given: { therapy: 3, d1: 0, neuro: 0 }, value: "Grade IV" },

@@ -30,7 +30,7 @@ const ACTION_ICU_BANDS: Band[] = [
 function adaptProtocol(v: Record<string, number>): Outcome {
   const timi = sum(v, ["age_65", "cad_risk_factors", "known_cad", "aspirin_use", "angina"]);
   if (v.abnormal_troponin === 1 || v.abnormal_ekg === 1) {
-    return { value: "High", tone: "alarm", verdict: "High risk: troponin or ECG is abnormal", detail: "About 15% had a major cardiac event within 30 days in the derivation study. Follow your usual chest pain pathway.", rows: [["TIMI points counted", String(timi)]] };
+    return { value: "High", tone: "alarm", verdict: "High risk: troponin or ECG is abnormal", detail: "Major cardiac events within 30 days were most frequent in this group in the derivation study, well above the 15% seen across all patients. Follow your usual chest pain pathway.", rows: [["TIMI points counted", String(timi)]] };
   }
   if (timi === 0) {
     return { value: "Low", tone: "ok", verdict: "Low risk: normal troponin, normal ECG and TIMI 0", detail: "Major cardiac events within 30 days: 0 to 0.3% in the derivation study. Think of other causes of chest pain before discharge.", rows: [["TIMI points counted", "0"]] };

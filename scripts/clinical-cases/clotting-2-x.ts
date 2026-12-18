@@ -78,6 +78,8 @@ const cases: Cases = {
       { given: { age: 2, tchol: 250, ldl: 195, cvd: 1 }, value: "Possible FH" },
       // Child, total 270 > 260, DNA variant
       { given: { age: 1, tchol: 270, ldl: 100, dna: 1 }, value: "Definite FH" },
+      // Adult on treatment, total 200 and LDL 100 are under the limits, but a DNA-proven variant alone is definite
+      { given: { age: 2, tchol: 200, ldl: 100, dna: 1 }, value: "Definite FH" },
       // Child, LDL 160 > 155, family history of very high cholesterol
       { given: { age: 1, tchol: 200, ldl: 160, fam: 1 }, value: "Possible FH" },
       // Exactly on the adult limits: not above them

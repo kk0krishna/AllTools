@@ -62,7 +62,10 @@ const cases: Cases = {
     source: "copd-assessment-test-cat",
     cases: [
       { given: {}, value: 0, verdict: "Low" },
-      { given: { cough: 5, ph: 5 }, value: 10, verdict: "Low" },
+      // 4 + 5 = 9 is the top of the low band
+      { given: { cough: 4, ph: 5 }, value: 9, verdict: "Low" },
+      // 5 + 5 = 10 is already medium (CAT 10 or more is a high symptom burden)
+      { given: { cough: 5, ph: 5 }, value: 10, verdict: "Medium" },
       { given: { cough: 5, ph: 5, chest: 1 }, value: 11, verdict: "Medium" },
       { given: { cough: 5, ph: 5, chest: 5, breath: 5, activities: 1 }, value: 21, verdict: "High" },
       { given: { cough: 5, ph: 5, chest: 5, breath: 5, activities: 5, confidence: 5, sleep: 1 }, value: 31, verdict: "Very high" },

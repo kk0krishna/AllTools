@@ -34,6 +34,8 @@ const cases: Cases = {
       { given: { age: 6, height: 120 }, value: 200 },
       // (0.9267 + 0.06929 * 30 - 0.001031 * 900 + 0.00018623 * 165^2) * 60 = 7.1476 * 60 = 428.9; 300 / 429 = 70%
       { given: { age: 30, height: 165, race: 0, sex: 0, apfr: 300 }, value: 429, verdict: "Yellow zone", rows: [["Percent of expected", "70%"]] },
+      // Caucasian female aged 19 already uses the adult set (it starts at 18): (0.9267 + 0.06929 * 19 - 0.001031 * 361 + 0.00018623 * 165^2) * 60 = 6.9411 * 60 = 416.5, not 413.6 from the young set
+      { given: { age: 19, height: 165, race: 0, sex: 0 }, value: 416 },
       // (1.0523 + 0.08272 * 25 - 0.001301 * 625 + 0.00024962 * 180^2) * 60 = 10.3949 * 60 = 623.7
       { given: { age: 25, height: 180, race: 0, sex: 1 }, value: 624 },
       // Knudson male: (1.75 * 5.48 + 1.58 - 40 * 0.041) * 60 = 9.53 * 60 = 571.8; 250 / 572 = 44%

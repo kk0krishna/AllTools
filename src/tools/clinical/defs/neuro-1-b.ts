@@ -142,7 +142,7 @@ const calcs: Calc[] = [
         { initial: 0 },
       ),
       yes("mi", "Recent myocardial infarction", 0.1528943, { hint: "Within 90 days before the operation" }),
-      pick("sbp", "Pulmonary artery systolic pressure", [["Under 31 mmHg", 0], ["31 to 54 mmHg", 0.1788899], ["55 mmHg or more", 0.3491475]], { initial: 0 }),
+      pick("sbp", "Pulmonary artery systolic pressure", [["Under 31 mmHg", 0], ["31 to 55 mmHg", 0.1788899], ["Above 55 mmHg", 0.3491475]], { initial: 0 }),
       pick(
         "urgency",
         "Urgency",
@@ -209,7 +209,7 @@ const calcs: Calc[] = [
       pick("fisher", "Blood on CT", [
         ["No subarachnoid blood seen", 1],
         ["Diffuse blood or layers thinner than 1 mm", 2],
-        ["Clot or vertical layer thicker than 1 mm", 3],
+        ["Clot or vertical layer 1 mm or thicker", 3],
         ["Intracerebral or intraventricular clot, with diffuse or no subarachnoid blood", 4],
       ]),
     ],

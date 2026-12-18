@@ -34,6 +34,10 @@ const cases: Cases = {
       { given: { temperature: 1, heart_rate: 1, infection: 1, lactic_acidosis: 1 }, value: "Severe sepsis" },
       { given: { temperature: 1, heart_rate: 1, infection: 1, lactic_acidosis: 1, severe_sepsis: 1, organ_failure: 1 }, value: "Septic shock", verdict: "MODS" },
       { given: { temperature: 1, infection: 1 }, value: "Incomplete" },
+      // 2 SIRS + infection + organ failure: organ dysfunction alone makes severe sepsis
+      { given: { temperature: 1, heart_rate: 1, infection: 1, organ_failure: 1 }, value: "Severe sepsis", rows: [["Severe sepsis", "Met"], ["Septic shock", "Not met"]] },
+      // refractory hypotension is septic shock and so also meets severe sepsis
+      { given: { temperature: 1, heart_rate: 1, infection: 1, severe_sepsis: 1 }, value: "Septic shock", rows: [["Severe sepsis", "Met"], ["Septic shock", "Met"]] },
     ],
   },
   "spo2-fio2-ratio": {

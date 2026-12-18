@@ -112,8 +112,10 @@ const cases: Cases = {
     source: "acc-aha-heart-failure-staging",
     deviates: "Answers carry no start value so none reads as No by default; the rule is the reference staging logic",
     cases: [
-      { given: { ahx: 0, ctox: 0, cm: 0 }, value: "No stage" },
+      { given: { ahx: 0, ctox: 0, cm: 0, bhx1: 0, bhx2: 0 }, value: "No stage" },
       { given: { ahx: 1, ctox: 0, cm: 0, bhx1: 0, bhx2: 0, bhx3: 0 }, value: "Stage A" },
+      // No risk factor but structural disease (for example a reduced ejection fraction) is stage B by itself, no symptoms
+      { given: { ahx: 0, ctox: 0, cm: 0, bhx1: 1, bhx2: 0, chx: 0 }, value: "Stage B" },
       { given: { ctox: 1, ahx: 0, cm: 0, bhx1: 1, bhx2: 0, bhx3: 0, chx: 0 }, value: "Stage B" },
       { given: { ahx: 1, ctox: 0, cm: 0, bhx1: 0, bhx2: 0, bhx3: 1, chx: 1, dhx: 0 }, value: "Stage C" },
       { given: { ahx: 1, ctox: 0, cm: 0, bhx1: 1, bhx2: 0, bhx3: 0, chx: 1, dhx: 1 }, value: "Stage D" },

@@ -464,7 +464,7 @@ const calcs: Calc[] = [
           unit: "points",
           tone: "elevated",
           verdict: "Sepsis (if infection suspected)",
-          detail: "Phoenix score 2 or more without cardiovascular dysfunction. In-hospital mortality was 7.1% in higher-resource and 28.5% in lower-resource cohorts.",
+          detail: "Phoenix score 2 or more without cardiovascular dysfunction. Across all children meeting the sepsis criteria, in-hospital mortality was 7.1% in higher-resource and 28.5% in lower-resource cohorts, and it is lower when the cardiovascular score is 0.",
           rows,
         };
       }

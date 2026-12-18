@@ -1,5 +1,5 @@
 import { bandFor, banded, heading, num, pick, round, sum, yes } from "../kit";
-import type { Band, Calc } from "../types";
+import type { Band, Calc, Values } from "../types";
 
 type Step = readonly [minimum: number, points: number];
 
@@ -33,6 +33,10 @@ const TASH_BANDS: Band[] = [
   { upTo: 15, tone: "caution", verdict: "Intermediate chance of massive transfusion", detail: "Many centres start preparing blood products from about 10 points." },
   { upTo: Infinity, tone: "alarm", verdict: "Massive transfusion likely", detail: "From 16 points the chance is about 50% or more, and the usual trigger to activate the protocol." },
 ];
+
+// Each question checks every earlier answer too, because hidden answers are only dropped after all visibility checks have run on the raw answers.
+const tdnAsksMore = (v: Values) => v.therapy !== undefined && v.therapy < 4;
+const tdnAsksNeuro = (v: Values) => tdnAsksMore(v) && (v.d1 === 0 || (v.d1 === 1 && (v.d2 === 0 || (v.d2 === 1 && v.d3 !== undefined))));
 
 const TDN_LABELS = ["I", "II", "III", "IV", "V"] as const;
 const TDN_TEXT = [
@@ -173,12 +177,12 @@ const calcs: Calc[] = [
         ["Life-threatening, managed in intensive care", 3],
         ["Death", 4],
       ]),
-      heading("Disability", { when: (v) => v.therapy !== undefined && v.therapy < 4 }),
-      yes("d1", "Limits at least one daily activity", 1, { initial: undefined, when: (v) => v.therapy !== undefined && v.therapy < 4 }),
-      yes("d2", "Limits walking or looking after own bodily needs", 1, { initial: undefined, when: (v) => v.d1 === 1 }),
-      yes("d3", "Leaves the patient bedridden, needing constant help or incontinent", 1, { initial: undefined, when: (v) => v.d2 === 1 }),
-      heading("Neurology", { when: (v) => v.d1 === 0 || v.d2 === 0 || v.d3 === 0 || v.d3 === 1 }),
-      yes("neuro", "Any new neurological deficit", 1, { initial: undefined, when: (v) => v.d1 === 0 || v.d2 === 0 || v.d3 === 0 || v.d3 === 1 }),
+      heading("Disability", { when: tdnAsksMore }),
+      yes("d1", "Limits at least one daily activity", 1, { initial: undefined, when: tdnAsksMore }),
+      yes("d2", "Limits walking or looking after own bodily needs", 1, { initial: undefined, when: (v) => tdnAsksMore(v) && v.d1 === 1 }),
+      yes("d3", "Leaves the patient bedridden, needing constant help or incontinent", 1, { initial: undefined, when: (v) => tdnAsksMore(v) && v.d1 === 1 && v.d2 === 1 }),
+      heading("Neurology", { when: tdnAsksNeuro }),
+      yes("neuro", "Any new neurological deficit", 1, { initial: undefined, when: tdnAsksNeuro }),
     ],
     compute: ({ therapy, d1, d2, d3, neuro }) => {
       const therapyGrade = therapy + 1;

@@ -323,13 +323,15 @@ const calcs: Calc[] = [
         { upTo: 1, tone: "caution", verdict: "Medium risk", detail: "Give brief advice and talk through any Yes answer." },
         { upTo: Infinity, tone: "alarm", verdict: "High risk: further assessment needed", detail: "A score of 2 or more is a positive screen. Assess for a substance use disorder and plan counselling and follow-up." },
       ]);
-      return anyPartA(values) ? result : { ...result, detail: `${result.detail ?? ""} No use was reported, so only the car question was asked.`.trim() };
+      if (!anyPartA(values)) return { ...result, detail: `${result.detail ?? ""} No use was reported, so only the car question was asked.`.trim() };
+      // Any use in the past year with a score of 0 is not low risk; it still earns brief advice.
+      return score === 0 ? { ...result, tone: "caution", verdict: "Medium risk: use reported", detail: "Use in the past year with no Part B items. Give brief advice on the reported substance and remind the patient never to ride with an impaired driver." } : result;
     },
     guide: {
       use: "Use it for adolescents at routine visits. Always ask the car question, even when no use is reported.",
       method: [
         "Part A: any alcohol, cannabis or other drug use in the past year. If none, ask only the car question.",
-        "Part B: each Yes scores 1. 0 is low risk, 1 medium and 2 or more high.",
+        "Part B: each Yes scores 1. 0 is low risk, 1 medium and 2 or more high. A 0 with any past-year use is read as medium.",
       ],
       cautions: [SHORTENED, "CRAFFT belongs to Boston Children's Hospital. Check the official form and any usage terms.", "It screens only. A positive result does not make a diagnosis."],
     },

@@ -445,7 +445,8 @@ const calcs: Calc[] = [
     compute: (v) => {
       const dose = (v.fur + 2 * v.tor + 26.7 * v.but + 40 * v.met + 3.2 * v.hctz) / v.wt;
       const hbScore = v.hb < 16 ? (16 - v.hb) * Math.log(1.124) : (v.hb - 16) * Math.log(1.336);
-      const deviceTerm = [0, 0, Math.log(0.73), Math.log(0.79)][v.dev];
+      // Resynchronisation (0.79) and an ICD (0.73) each lower risk, and a biventricular ICD has both.
+      const deviceTerm = [0, Math.log(0.79), Math.log(0.73), Math.log(0.79) + Math.log(0.73)][v.dev];
       const score =
         (v.age / 10) * Math.log(1.09) +
         v.sex * Math.log(1.089) +

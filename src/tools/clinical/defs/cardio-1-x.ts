@@ -82,6 +82,10 @@ const PCE_GROUPS: RiskGroup[] = [
   { upTo: Infinity, tone: "alarm", label: "High risk (20% or more)", advice: "A statin is advised, aiming for at least 50% LDL lowering (high intensity)." },
 ];
 
+// Diabetes at 40 to 75 calls for a statin whatever the calculated risk, so it replaces the "statin seldom needed" advice below 7.5%.
+const DIABETES_ADVICE = "Diabetes at age 40 to 75 calls for at least a moderate-intensity statin whatever the 10-year risk. A high-intensity statin is reasonable with several other risk factors.";
+const diabetesOverrides = (risk: number, diabetes: number, age: number): boolean => diabetes === 1 && age <= 75 && risk <= PCE_GROUPS[1].upTo;
+
 const groupFor = (risk: number): RiskGroup => PCE_GROUPS.find((group) => risk <= group.upTo) ?? PCE_GROUPS[PCE_GROUPS.length - 1];
 
 const SEX_OPTIONS: [string, number][] = [["Female", 0], ["Male", 1]];
@@ -210,7 +214,8 @@ const calcs: Calc[] = [
         1,
       );
       const group = groupFor(risk);
-      return { value: risk, unit: "% over 10 years", tone: group.tone, verdict: group.label, detail: group.advice };
+      const override = diabetesOverrides(risk, diabetes, age);
+      return { value: risk, unit: "% over 10 years", tone: override ? "elevated" : group.tone, verdict: group.label, detail: override ? DIABETES_ADVICE : group.advice };
     },
     guide: {
       use: "Use it for adults aged 40 to 79 without known cardiovascular disease and with LDL between 70 and 189 mg/dL, to guide a statin conversation.",
@@ -267,8 +272,8 @@ const calcs: Calc[] = [
         1,
       );
       const group = groupFor(risk);
-      const diabetesNote = diabetes === 1 && age2 <= 75 ? " Diabetes at this age calls for at least a moderate-intensity statin whatever the risk." : "";
-      return { value: `${risk}% over 10 years`, tone: group.tone, verdict: group.label, detail: group.advice + diabetesNote, rows: [["Ten-year ASCVD risk", `${risk}%`]] };
+      const override = diabetesOverrides(risk, diabetes, age2);
+      return { value: `${risk}% over 10 years`, tone: override ? "elevated" : group.tone, verdict: group.label, detail: override ? DIABETES_ADVICE : group.advice, rows: [["Ten-year ASCVD risk", `${risk}%`]] };
     },
     guide: {
       use: "Use it to work out the statin step in order: known disease first, then very high LDL, then calculated risk.",

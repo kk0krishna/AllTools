@@ -478,7 +478,7 @@ const calcs: Calc[] = [
     guide: {
       use: "Use it for anyone with developmental age 4 or over who has had repeated soiling or loss of stool for 3 months.",
       method: ["One item: repeated, uncontrolled passage of stool for at least 3 months."],
-      cautions: ["Clear mucus alone, isolated old episodes and children under 4 do not count.", "Rule out soiling from poor hygiene and overflow from constipation.", "For research, 24 episodes over 4 weeks and onset 6 or more months ago are used."],
+      cautions: ["Clear mucus alone, isolated old episodes and children under 4 do not count.", "Rule out soiling from poor hygiene and overflow from constipation.", "For research, 2 to 4 episodes over 4 weeks and onset 6 or more months ago are used."],
     },
     references: [RAO],
   },
@@ -501,7 +501,7 @@ const calcs: Calc[] = [
     ],
     compute: (v) => {
       if (allYes(v, ["one", "two", "three", "four"])) return { value: "Levator ani syndrome", tone: "info", verdict: "Rome IV criteria for levator ani syndrome are met", detail: "Pelvic floor relaxation, home massage, sitz baths and biofeedback are the usual approach." };
-      if (v.three === 0 && v.five === 1) return { value: "Unspecified", tone: "info", verdict: "Rome IV criteria for unspecified functional anorectal pain are met", detail: "Same symptom pattern, without tenderness on puborectalis traction." };
+      if (allYes(v, ["one", "two", "four"]) && v.three === 0 && v.five === 1) return { value: "Unspecified", tone: "info", verdict: "Rome IV criteria for unspecified functional anorectal pain are met", detail: "Same symptom pattern, without tenderness on puborectalis traction." };
       return decide(false, "functional anorectal pain", "");
     },
     guide: {

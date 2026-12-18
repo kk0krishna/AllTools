@@ -10,7 +10,7 @@ const MAYO = { age: 0.0391, diameter: 0.1274, smoker: 0.7917, cancer: 1.3388, up
 const MAYO_PET = { constant: -4.739, mayo: 3.691, faint: 2.322, moderate: 4.617, intense: 4.771 };
 const PET_UPTAKE_TERMS = [0, 0, MAYO_PET.faint, MAYO_PET.moderate, MAYO_PET.intense] as const;
 
-// Hankinson 1999, NHANES III: PEF (L/s) = intercept + a × age + b × age² + c × height(cm)². One row for each of under 20 years and 20 and over.
+// Hankinson 1999, NHANES III: PEF (L/s) = intercept + a × age + b × age² + c × height(cm)². The young set applies to ages 8 to 17 in females and 8 to 19 in males; the adult set starts at 18 and 20.
 type PefRow = readonly [intercept: number, age: number, ageSquared: number, heightSquared: number];
 type PefSet = { under20: PefRow; adult: PefRow };
 // Index: sex (0 female, 1 male), then race (0 Caucasian, 1 African-American, 2 Mexican-American).
@@ -32,7 +32,7 @@ const pefChildFormula = (heightCm: number) => (heightCm - 100) * 5 + 100;
 function expectedPeakFlow(age: number, heightCm: number, sex: number | undefined, race: number | undefined): number {
   if (age < 8 || sex === undefined || race === undefined) return pefChildFormula(heightCm);
   if (race <= 2) {
-    const [intercept, byAge, byAgeSquared, byHeightSquared] = PEF_TABLE[sex][race][age < 20 ? "under20" : "adult"];
+    const [intercept, byAge, byAgeSquared, byHeightSquared] = PEF_TABLE[sex][race][age < (sex === 0 ? 18 : 20) ? "under20" : "adult"];
     return (intercept + byAge * age + byAgeSquared * age ** 2 + byHeightSquared * heightCm ** 2) * LITRES_PER_SECOND_TO_PER_MINUTE;
   }
   if (age < 18) return pefChildFormula(heightCm);

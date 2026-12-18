@@ -491,7 +491,8 @@ const calcs: Calc[] = [
       const sirsCount = temperature + heart_rate + respiratory_rate + white_blood_cell_count;
       const hasSirs = sirsCount >= 2;
       const hasSepsis = hasSirs && infection === 1;
-      const hasSevereSepsis = hasSepsis && lactic_acidosis === 1;
+      // Severe sepsis is sepsis with organ dysfunction, hypoperfusion or hypotension; septic shock is a subset of it.
+      const hasSevereSepsis = hasSepsis && (lactic_acidosis === 1 || severe_sepsis === 1 || organ_failure === 1);
       const hasSepticShock = hasSepsis && severe_sepsis === 1;
       const hasMods = hasSirs && organ_failure === 1;
 

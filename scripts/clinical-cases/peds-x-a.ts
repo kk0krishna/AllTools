@@ -58,6 +58,8 @@ const cases: Cases = {
       { given: { infant: 1, asx: 1, hp: 1, episode: 0 }, value: "Not BRUE", verdict: "Entry" },
       { given: { infant: 1, asx: 1, hp: 1, episode: 1, cyanosis: 1, duration: 1, age: 1, prematurity: 1, prior: 1, cpr: 1 }, value: "Lower risk", verdict: "Lower-risk" },
       { given: { infant: 1, asx: 1, hp: 1, episode: 1, breathing: 1, duration: 1, age: 0, prematurity: 1, prior: 1, cpr: 1 }, value: "Higher risk", verdict: "Higher-risk" },
+      // Born at 34 weeks but only 40 weeks corrected: the answer to "no prematurity" is No (both conditions are needed), so higher risk
+      { given: { infant: 1, asx: 1, hp: 1, episode: 1, cyanosis: 1, duration: 1, age: 1, prematurity: 0, prior: 1, cpr: 1 }, value: "Higher risk", verdict: "Higher-risk" },
     ],
   },
   "bwh-egg-freezing-tool": {

@@ -76,8 +76,8 @@ const cases: Cases = {
       { given: { q1: 1 }, value: 1, verdict: "Medium" },
       // cannabis use; relax 1 + friends 1 = 2
       { given: { aq2: 1, q2: 1, q5: 1 }, value: 2, verdict: "High" },
-      // use reported, nothing endorsed
-      { given: { aq1: 1 }, value: 0, verdict: "Low" },
+      // use reported, nothing endorsed: score 0, but past-year use makes it medium, not low
+      { given: { aq1: 1 }, value: 0, verdict: "Medium" },
     ],
   },
   "ciwa-ar": {

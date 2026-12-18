@@ -95,7 +95,12 @@ const calcs: Calc[] = [
       yes("oralconp", "Oral contraceptive or hormone replacement", 1, { when: (v) => v.sex === 1 }),
       yes("hx", "Past stillbirth, 3 or more miscarriages, or premature birth with toxaemia or growth restriction", 1, { when: (v) => v.sex === 1 }),
     ],
-    compute: (values) => banded(sum(values, Object.keys(values).filter((id) => id !== "sex")), CAPRINI_BANDS),
+    compute: (values) => {
+      const result = banded(sum(values, Object.keys(values).filter((id) => id !== "sex")), CAPRINI_BANDS);
+      if (!values.hep || Number(result.value) < 5) return result;
+      // Heparin-induced thrombocytopenia rules out every heparin, so the stock advice would be harmful.
+      return { ...result, detail: `${result.detail} Heparin-induced thrombocytopenia is marked, so do not give unfractionated or low molecular weight heparin. If drug prophylaxis is chosen, use a non-heparin anticoagulant on specialist advice.`, rows: [["Heparin", "Contraindicated (HIT)"]] };
+    },
     guide: {
       use: "Use it for patients having surgery who will stay in hospital, to decide between mechanical measures alone and added heparin.",
       method: [
@@ -106,6 +111,7 @@ const calcs: Calc[] = [
       cautions: [
         "Risk figures come from a meta-analysis of patients not given drug prophylaxis. They are group averages.",
         "Bleeding risk must be weighed before any anticoagulant is started. The score does not do that.",
+        "Heparin advice does not apply to anyone with heparin-induced thrombocytopenia. The result says so when that item is ticked.",
         "Advice varies by specialty. Follow local guidance for orthopaedic and cancer surgery.",
         "This is the 2005 version. Items added in 2013 (such as BMI above 40 or smoking) are not included.",
       ],

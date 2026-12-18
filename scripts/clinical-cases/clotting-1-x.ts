@@ -17,6 +17,8 @@ const cases: Cases = {
       { given: { sex: 0, age: 2, type: 2, cancer: 2, mobility: 1 }, value: 7, verdict: "about 4.0%" },
       // 1 + arthroplasty 5 + hip fracture 5
       { given: { sex: 1, age: 1, type: 5, fx: 5 }, value: 11, verdict: "10.7%" },
+      // HIT 3 + age 61-74 2 + major surgery 2 = 7: high risk, and heparin must not be advised
+      { given: { sex: 0, age: 2, type: 2, hep: 3 }, value: 7, verdict: "about 4.0%", rows: [["Heparin", "Contraindicated (HIT)"]] },
       // woman: pregnancy 1 + hormones 1 + obstetric history 1
       { given: { sex: 1, preg: 1, oralconp: 1, hx: 1 }, value: 3, verdict: "about 0.7%" },
     ],

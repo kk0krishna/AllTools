@@ -228,14 +228,14 @@ const calcs: Calc[] = [
       catItem("energy", "Energy"),
     ],
     bands: [
-      { upTo: 10, tone: "ok", verdict: "Low impact", detail: "Bronchodilator treatment, stopping smoking, vaccination and avoiding triggers. GOLD counts a score of 10 or more as a high symptom burden." },
+      { upTo: 9, tone: "ok", verdict: "Low impact", detail: "Bronchodilator treatment, stopping smoking, vaccination and avoiding triggers. GOLD counts a score of 10 or more as a high symptom burden." },
       { upTo: 20, tone: "caution", verdict: "Medium impact", detail: "As above, with dual bronchodilators. Consider pulmonary rehabilitation." },
       { upTo: 30, tone: "elevated", verdict: "High impact", detail: "Dual bronchodilators, rehabilitation, and a check for the need for oxygen or transplant referral." },
       { upTo: Infinity, tone: "alarm", verdict: "Very high impact", detail: "Needs full review of treatment, rehabilitation, oxygen and referral." },
     ],
     guide: {
       use: "Use it at each visit in diagnosed COPD to measure symptom burden and to see whether treatment is helping.",
-      method: ["Rate each of 8 items from 0 (no problem) to 5 (worst) and add them up.", "0 to 10 low, 11 to 20 medium, 21 to 30 high, 31 to 40 very high."],
+      method: ["Rate each of 8 items from 0 (no problem) to 5 (worst) and add them up.", "0 to 9 low, 10 to 20 medium, 21 to 30 high, 31 to 40 very high."],
       cautions: ["It does not diagnose COPD.", "Use it with exacerbation history and spirometry, not alone.", ITEM_NOTE],
     },
     references: [
@@ -367,7 +367,7 @@ const calcs: Calc[] = [
     keywords: ["gold", "copd", "group a b e", "airflow limitation", "exacerbation history", "fev1"],
     kind: "criteria",
     fields: [
-      pick("sx", "Symptom burden", [["Lower: mMRC under 2, or CAT under 10", 0], ["Higher: mMRC 2 or more, or CAT 10 or more", 1]], {
+      pick("sx", "Symptom burden", [["Lower: mMRC under 2 and CAT under 10", 0], ["Higher: mMRC 2 or more, or CAT 10 or more", 1]], {
         hint: "mMRC 2: walks slower than peers, or stops for breath at own pace",
       }),
       pick("ex", "Exacerbations in the past year", [["None", 0], ["One, no hospital admission", 1], ["At least one needing admission", 2], ["Two or more", 3]]),

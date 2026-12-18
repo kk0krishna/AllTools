@@ -31,7 +31,7 @@ const calcs: Calc[] = [
       yes("inr", "INR above 1.5"),
       yes("ams", "Altered mental status", 1, { hint: "GCS under 14, or described as disoriented, lethargic, stuporous or comatose" }),
       yes("sbp", "Systolic blood pressure 90 mmHg or lower"),
-      yes("age", "Age 65 years or older"),
+      yes("age", "Older than 65 years"),
     ],
     bands: [
       { upTo: 0, tone: "ok", verdict: "Lowest risk group", detail: "About 0.3% died in hospital." },

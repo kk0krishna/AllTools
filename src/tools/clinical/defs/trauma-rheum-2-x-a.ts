@@ -343,7 +343,7 @@ const calcs: Calc[] = [
       pick("k", "Karyotype result", [["Not available", 0], ["Available", 1]], { initial: 0 }),
       pick("sex", "Sex", [["Male", 0], ["Female", 1]], { when: (v) => v.k === 1 }),
       yes("q12", "Unfavourable karyotype, not very high risk", 3, {
-        hint: "Complex pattern, or one or two changes among trisomy 8, loss of 7 or 7q, i(17q), loss of 5 or 5q, 12p loss, inv(3), 11q23 rearrangement. If very high risk, answer No here.",
+        hint: "Complex pattern, or one or two changes among trisomy 8, loss of 7q, loss of 5 or 5q. If any change from the very high-risk list on the next question is present, answer No here and Yes there.",
         when: (v) => v.k === 1,
       }),
       yes("q13", "Very high-risk karyotype", 4, {

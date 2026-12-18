@@ -293,7 +293,7 @@ const calcs: Calc[] = [
       yes("altered", "Altered responsiveness", 1, { when: (v) => v.infant === 1 && v.asx === 1 && v.hp === 1 && v.episode === 1 }),
       yes("duration", "Duration under 1 minute", 1, { when: (v) => v.cyanosis === 1 || v.breathing === 1 || v.tone === 1 || v.altered === 1 }),
       yes("age", "Age over 60 days (2 months)", 1, { when: (v) => v.cyanosis === 1 || v.breathing === 1 || v.tone === 1 || v.altered === 1 }),
-      yes("prematurity", "No prematurity (born >=32 weeks, or >=45 weeks corrected)", 1, { when: (v) => v.cyanosis === 1 || v.breathing === 1 || v.tone === 1 || v.altered === 1 }),
+      yes("prematurity", "No prematurity (born at 32 weeks or later, and 45 weeks or more corrected age)", 1, { when: (v) => v.cyanosis === 1 || v.breathing === 1 || v.tone === 1 || v.altered === 1 }),
       yes("prior", "No previous BRUE", 1, { when: (v) => v.cyanosis === 1 || v.breathing === 1 || v.tone === 1 || v.altered === 1 }),
       yes("cpr", "No CPR performed by a trained clinician", 1, { when: (v) => v.cyanosis === 1 || v.breathing === 1 || v.tone === 1 || v.altered === 1 }),
     ],

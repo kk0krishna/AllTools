@@ -159,6 +159,9 @@ const cases: Cases = {
       { given: ONE_TO_FOUR, value: "Levator ani syndrome" },
       { given: { one: 1, two: 1, three: 0, four: 1, five: 1 }, value: "Unspecified" },
       { given: { one: 1, two: 1, three: 0, four: 1, five: 0 }, value: "Not met" },
+      // Unspecified still needs the pain, the 30 minute episodes and the exclusion of other causes
+      { given: { one: 0, two: 1, three: 0, four: 1, five: 1 }, value: "Not met" },
+      { given: { one: 1, two: 1, three: 0, four: 0, five: 1 }, value: "Not met" },
       { given: { one: 1, two: 1, three: 1, four: 0 }, value: "Not met" },
     ],
   },

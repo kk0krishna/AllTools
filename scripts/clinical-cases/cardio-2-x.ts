@@ -102,12 +102,19 @@ const cases: Cases = {
         value: 2.52,
         rows: [["Diuretic dose", "1.14 mg/kg furosemide equivalent"], ["Relative hazard e^score", "12.48"]],
       },
-      // Limits: SBP 170 -> 160, Na 142 -> 138, lymphocytes 50 -> 47, uric acid 3.0 -> 3.4, Hb 17 above 16, BiV ICD
+      // Limits: SBP 170 -> 160, Na 142 -> 138, lymphocytes 50 -> 47, uric acid 3.0 -> 3.4, Hb 17 above 16, BiV ICD (ln0.79 + ln0.73 = -0.5504)
+      // Terms: 0.4309 + 0.0853 + 0.4700 + 0.0657 - 2.0999 + 0.4373 - 0.5504 + 0.3596 + 0.2899 - 1.0218 + 0.2109 = -1.3225
       // dose = (0 + 2 * 40 + 0 + 40 * 2 + 3.2 * 25) / 90 = 240 / 90 = 2.67
       {
         given: { age: 50, sex: 1, nyha: 1, ef: 45, isch: 0, sbp: 170, fur: 0, tor: 40, but: 0, met: 2, hctz: 25, wt: 90, allo: 0, stat: 0, acei: 0, bb: 0, arb: 0, diur: 0, dev: 3, na: 142, tchol: 220, hb: 17, lymph: 50, uric: 3 },
+        value: -1.32,
+        rows: [["Diuretic dose", "2.67 mg/kg furosemide equivalent"], ["Relative hazard e^score", "0.27"]],
+      },
+      // Same patient with a biventricular pacemaker only: -0.7721 (no device) + ln0.79 (-0.2357) = -1.0078
+      {
+        given: { age: 50, sex: 1, nyha: 1, ef: 45, isch: 0, sbp: 170, fur: 0, tor: 40, but: 0, met: 2, hctz: 25, wt: 90, allo: 0, stat: 0, acei: 0, bb: 0, arb: 0, diur: 0, dev: 1, na: 142, tchol: 220, hb: 17, lymph: 50, uric: 3 },
         value: -1.01,
-        rows: [["Diuretic dose", "2.67 mg/kg furosemide equivalent"], ["Relative hazard e^score", "0.36"]],
+        rows: [["Relative hazard e^score", "0.36"]],
       },
     ],
   },
