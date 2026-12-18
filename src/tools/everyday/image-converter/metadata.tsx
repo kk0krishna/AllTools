@@ -1,6 +1,5 @@
 import React from "react";
 import { ToolEntry } from "@/tools/registry";
-import { ImageConverterTool } from ".";
 
 export const imageConverterEntry: ToolEntry = {
   metadata: {
@@ -11,7 +10,6 @@ export const imageConverterEntry: ToolEntry = {
     keywords: ["image requirements", "compress image to 50kb", "passport photo size", "signature resizer", "photo under 20kb", "form photo"],
     hideHeader: true,
   },
-  component: ImageConverterTool,
   content: () => (
     <>
       <h2>UploadReady: Image Requirements Solver</h2>

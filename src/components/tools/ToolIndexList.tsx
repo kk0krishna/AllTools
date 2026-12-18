@@ -5,11 +5,14 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { getCategoryLabel } from "@/config/categories";
-import { formatEntryNumber, getToolHref, type IndexedTool } from "@/tools/catalog";
+import { formatEntryNumber, type ToolListing } from "@/tools/listing";
 import { cn } from "@/lib/utils";
 
+/** Fetching a page for every row on screen is worth it only for short lists. */
+const PREFETCH_UP_TO = 12;
+
 interface ToolIndexListProps {
-  items: readonly IndexedTool[];
+  items: readonly ToolListing[];
   /** Hide the specialty label (e.g. on a category page, where it's redundant). */
   hideCategory?: boolean;
   className?: string;
@@ -31,17 +34,16 @@ export function ToolIndexList({ items, hideCategory, className, emptyMessage = "
 
   return (
     <ol className={cn("border-t border-border", className)}>
-      {items.map(({ tool, number }) => {
-        const { metadata } = tool;
-        const external = Boolean(metadata.externalUrl);
+      {items.map((tool) => {
+        const external = Boolean(tool.externalUrl);
         const rowContent = (
           <>
-            <span className="index-row__no">{formatEntryNumber(number)}</span>
-            <span className="index-row__name">{metadata.name}</span>
-            <span className="index-row__desc line-clamp-2">{metadata.description}</span>
+            <span className="index-row__no">{formatEntryNumber(tool.number)}</span>
+            <span className="index-row__name">{tool.name}</span>
+            <span className="index-row__desc line-clamp-2">{tool.description}</span>
             <span className="index-row__aside">
               <TraceTick />
-              {!hideCategory && <span className="meta hidden sm:inline">{getCategoryLabel(metadata.category)}</span>}
+              {!hideCategory && <span className="meta hidden sm:inline">{getCategoryLabel(tool.category)}</span>}
               {external && (
                 <span className="meta inline-flex items-center gap-1">
                   Opens site <ArrowUpRight aria-hidden className="size-3" />
@@ -52,13 +54,13 @@ export function ToolIndexList({ items, hideCategory, className, emptyMessage = "
         );
 
         return (
-          <li key={metadata.slug}>
+          <li key={tool.slug}>
             {external ? (
-              <a href={metadata.externalUrl} className="index-row" rel="noopener">
+              <a href={tool.externalUrl} className="index-row" rel="noopener">
                 {rowContent}
               </a>
             ) : (
-              <Link href={getToolHref(tool)} className="index-row">
+              <Link href={tool.href} prefetch={items.length > PREFETCH_UP_TO ? false : undefined} className="index-row">
                 {rowContent}
               </Link>
             )}

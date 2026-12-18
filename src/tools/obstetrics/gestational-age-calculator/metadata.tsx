@@ -1,5 +1,4 @@
 import { ToolEntry } from "@/tools/registry";
-import { GestationalAgeCalculator } from "./index";
 
 export const gestationalAgeCalculatorEntry: ToolEntry = {
   metadata: {
@@ -17,7 +16,6 @@ export const gestationalAgeCalculatorEntry: ToolEntry = {
       "ward round obgyn calculator"
     ],
   },
-  component: GestationalAgeCalculator,
   content: () => (
     <div className="space-y-6 text-foreground">
       <h2 className="text-2xl font-bold font-heading">Rapid Gestational Age Assessment in Clinical Practice</h2>

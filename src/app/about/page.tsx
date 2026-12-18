@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { siteConfig } from "@/config/site";
-import { getCategoriesWithCounts, getIndexedTools } from "@/tools/catalog";
+import { getCategoriesWithCounts, getListings } from "@/tools/catalog";
 
 export const metadata: Metadata = {
   title: "About",
@@ -30,7 +30,7 @@ const HOW_IT_WORKS = [
 ] as const;
 
 export default function AboutPage() {
-  const toolCount = getIndexedTools().length;
+  const toolCount = getListings().length;
   const specialtyCount = getCategoriesWithCounts().length;
 
   return (

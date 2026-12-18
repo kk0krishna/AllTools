@@ -1,15 +1,14 @@
 import { ToolEntry } from "@/tools/registry";
-import { GlasgowComaScale } from "./index";
 
 export const glasgowComaScaleEntry: ToolEntry = {
   metadata: {
     name: "Glasgow Coma Scale (GCS)",
     description: "Assess level of consciousness in trauma and acute medical patients.",
     category: "neurology",
+    alsoIn: ["surgery", "critical-care", "anesthesia", "forensic-medicine", "medicine"],
     slug: "glasgow-coma-scale",
     keywords: ["gcs", "glasgow", "coma", "brain injury", "trauma", "neurology"],
   },
-  component: GlasgowComaScale,
   content: () => (
     <>
       <h2>About the GCS</h2>

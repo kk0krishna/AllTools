@@ -1,15 +1,14 @@
 import { ToolEntry } from "@/tools/registry";
-import { PackYearsCalculator } from "./index";
 
 export const packYearsCalculatorEntry: ToolEntry = {
   metadata: {
     name: "Pack Years Calculator",
     description: "Quantify cumulative smoking history to assess lung disease and cancer risk.",
     category: "pulmonology",
+    alsoIn: ["community-medicine", "oncology", "medicine"],
     slug: "pack-years-calculator",
     keywords: ["pack years", "smoking history", "lung cancer risk", "copd", "smoking calculator"],
   },
-  component: PackYearsCalculator,
   content: () => (
     <>
       <h2>Understanding Pack Years</h2>

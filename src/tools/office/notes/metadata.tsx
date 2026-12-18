@@ -1,6 +1,4 @@
 import type { ToolEntry } from "@/tools/registry";
-import { ClientOnly } from "../shared/ClientOnly";
-import { NotesApp } from "./index";
 
 export const notesEntry: ToolEntry = {
   metadata: {
@@ -10,7 +8,6 @@ export const notesEntry: ToolEntry = {
     slug: "notes",
     keywords: ["online notes", "notepad", "note taking app", "private notes", "offline notes"],
   },
-  component: () => <ClientOnly><NotesApp /></ClientOnly>,
   content: () => (
     <>
       <h2>Notes that stay with you</h2>

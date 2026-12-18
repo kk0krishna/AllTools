@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCategory, getCategoryLabel } from "@/config/categories";
-import { getActiveCategoryIds, getCategoriesWithCounts, getIndexedTools } from "@/tools/catalog";
-import { ToolIndexList } from "@/components/tools/ToolIndexList";
+import { getActiveCategoryIds, getCategoriesWithCounts, getListingsInCategory } from "@/tools/catalog";
+import { CategoryIndex } from "@/components/tools/CategoryIndex";
 import { GamesLanding } from "@/tools/games/GamesLanding";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CategoryPage({ params }: Props) {
   const { category } = await params;
   const definition = getCategory(category);
-  const items = getIndexedTools().filter((item) => item.tool.metadata.category === category);
+  const items = getListingsInCategory(category);
   if (!definition || items.length === 0) notFound();
 
   const isGames = definition.id === "games";
@@ -36,7 +36,7 @@ export default async function CategoryPage({ params }: Props) {
   return (
     <>
       <section className="page-frame pt-10 pb-14 sm:pt-14">
-        <Breadcrumbs items={[{ href: "/", label: "Home" }, { href: "/#specialties", label: "Specialties" }, { label: definition.label }]} />
+        <Breadcrumbs items={[{ href: "/", label: "Home" }, { href: "/#specialties", label: "Subjects" }, { label: definition.label }]} />
 
         <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-end">
           <h1 className="display text-[length:var(--t-mega)] lg:col-span-8">{definition.label}</h1>
@@ -51,12 +51,12 @@ export default async function CategoryPage({ params }: Props) {
       </section>
 
       <section aria-label={isGames ? "Games" : `${definition.label} tools`} className="page-frame pb-20">
-        {isGames ? <GamesLanding /> : <ToolIndexList items={items} hideCategory />}
+        {isGames ? <GamesLanding /> : <CategoryIndex tools={items} />}
       </section>
 
-      <nav aria-label="Other specialties" className="border-t border-border bg-card">
+      <nav aria-label="Other subjects" className="border-t border-border bg-card">
         <div className="page-frame py-14">
-          <h2 className="meta mb-5">Other specialties</h2>
+          <h2 className="meta mb-5">Other subjects</h2>
           <ul className="flex flex-wrap gap-2">
             {others.map((entry) => (
               <li key={entry.id}>

@@ -1,15 +1,14 @@
 import { ToolEntry } from "@/tools/registry";
-import { ImmunizationSchedule } from "./index";
 
 export const immunizationScheduleEntry: ToolEntry = {
   metadata: {
     name: "Immunization Schedule Calculator",
     description: "View standard CDC childhood immunizations due based on age.",
     category: "pediatrics",
+    alsoIn: ["community-medicine", "microbiology"],
     slug: "immunization-schedule",
     keywords: ["immunization", "vaccine", "pediatrics", "cdc", "schedule", "vaccination"],
   },
-  component: ImmunizationSchedule,
   content: () => (
     <>
       <h2>Childhood Immunization Schedule</h2>

@@ -26,7 +26,6 @@ src/tools/
 ### 2. `metadata.tsx` (SEO, FAQs & User Guides)
 * Exports a `ToolEntry` object containing:
   * **`metadata`:** Name, description, category, slug, and SEO keywords.
-  * **`component`:** The main interactive component from `index.tsx`.
   * **`content`:** (Optional but recommended) A rich JSX documentation component rendering detailed user instructions, usage guides, and interactive FAQ accordions (`<details>`).
 
 ### 3. `README.md` (Developer Documentation)
@@ -41,7 +40,9 @@ src/tools/
 ## 🧭 Where shared things live
 
 - **Types**: `src/tools/types.ts` (`ToolMetadata`, `ToolEntry`, `ToolComponentProps`). `registry.ts` re-exports them, so `import { ToolEntry } from "@/tools/registry"` keeps working.
-- **Listing, search, counts, hrefs**: `src/tools/catalog.ts`. Don't filter `toolsRegistry` inside components; add a query here.
+- **Listing, counts, hrefs**: `src/tools/catalog.ts`, for server components and build time only. It imports every tool.
+- **Lists and search in the browser**: `src/tools/listing.ts` with `useToolListings()`, which fetches `/tool-index.json`. Never import the registry or catalog in a client component.
+- **Clinical calculators**: all scores and formulas share one engine, see `src/tools/clinical/README.md`. Add new ones there, not as a folder.
 - **Category labels and summaries**: `src/config/categories.ts`. A new `category` id must be added there.
 - **Games**: all games share one package, see `src/tools/games/README.md`.
 - **Moved tools**: set `metadata.externalUrl` and listings link straight to the new site.
@@ -66,7 +67,8 @@ Once you have created your tool folder with `index.tsx`, `metadata.tsx`, and `RE
      myNewToolEntry,
    ];
    ```
-4. Run lint and build checks:
+4. Add its component to the map in `src/tools/ToolRunner.tsx`. Never import a tool component in `metadata.tsx` or the registry: every page would then download it.
+5. Run lint and build checks:
    ```bash
    npm run lint
    npm run build

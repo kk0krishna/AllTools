@@ -1,6 +1,5 @@
 import React from "react";
 import { ToolEntry } from "@/tools/registry";
-import { BarcodeGenerator } from ".";
 
 export const barcodeGeneratorEntry: ToolEntry = {
   metadata: {
@@ -19,7 +18,6 @@ export const barcodeGeneratorEntry: ToolEntry = {
       "print barcode label"
     ],
   },
-  component: BarcodeGenerator,
   content: () => (
     <>
       <h2>High-Resolution Barcode Generator & Scanner Studio</h2>

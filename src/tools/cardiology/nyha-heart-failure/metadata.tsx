@@ -1,15 +1,14 @@
 import { ToolEntry } from "@/tools/registry";
-import { NyhaHeartFailure } from "./index";
 
 export const nyhaHeartFailureEntry: ToolEntry = {
   metadata: {
     name: "NYHA Heart Failure Classification",
     description: "Stratify the severity of heart failure based on functional capacity.",
     category: "cardiology",
+    alsoIn: ["medicine", "physiology"],
     slug: "nyha-heart-failure",
     keywords: ["nyha", "heart failure", "chf", "cardiology", "dyspnea", "classification"],
   },
-  component: NyhaHeartFailure,
   content: () => (
     <>
       <h2>NYHA Functional Classification</h2>

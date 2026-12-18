@@ -1,15 +1,14 @@
 import { ToolEntry } from "@/tools/registry";
-import { IshiharaTest } from "./index";
 
 export const ishiharaTestEntry: ToolEntry = {
   metadata: {
     name: "Ishihara Color Blindness Test",
     description: "Screen for red-green color deficiency.",
     category: "ophthalmology",
+    alsoIn: ["physiology"],
     slug: "ishihara-test",
     keywords: ["ishihara", "color blindness", "ophthalmology", "vision", "red-green deficiency"],
   },
-  component: IshiharaTest,
   content: () => (
     <>
       <h2>Ishihara Color Vision Test</h2>

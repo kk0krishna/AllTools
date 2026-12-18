@@ -1,5 +1,4 @@
 import { ToolEntry } from "@/tools/registry";
-import { CalorieProteinTracker } from "./index";
 
 export const calorieProteinTrackerEntry: ToolEntry = {
   metadata: {
@@ -7,6 +6,7 @@ export const calorieProteinTrackerEntry: ToolEntry = {
     description:
       "Calculate individualized BMR, TDEE, fat-loss or lean-bulk calories and optimal protein targets—and log daily food, custom habits, steps, workouts, and 2-week adaptive weight history locally.",
     category: "calculators",
+    alsoIn: ["biochemistry", "community-medicine"],
     slug: "calorie-protein-tracker",
     keywords: [
       "bmr calculator",
@@ -24,7 +24,6 @@ export const calorieProteinTrackerEntry: ToolEntry = {
     ],
     hideHeader: true,
   },
-  component: CalorieProteinTracker,
   content: () => (
     <>
       <h2>Why Standard Calorie &amp; Protein Guidelines Cause Confusion</h2>

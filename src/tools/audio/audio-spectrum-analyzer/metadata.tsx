@@ -1,5 +1,4 @@
 import { ToolEntry } from "@/tools/registry";
-import { AudioSpectrumAnalyzer } from "./index";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import Link from "next/link";
 import { ChevronDown, BookOpen, ShieldCheck, HelpCircle, FileAudio, Disc, Activity } from "lucide-react";
@@ -33,7 +32,6 @@ export const audioSpectrumAnalyzerEntry: ToolEntry = {
       "100 percent local browser audio analyzer",
     ],
   },
-  component: AudioSpectrumAnalyzer,
   content: () => (
     <div className="space-y-8 pt-8 border-t">
       {/* Concise Knowledge Base & FAQ Header */}

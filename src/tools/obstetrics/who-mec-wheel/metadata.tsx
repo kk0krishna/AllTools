@@ -1,11 +1,11 @@
 import { ToolEntry } from "@/tools/registry";
-import { WhoMecWheelTool } from "./index";
 
 export const whoMecWheelEntry: ToolEntry = {
   metadata: {
     name: "WHO MEC Wheel (Contraceptive Eligibility)",
     description: "Official interactive digital edition of the World Health Organization (WHO) Medical Eligibility Criteria Wheel for Contraceptive Use (5th Edition). Quickly assess clinical safety across 6 contraceptive tracks and 36 medical conditions.",
     category: "obstetrics",
+    alsoIn: ["community-medicine", "pharmacology"],
     slug: "who-mec-wheel",
     keywords: [
       "who mec wheel",
@@ -21,7 +21,6 @@ export const whoMecWheelEntry: ToolEntry = {
     ],
     hideHeader: true,
   },
-  component: WhoMecWheelTool,
   content: () => (
     <div className="space-y-8 text-foreground max-w-4xl">
       <section className="space-y-3">

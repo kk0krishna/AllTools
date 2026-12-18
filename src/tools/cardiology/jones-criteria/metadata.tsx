@@ -1,15 +1,14 @@
 import { ToolEntry } from "@/tools/registry";
-import { JonesCriteria } from "./index";
 
 export const jonesCriteriaEntry: ToolEntry = {
   metadata: {
     name: "Jones Criteria for ARF",
     description: "Diagnose Acute Rheumatic Fever (ARF) based on major and minor criteria.",
     category: "cardiology",
+    alsoIn: ["pediatrics", "microbiology", "medicine"],
     slug: "jones-criteria",
     keywords: ["jones criteria", "rheumatic fever", "arf", "strep", "cardiology", "pediatrics"],
   },
-  component: JonesCriteria,
   content: () => (
     <>
       <h2>Jones Criteria</h2>

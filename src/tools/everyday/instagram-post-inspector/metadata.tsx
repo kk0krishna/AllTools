@@ -1,6 +1,5 @@
 import React from "react";
 import { ToolEntry } from "@/tools/registry";
-import { InstagramPostInspector } from "./index";
 
 export const instagramPostInspectorEntry: ToolEntry = {
   metadata: {
@@ -20,7 +19,6 @@ export const instagramPostInspectorEntry: ToolEntry = {
       "caption character counter",
     ],
   },
-  component: InstagramPostInspector,
   content: () => (
     <div className="space-y-6">
       <div>

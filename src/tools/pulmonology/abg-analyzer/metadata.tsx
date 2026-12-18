@@ -1,15 +1,14 @@
 import { ToolEntry } from "@/tools/registry";
-import { AbgAnalyzer } from "./index";
 
 export const abgAnalyzerEntry: ToolEntry = {
   metadata: {
     name: "ABG Analyzer",
     description: "Interpret Arterial Blood Gas (ABG) results to determine primary acid-base disorders and compensation.",
     category: "pulmonology",
+    alsoIn: ["physiology", "biochemistry", "medicine", "anesthesia", "critical-care"],
     slug: "abg-analyzer",
     keywords: ["abg", "arterial blood gas", "acidosis", "alkalosis", "respiratory", "metabolic", "winters formula"],
   },
-  component: AbgAnalyzer,
   content: () => (
     <>
       <h2>Arterial Blood Gas (ABG) Interpretation</h2>

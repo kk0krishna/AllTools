@@ -1,5 +1,4 @@
 import { ToolEntry } from "@/tools/registry";
-import { EDDReverseCalculator } from "./index";
 
 export const eddReverseCalculatorEntry: ToolEntry = {
   metadata: {
@@ -18,7 +17,6 @@ export const eddReverseCalculatorEntry: ToolEntry = {
       "fertile window calculator"
     ],
   },
-  component: EDDReverseCalculator,
   content: () => (
     <div className="space-y-6 text-foreground">
       <h2 className="text-2xl font-bold font-heading">Reverse Obstetric Calculations & Conception Timing</h2>

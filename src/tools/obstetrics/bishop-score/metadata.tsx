@@ -1,5 +1,4 @@
 import { ToolEntry } from "@/tools/registry";
-import { BishopScoreCalculator } from "./index";
 
 export const bishopScoreEntry: ToolEntry = {
   metadata: {
@@ -9,7 +8,6 @@ export const bishopScoreEntry: ToolEntry = {
     slug: "bishop-score",
     keywords: ["bishop score", "induction", "labor", "cervix", "obstetrics", "modified bishop"],
   },
-  component: BishopScoreCalculator,
   content: () => (
     <>
       <h2>About the Modified Bishop Score</h2>

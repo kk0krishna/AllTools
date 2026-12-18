@@ -1,5 +1,4 @@
 import { ToolEntry } from "@/tools/registry";
-import { JsonFormatter } from "./index";
 
 export const jsonFormatterEntry: ToolEntry = {
   metadata: {
@@ -9,7 +8,6 @@ export const jsonFormatterEntry: ToolEntry = {
     slug: "json-formatter",
     keywords: ["json formatter", "json beautifier", "json validator", "minify json"],
   },
-  component: JsonFormatter,
   content: () => (
     <>
       <h2>What is JSON?</h2>

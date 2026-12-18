@@ -1,6 +1,5 @@
 import React from "react";
 import { ToolEntry } from "@/tools/registry";
-import { YoutubeTranscriptTool } from "./index";
 
 export const youtubeTranscriptToolEntry: ToolEntry = {
   metadata: {
@@ -11,7 +10,6 @@ export const youtubeTranscriptToolEntry: ToolEntry = {
     slug: "youtube-transcript",
     keywords: ["youtube", "transcript", "captions", "subtitles", "srt", "vtt", "download transcript", "youtube caption extractor"],
   },
-  component: YoutubeTranscriptTool,
   content: () => (
     <div className="space-y-6">
       <div>

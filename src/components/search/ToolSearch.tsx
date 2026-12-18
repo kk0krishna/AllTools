@@ -12,11 +12,13 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { getCategoryLabel } from "@/config/categories";
-import { getToolHref, searchTools } from "@/tools/catalog";
+import { useToolListings } from "@/hooks/useToolListings";
+import { searchTools } from "@/tools/listing";
 import { triggerBeat } from "@/stores/pulse-store";
 import { cn } from "@/lib/utils";
 
-const MAX_RESULTS = 7;
+const MAX_RESULTS = 8;
+const IDLE_MS = 2500;
 
 interface ToolSearchProps {
   className?: string;
@@ -36,7 +38,9 @@ export function ToolSearch({ className, autoFocus }: ToolSearchProps) {
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const results = useMemo(() => searchTools(query).slice(0, MAX_RESULTS), [query]);
+  const [idle, setIdle] = useState(false);
+  const { data: tools, isError } = useToolListings(idle || query !== "");
+  const results = useMemo(() => searchTools(query, tools ?? []).slice(0, MAX_RESULTS), [query, tools]);
   const showList = open && query.trim().length > 0;
   const fieldRef = useRef<HTMLDivElement>(null);
   const [rect, setRect] = useState<{ left: number; top: number; width: number } | null>(null);
@@ -58,6 +62,12 @@ export function ToolSearch({ className, autoFocus }: ToolSearchProps) {
     };
   }, [showList]);
 
+  // Fetch the list once the page has settled, so the first search is instant and works offline later.
+  useEffect(() => {
+    const timer = window.setTimeout(() => setIdle(true), IDLE_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
       const shortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k";
@@ -76,8 +86,8 @@ export function ToolSearch({ className, autoFocus }: ToolSearchProps) {
     const tool = results[index];
     if (!tool) return;
     setOpen(false);
-    if (tool.metadata.externalUrl) window.location.assign(tool.metadata.externalUrl);
-    else router.push(getToolHref(tool));
+    if (tool.externalUrl) window.location.assign(tool.externalUrl);
+    else router.push(tool.href);
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -127,14 +137,17 @@ export function ToolSearch({ className, autoFocus }: ToolSearchProps) {
           spellCheck={false}
           autoFocus={autoFocus}
           value={query}
-          placeholder="Search: ABG, pregnancy, QR, BMI…"
+          placeholder="Search: MELD, CURB-65, eGFR, QR…"
           onChange={(event) => {
             setQuery(event.target.value);
             setActiveIndex(0);
             setOpen(true);
             triggerBeat();
           }}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            setIdle(true);
+            setOpen(true);
+          }}
           onBlur={() => setOpen(false)}
           onKeyDown={onKeyDown}
           className="h-14 w-full min-w-0 bg-transparent text-base font-medium text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
@@ -166,14 +179,16 @@ export function ToolSearch({ className, autoFocus }: ToolSearchProps) {
         style={rect ? { left: rect.left, top: rect.top, width: rect.width, maxHeight: `calc(100vh - ${Math.round(rect.top)}px - 16px)` } : undefined}
         className="fixed z-[1000] overflow-y-auto rounded-[var(--radius)] border border-border bg-popover text-popover-foreground shadow-[0_24px_48px_-24px_rgb(0_0_0/0.45)]"
       >
-        {results.length === 0 ? (
+        {!tools ? (
+          <p className="px-4 py-5 text-sm text-muted-foreground">{isError ? "The list of tools did not load. Check your connection." : "Loading the list…"}</p>
+        ) : results.length === 0 ? (
           <p className="px-4 py-5 text-sm text-muted-foreground">
             Nothing matches &ldquo;{query.trim()}&rdquo;. Try a condition, a score or a file type.
           </p>
         ) : (
           results.map((tool, index) => (
             <div
-              key={tool.metadata.slug}
+              key={tool.slug}
               id={`${listboxId}-${index}`}
               role="option"
               aria-selected={index === activeIndex}
@@ -186,13 +201,13 @@ export function ToolSearch({ className, autoFocus }: ToolSearchProps) {
               )}
             >
               <span className="min-w-0">
-                <span className="block truncate font-semibold">{tool.metadata.name}</span>
+                <span className="block truncate font-semibold">{tool.name}</span>
                 <span className={cn("block truncate text-sm", index === activeIndex ? "opacity-70" : "text-muted-foreground")}>
-                  {tool.metadata.description}
+                  {tool.description}
                 </span>
               </span>
               <span className={cn("meta shrink-0", index === activeIndex && "text-signal")}>
-                {getCategoryLabel(tool.metadata.category)}
+                {getCategoryLabel(tool.category)}
               </span>
             </div>
           ))

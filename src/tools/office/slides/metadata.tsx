@@ -1,6 +1,4 @@
 import type { ToolEntry } from "@/tools/registry";
-import { ClientOnly } from "../shared/ClientOnly";
-import { SlidesEditor } from "./index";
 
 export const slidesEntry: ToolEntry = {
   metadata: {
@@ -10,7 +8,6 @@ export const slidesEntry: ToolEntry = {
     slug: "slides",
     keywords: ["presentation maker", "free powerpoint alternative", "pptx export", "slide deck", "online slides"],
   },
-  component: () => <ClientOnly><SlidesEditor /></ClientOnly>,
   content: () => (
     <>
       <h2>Make a deck in minutes</h2>

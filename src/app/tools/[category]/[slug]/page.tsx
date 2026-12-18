@@ -4,7 +4,9 @@ import { Suspense } from "react";
 import { getCategoryLabel } from "@/config/categories";
 import { siteConfig } from "@/config/site";
 import { getAllTools, getToolBySlug } from "@/tools/registry";
-import { getIndexedTools, formatEntryNumber } from "@/tools/catalog";
+import { getListings } from "@/tools/catalog";
+import { formatEntryNumber, type ToolListing } from "@/tools/listing";
+import { ToolRunner } from "@/tools/ToolRunner";
 import { getGame } from "@/tools/games/metadata";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { ToolIndexList } from "@/components/tools/ToolIndexList";
@@ -35,9 +37,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: metadata.description,
     keywords: metadata.keywords,
     alternates: { canonical: path },
-    manifest: `/tools-icons/${slug}/manifest.json`,
-    icons: { icon: [icon(192), icon(512)], shortcut: icon(192).url, apple: [icon(192), icon(512)] },
-    appleWebApp: { capable: true, statusBarStyle: "default", title: metadata.name },
+    // Clinical calculators have no icon of their own: from them you install the whole site.
+    ...(!metadata.clinicalFile && {
+      manifest: `/tools-icons/${slug}/manifest.json`,
+      icons: { icon: [icon(192), icon(512)], shortcut: icon(192).url, apple: [icon(192), icon(512)] },
+      appleWebApp: { capable: true, statusBarStyle: "default", title: metadata.name },
+    }),
     openGraph: { title: metadata.name, description: metadata.description, url: path, type: "website" },
   };
 }
@@ -55,16 +60,19 @@ export default async function ToolPage({ params }: Props) {
   const tool = getToolBySlug(category, slug);
   if (!tool) notFound();
 
-  const { metadata, component: ToolComponent, content: ToolContent } = tool;
+  const { metadata, content: ToolContent } = tool;
   const categoryLabel = getCategoryLabel(category);
-  const indexed = getIndexedTools();
-  const entry = indexed.find((item) => item.tool === tool);
+  const listings = getListings();
+  const entry = listings.find((item) => item.category === category && item.slug === slug);
   const genre = category === "games" ? getGame(slug)?.genre : undefined;
   const sameGenre = (other: string) => genre !== undefined && getGame(other)?.genre === genre;
-  const related = indexed
-    .filter((item) => item.tool.metadata.category === category && item.tool !== tool)
-    // For a game, the same kind of game comes first.
-    .sort((a, b) => Number(sameGenre(b.tool.metadata.slug)) - Number(sameGenre(a.tool.metadata.slug)))
+  const sharedKeywords = (other: readonly string[]) => other.filter((keyword) => metadata.keywords.includes(keyword)).length;
+  const closeness = (other: ToolListing) =>
+    // For a game, the same kind of game comes first; for the rest, the same topic.
+    category === "games" ? Number(sameGenre(other.slug)) : sharedKeywords(other.keywords);
+  const related = listings
+    .filter((item) => item.category === category && item.slug !== slug)
+    .sort((a, b) => closeness(b) - closeness(a))
     .slice(0, RELATED_LIMIT);
 
   const jsonLd = {
@@ -106,7 +114,7 @@ export default async function ToolPage({ params }: Props) {
 
       <div className={`mx-auto w-full px-[var(--gutter)] py-10 sm:py-14 ${metadata.hideHeader ? "max-w-6xl" : "max-w-4xl"}`}>
         <Suspense fallback={<div aria-busy className="h-64 w-full animate-pulse rounded-[var(--radius)] bg-muted" />}>
-          <ToolComponent metadata={metadata} />
+          <ToolRunner metadata={metadata} />
         </Suspense>
       </div>
 

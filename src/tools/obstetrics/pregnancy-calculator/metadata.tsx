@@ -1,5 +1,4 @@
 import { ToolEntry } from "@/tools/registry";
-import { PregnancyCalculator } from "./index";
 
 export const pregnancyCalculatorEntry: ToolEntry = {
   metadata: {
@@ -20,7 +19,6 @@ export const pregnancyCalculatorEntry: ToolEntry = {
       "acog due date calculator"
     ],
   },
-  component: PregnancyCalculator,
   content: () => (
     <div className="space-y-6 text-foreground">
       <h2 className="text-2xl font-bold font-heading">Comprehensive Clinical Guidance on Pregnancy Dating</h2>

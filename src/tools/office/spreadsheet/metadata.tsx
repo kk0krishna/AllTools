@@ -1,6 +1,4 @@
 import type { ToolEntry } from "@/tools/registry";
-import { ClientOnly } from "../shared/ClientOnly";
-import { Spreadsheet } from "./index";
 
 export const spreadsheetEntry: ToolEntry = {
   metadata: {
@@ -10,7 +8,6 @@ export const spreadsheetEntry: ToolEntry = {
     slug: "sheets",
     keywords: ["online spreadsheet", "free excel alternative", "xlsx editor", "open excel online", "csv editor", "spreadsheet formulas"],
   },
-  component: () => <ClientOnly><Spreadsheet /></ClientOnly>,
   content: () => (
     <>
       <h2>A spreadsheet without the install</h2>

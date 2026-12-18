@@ -13,7 +13,7 @@ Docs, Sheets, Slides and Notes. All run in the browser; nothing is uploaded.
 
 - `RichTextEditor.tsx`: `useRichEditor()` (TipTap config) and `RichToolbar`. Docs and Notes use both.
 - `storage.ts`: localStorage JSON helpers, file download, print-to-PDF.
-- `ClientOnly.tsx`: renders the tool only in the browser. Every office tool starts from localStorage, which the static prerender cannot read, so the `metadata.tsx` of each tool wraps its component in it.
+- The office tools render only in the browser (`editor` in `src/tools/ToolRunner.tsx`), because they start from localStorage, which the static prerender cannot read.
 
 ## Storage keys
 

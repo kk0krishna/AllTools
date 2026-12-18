@@ -1,15 +1,14 @@
 import { ToolEntry } from "@/tools/registry";
-import { MmrcDyspneaScale } from "./index";
 
 export const mmrcDyspneaScaleEntry: ToolEntry = {
   metadata: {
     name: "mMRC Dyspnea Scale",
     description: "Assess the baseline functional severity of breathlessness (dyspnea) in respiratory diseases like COPD.",
     category: "pulmonology",
+    alsoIn: ["medicine", "community-medicine"],
     slug: "mmrc-dyspnea-scale",
     keywords: ["mmrc", "dyspnea scale", "copd", "breathlessness", "respiratory", "gold criteria"],
   },
-  component: MmrcDyspneaScale,
   content: () => (
     <>
       <h2>About the mMRC Scale</h2>

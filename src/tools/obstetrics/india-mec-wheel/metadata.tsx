@@ -1,11 +1,11 @@
 import { ToolEntry } from "@/tools/registry";
-import { IndiaMecWheelTool } from "./index";
 
 export const indiaMecWheelEntry: ToolEntry = {
   metadata: {
     name: "India-Adapted WHO MEC Wheel",
     description: "Official India-adapted WHO Medical Eligibility Criteria (MEC) Wheel for Contraceptive Use (MoHFW & WHO India). Features Centchroman (Chhaya / Saheli), Antara (DMPA), Cu-IUCD 380A & 375, and sterilization guidance.",
     category: "obstetrics",
+    alsoIn: ["community-medicine", "pharmacology"],
     slug: "india-mec-wheel",
     keywords: [
       "india mec wheel",
@@ -22,7 +22,6 @@ export const indiaMecWheelEntry: ToolEntry = {
     ],
     hideHeader: true,
   },
-  component: IndiaMecWheelTool,
   content: () => (
     <div className="space-y-8 text-foreground max-w-4xl">
       <section className="space-y-3">

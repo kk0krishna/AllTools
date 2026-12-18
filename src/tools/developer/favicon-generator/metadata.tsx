@@ -1,5 +1,4 @@
 import { ToolEntry, ToolMetadata } from "@/tools/registry";
-import { FaviconGenerator } from ".";
 
 export const metadata: ToolMetadata = {
   name: "Favicon Generator",
@@ -21,7 +20,6 @@ export const metadata: ToolMetadata = {
 
 export const faviconGeneratorEntry: ToolEntry = {
   metadata,
-  component: FaviconGenerator,
   content: () => (
     <div className="space-y-8">
       <section>

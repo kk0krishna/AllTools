@@ -36,7 +36,7 @@ export const siteConfig = {
 /** Primary navigation, in display order. */
 export const primaryNav = [
   { href: "/#index", label: "Index" },
-  { href: "/#specialties", label: "Specialties" },
+  { href: "/#specialties", label: "Subjects" },
   { href: "/categories/games", label: "Games" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Suggest a tool" },

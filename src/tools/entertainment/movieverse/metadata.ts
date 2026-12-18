@@ -1,4 +1,3 @@
-import MovieVerseRedirect from "./index";
 
 export const movieverseEntry = {
   metadata: {
@@ -10,5 +9,4 @@ export const movieverseEntry = {
     hideHeader: true,
     externalUrl: "https://filmiyaar.web.app",
   },
-  component: MovieVerseRedirect,
 };

@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
-import { getCategoriesWithCounts, getIndexedTools, isGame } from "@/tools/catalog";
+import { getCategoriesWithCounts, getListings } from "@/tools/catalog";
+import { isGame } from "@/tools/listing";
+import { FEATURED_SLUGS } from "@/config/featured";
+import { getCategory, isClinical } from "@/config/categories";
 import { RhythmStrip } from "@/components/home/RhythmStrip";
 import { IndexSection } from "@/components/home/IndexSection";
 import { SpecialtyGrid } from "@/components/home/SpecialtyGrid";
@@ -30,10 +33,14 @@ const PRINCIPLES = [
 ] as const;
 
 export default function HomePage() {
-  const gameCount = getIndexedTools().filter((item) => isGame(item.tool)).length;
-  const toolCount = getIndexedTools().length - gameCount;
+  const listings = getListings();
+  const gameCount = listings.filter(isGame).length;
+  const toolCount = listings.length - gameCount;
+  const featured = FEATURED_SLUGS.flatMap((slug) => listings.find((tool) => tool.slug === slug) ?? []);
+  const clinicalTools = listings.filter((tool) => isClinical(getCategory(tool.category))).length;
+  const counts = { all: toolCount, clinical: clinicalTools, utility: toolCount - clinicalTools, games: gameCount };
   const specialties = getCategoriesWithCounts();
-  const clinicalCount = specialties.filter((category) => category.group === "clinical").length;
+  const clinicalCount = specialties.filter(isClinical).length;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -75,7 +82,7 @@ export default function HomePage() {
                 <dd className="font-heading text-3xl font-semibold tabular-nums">{toolCount}</dd>
               </div>
               <div>
-                <dt className="meta">Specialties</dt>
+                <dt className="meta">Subjects</dt>
                 <dd className="font-heading text-3xl font-semibold tabular-nums">{clinicalCount}</dd>
               </div>
               <div>
@@ -98,7 +105,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <IndexSection />
+      <IndexSection featured={featured} counts={counts} />
 
       <SpecialtyGrid />
 

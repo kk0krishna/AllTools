@@ -1,5 +1,4 @@
 import { ToolEntry } from "@/tools/registry";
-import { AgeCalculator } from "./index";
 
 export const ageCalculatorEntry: ToolEntry = {
   metadata: {
@@ -9,7 +8,6 @@ export const ageCalculatorEntry: ToolEntry = {
     slug: "age-calculator",
     keywords: ["age calculator", "calculate age", "dob calculator", "age difference"],
   },
-  component: AgeCalculator,
   content: () => (
     <>
       <h2>How to use the Age Calculator</h2>

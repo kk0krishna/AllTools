@@ -1,6 +1,5 @@
 import React from "react";
 import { ToolEntry } from "@/tools/registry";
-import { SendToPcTool } from "./index";
 
 export const sendToPcEntry: ToolEntry = {
   metadata: {
@@ -32,7 +31,6 @@ export const sendToPcEntry: ToolEntry = {
     ],
     hideHeader: true,
   },
-  component: SendToPcTool,
   content: () => (
     <div className="space-y-8">
       <div>

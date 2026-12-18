@@ -1,15 +1,14 @@
 import { ToolEntry } from "@/tools/registry";
-import { GleasonScore } from "./index";
 
 export const gleasonScoreEntry: ToolEntry = {
   metadata: {
     name: "Gleason Score",
     description: "Determine the histologic grade and prognostic group for prostate cancer.",
     category: "oncology",
+    alsoIn: ["pathology", "surgery"],
     slug: "gleason-score",
     keywords: ["gleason score", "prostate cancer", "oncology", "urology", "isup", "grade group"],
   },
-  component: GleasonScore,
   content: () => (
     <>
       <h2>Understanding the Gleason Score</h2>

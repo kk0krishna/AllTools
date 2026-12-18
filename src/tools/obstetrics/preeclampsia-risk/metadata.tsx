@@ -1,11 +1,11 @@
 import { ToolEntry } from "@/tools/registry";
-import { PreeclampsiaRiskCalculator } from "./index";
 
 export const preeclampsiaRiskEntry: ToolEntry = {
   metadata: {
     name: "Preeclampsia Risk Assessment",
     description: "ACOG Practice Bulletin 222-based preeclampsia risk stratification with low-dose aspirin recommendation for high-risk patients.",
     category: "obstetrics",
+    alsoIn: ["medicine"],
     slug: "preeclampsia-risk",
     keywords: [
       "preeclampsia risk",
@@ -17,5 +17,4 @@ export const preeclampsiaRiskEntry: ToolEntry = {
       "low dose aspirin obstetrics",
     ],
   },
-  component: PreeclampsiaRiskCalculator,
 };

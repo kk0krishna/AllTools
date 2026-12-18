@@ -1,5 +1,4 @@
 import { ToolEntry } from "@/tools/registry";
-import { PregnancyTimeline } from "./index";
 
 export const pregnancyTimelineEntry: ToolEntry = {
   metadata: {
@@ -19,7 +18,6 @@ export const pregnancyTimelineEntry: ToolEntry = {
       "who antenatal schedule"
     ],
   },
-  component: PregnancyTimeline,
   content: () => (
     <div className="space-y-6 text-foreground">
       <h2 className="text-2xl font-bold font-heading">Standardized Antenatal Surveillance Protocols</h2>

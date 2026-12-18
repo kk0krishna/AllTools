@@ -22,8 +22,8 @@ export function Footer() {
           </p>
         </div>
 
-        <nav aria-label="Specialties" className="md:col-span-5">
-          <h2 className="meta mb-4">Specialties</h2>
+        <nav aria-label="Subjects" className="md:col-span-5">
+          <h2 className="meta mb-4">Subjects</h2>
           <ul className="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3">
             {categories.map((category) => (
               <li key={category.id}>

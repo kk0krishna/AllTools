@@ -1,5 +1,4 @@
 import { ToolEntry } from "@/tools/registry";
-import { TextToSpeechStudio } from "./index";
 
 import {
   BookOpen,
@@ -40,7 +39,6 @@ export const textToSpeechEntry: ToolEntry = {
       "100 percent local text to speech",
     ],
   },
-  component: TextToSpeechStudio,
   content: () => (
     <div className="space-y-8 pt-8 border-t border-border/40">
       {/* Knowledge Base Header */}

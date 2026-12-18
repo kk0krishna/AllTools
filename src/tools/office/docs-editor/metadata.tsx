@@ -1,6 +1,4 @@
 import type { ToolEntry } from "@/tools/registry";
-import { ClientOnly } from "../shared/ClientOnly";
-import { DocsEditor } from "./index";
 
 export const docsEditorEntry: ToolEntry = {
   metadata: {
@@ -10,7 +8,6 @@ export const docsEditorEntry: ToolEntry = {
     slug: "docs",
     keywords: ["online word processor", "free word alternative", "docx editor", "open docx online", "export to word", "rich text editor", "document editor"],
   },
-  component: () => <ClientOnly><DocsEditor /></ClientOnly>,
   content: () => (
     <>
       <h2>A word processor that stays on your device</h2>

@@ -71,6 +71,9 @@ import { notesEntry } from "./office/notes/metadata";
 // Freelancing
 import { projectRealityMatrixEntry } from "./freelancing/project-reality-matrix/metadata";
 
+// Clinical calculators
+import { clinicalEntries } from "./clinical/entries";
+
 // Games
 import { gameEntries } from "./games/entries";
 
@@ -115,6 +118,7 @@ export const toolsRegistry: ToolEntry[] = [
   spreadsheetEntry,
   slidesEntry,
   notesEntry,
+  ...clinicalEntries,
   ...gameEntries,
 ];
 

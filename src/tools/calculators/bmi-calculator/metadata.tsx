@@ -1,15 +1,14 @@
 import { ToolEntry } from "@/tools/registry";
-import { BmiCalculator } from "./index";
 
 export const bmiCalculatorEntry: ToolEntry = {
   metadata: {
     name: "Advanced Clinical BMI Calculator",
     description: "Calculate your Body Mass Index (BMI) with WHO classifications, discover your Ideal Body Weight, and explore personalized clinical insights.",
     category: "calculators",
+    alsoIn: ["anatomy", "physiology", "community-medicine", "endocrinology", "medicine"],
     slug: "bmi-calculator",
     keywords: ["bmi calculator", "body mass index", "ideal body weight", "ibw calculator", "medical bmi", "who guidelines", "healthy weight range"],
   },
-  component: BmiCalculator,
   content: () => (
     <>
       <h2>Understanding Your BMI & Ideal Body Weight</h2>

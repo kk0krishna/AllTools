@@ -1,5 +1,4 @@
 import type { ToolEntry } from "@/tools/types";
-import { GamePlayer } from "./GamePlayer";
 import { GAMES, SOURCES, type GameInfo } from "./metadata";
 
 const CREDITS_FILE = "/docs/game-credits.txt";
@@ -49,6 +48,5 @@ export const gameEntries: ToolEntry[] = GAMES.map((game) => ({
     keywords: [...game.keywords, `${game.name.toLowerCase()} online free`, "game"],
     hideHeader: true,
   },
-  component: GamePlayer,
   content: () => <GameGuide game={game} />,
 }));

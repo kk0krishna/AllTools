@@ -1,12 +1,12 @@
 import React from "react";
 import { ToolEntry } from "@/tools/registry";
-import { EmotionCompassTool } from ".";
 
 export const emotionCompassEntry: ToolEntry = {
   metadata: {
     name: "Feelings Wheel",
     description: "Navigate your feelings with an interactive emotion wheel. Identify what you are really feeling and connect with yourself.",
     category: "psychology",
+    alsoIn: ["psychiatry"],
     slug: "emotion-compass",
     keywords: [
       "feelings wheel", "emotion compass", "emotion wheel", "plutchik", "gloria willcox",
@@ -15,7 +15,6 @@ export const emotionCompassEntry: ToolEntry = {
     ],
     hideHeader: true,
   },
-  component: EmotionCompassTool,
   content: () => (
     <>
       <div className="text-center mb-10 no-print">

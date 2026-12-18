@@ -1,6 +1,5 @@
 import React from "react";
 import { ToolEntry } from "@/tools/registry";
-import { PdfToolkitTool } from ".";
 
 export const pdfToolkitEntry: ToolEntry = {
   metadata: {
@@ -35,7 +34,6 @@ export const pdfToolkitEntry: ToolEntry = {
     ],
     hideHeader: true,
   },
-  component: PdfToolkitTool,
   content: () => (
     <>
       <h2>All PDF jobs in one place</h2>

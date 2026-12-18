@@ -1,15 +1,14 @@
 import { ToolEntry } from "@/tools/registry";
-import { LightsCriteria } from "./index";
 
 export const lightsCriteriaEntry: ToolEntry = {
   metadata: {
     name: "Light's Criteria",
     description: "Differentiate between exudative and transudative pleural effusions using fluid and serum markers.",
     category: "pulmonology",
+    alsoIn: ["biochemistry", "pathology", "medicine"],
     slug: "lights-criteria",
     keywords: ["lights criteria", "pleural effusion", "exudate", "transudate", "ldh", "pulmonology"],
   },
-  component: LightsCriteria,
   content: () => (
     <>
       <h2>Understanding Light&apos;s Criteria</h2>

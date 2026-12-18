@@ -11,7 +11,6 @@ import {
   Wrench,
 } from "lucide-react";
 import { ToolEntry } from "@/tools/registry";
-import { ProjectRealityMatrixTool } from "./index";
 
 export const projectRealityMatrixEntry: ToolEntry = {
   metadata: {
@@ -35,7 +34,6 @@ export const projectRealityMatrixEntry: ToolEntry = {
     ],
     hideHeader: true,
   },
-  component: ProjectRealityMatrixTool,
   content: () => (
     <div className="space-y-12">
       {/* Article 1: Origin & Mental Model */}

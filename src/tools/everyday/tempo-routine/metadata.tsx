@@ -1,5 +1,4 @@
 import { ToolEntry } from "@/tools/registry";
-import { TempoRoutine } from "./index";
 
 export const tempoRoutineEntry: ToolEntry = {
   metadata: {
@@ -9,7 +8,6 @@ export const tempoRoutineEntry: ToolEntry = {
     slug: "tempo-routine",
     keywords: ["routine", "recurring alarm", "interval timer", "habit tracker", "tempo"],
   },
-  component: TempoRoutine,
   content: () => (
     <>
       <h2>How to use Tempo Routine Engine</h2>

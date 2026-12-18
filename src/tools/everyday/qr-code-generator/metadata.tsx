@@ -1,5 +1,4 @@
 import { ToolEntry } from "@/tools/registry";
-import { QRCodeGenerator } from "./index";
 
 export const qrCodeGeneratorEntry: ToolEntry = {
   metadata: {
@@ -9,7 +8,6 @@ export const qrCodeGeneratorEntry: ToolEntry = {
     slug: "qr-code-generator",
     keywords: ["qr code generator", "create qr code", "url to qr code", "instant qr"],
   },
-  component: QRCodeGenerator,
   content: () => (
     <>
       <h2>How to use the Instant QR Code Generator</h2>
